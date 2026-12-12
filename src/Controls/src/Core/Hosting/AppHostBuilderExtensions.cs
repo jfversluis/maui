@@ -22,6 +22,8 @@ using Microsoft.Maui.Controls.Handlers.Items2;
 using Microsoft.Maui.Controls.Compatibility.Platform.iOS;
 using Microsoft.Maui.Controls.Handlers.Compatibility;
 using Microsoft.Maui.Controls.Handlers.Items2;
+#elif LINUX
+using Microsoft.Maui.Controls.Compatibility.Platform.Linux;
 #endif
 
 namespace Microsoft.Maui.Controls.Hosting;
@@ -69,6 +71,12 @@ public static partial class AppHostBuilderExtensions
 		DependencyService.Register<ResourcesProvider>();
 		DependencyService.Register<FontNamedSizeService>();
 #pragma warning restore CS0612, CA1416 // Type or member is obsolete
+#elif LINUX
+		DependencyService.SetToInitialized();
+
+#pragma warning disable CS0612 // Type or member is obsolete
+		DependencyService.Register<FontNamedSizeService>();
+#pragma warning restore CS0612 // Type or member is obsolete
 #endif
 		builder.Services.AddScoped(_ => new HideSoftInputOnTappedChangedManager());
 
