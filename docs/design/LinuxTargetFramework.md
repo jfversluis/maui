@@ -1,139 +1,136 @@
 # First-class Linux target framework (`net12.0-linux`) and workload
 
-Status: **proposal, not implemented**. The Linux GTK4 backend ships today as opt-in
-packages on plain `net12.0`. This document lists what a first-class Linux platform
-would require, and a staged plan, so that each stage can be decided and reviewed on
-its own.
+Status: **implemented on a development branch, experimental**. Linux (GTK 4) is
+built like the other MAUI platforms: a `net12.0-linux` target framework, handlers
+in Core and Controls registered with `[ElementHandler]`, a `maui-linux` workload,
+and the standard templates targeting Linux. Some decisions below still need
+agreement outside this repository before the platform can be supported.
 
-## Current state
+The backend was ported from
+[dotnet/maui-labs](https://github.com/dotnet/maui-labs) `platforms/Linux.Gtk4`
+(commit `828879d7a857`, MIT, .NET Foundation). An earlier stage on this branch
+shipped it as opt-in `Microsoft.Maui.Platforms.Linux.Gtk4*` packages with
+`UseMauiAppLinuxGtk4`/`AddLinuxGtk4*` calls; that layer has been removed.
 
-Apps reference `Microsoft.Maui.Platforms.Linux.Gtk4` (plus the optional
-`.Essentials` and `.BlazorWebView` packages) from a `net12.0` executable and opt in
-explicitly:
+## What an app looks like
 
-```csharp
-builder
-	.UseMauiAppLinuxGtk4<App>()
-	.AddLinuxGtk4Essentials()      // optional
-	.AddLinuxGtk4BlazorWebView();  // optional
+```xml
+<TargetFrameworks>net12.0-android</TargetFrameworks>
+<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net12.0-linux</TargetFrameworks>
 ```
 
-The GTK handlers live in their own assemblies. They are registered by the hosting
-extension and not by `[ElementHandler]`, because Controls cannot reference a package
-that already references Controls (see [HandlerResolution.md](HandlerResolution.md)).
-Templates use a Linux-specific variant (`maui-linux-gtk4`), and the standard
-`maui` template and Controls.Sample do not target Linux. The Linux CI stage
-(`eng/pipelines/arcade/stage-linux-gtk4.yml`) builds and packs these packages and
-runs native and desktop smoke tests on Ubuntu 24.04.
+`MauiProgram` is unchanged (`UseMauiApp<App>()`, `AddMauiBlazorWebView()`), and
+`Platforms/Linux/Program.cs` starts a `MauiGtkApplication`, like
+`Platforms/Windows/App.xaml.cs` does on Windows. GTK 4, WebKitGTK 6 and
+GStreamer come from the distribution (on Ubuntu 24.04:
+`libgtk-4-1 libwebkitgtk-6.0-4 gstreamer1.0-plugins-good`).
 
-This layer is reasonable for previews and early adopters. A first-class platform
-means `<TargetFrameworks>...;net12.0-linux</TargetFrameworks>` in a standard
-MAUI project works like the other platforms do.
+## 1. Target platform and SDK
 
-## 1. SDK and runtime asks
+The .NET SDK does not know a `linux` target platform identifier, so a
+`net12.0-linux` project fails with NETSDK1139 unless something declares it. Like
+Tizen, the MAUI SDK pack declares it in `Microsoft.Maui.Sdk.Linux.targets`
+(`TargetPlatformSupported`, `TargetPlatformVersion=1.0`,
+`SdkSupportedTargetPlatformIdentifier`) for projects that set `UseMaui`,
+`UseMauiCore` or `UseMauiEssentials`. The repository does the same in
+`Directory.Build.props` (`IncludeLinuxTargetFrameworks`, `LinuxMauiPlatforms`).
 
-A platform TFM is resolved by the .NET SDK only when something declares the
-target platform. Otherwise the build fails with NETSDK1139 ("target platform
-identifier ... was not recognized").
+Still needed upstream:
 
-- **Platform declaration through the workload (no SDK code change needed).**
-  Tizen (`net*-tizen`) shows that a workload can own a TFM: its auto-imported
-  targets set `TargetPlatformSupported`, `TargetPlatformVersion` and
-  `SupportedOSPlatformVersion`, and add `SdkSupportedTargetPlatformIdentifier`.
-  A MAUI Linux workload can do the same.
-- **Ask: naming and ownership of `linux` with the SDK/runtime teams.** `linux` is
-  a generic OS name. It already appears as a RID (`linux-x64`), as an
-  `OperatingSystem.IsLinux()`/`[SupportedOSPlatform("linux")]` platform name and in
-  NuGet asset selection. A MAUI-owned `net12.0-linux` TPI should be agreed with
-  the .NET SDK, runtime and NuGet owners before shipping. Two alternatives:
-  - a UI-toolkit-specific identifier (`net12.0-gtk`);
-  - keeping plain `net12.0` with RID-based selection.
+- **Agreement on the `linux` name** with the .NET SDK, runtime and NuGet owners.
+  `linux` is also a RID prefix and an `OperatingSystem`/`SupportedOSPlatform`
+  name. Alternatives are `net12.0-gtk` or plain `net12.0` with RID selection.
+- **SDK knowledge of the TPI.** Without it, the declaration only exists after the
+  MAUI workload is imported. NuGet writes assets to `lib/net12.0-linux1.0`
+  because of the declared version; consumers resolve it correctly.
+- **CA1416 behavior** for `-linux` code, matching `-android` and `-windows`.
+- No runtime pack is needed: CoreCLR ships `linux-x64`/`linux-arm64`. Native AOT
+  and trimming with GirCore are not verified.
 
-  This is the first blocking decision.
-- **Ask: platform-compatibility analyzer behavior.** Code in a `-linux` TFM should
-  be treated as `linux`-only by CA1416 without extra attributes, matching how
-  `-android` and `-windows` behave. This needs confirmation, and possibly a
-  `SupportedPlatform` item from the workload.
-- **No runtime pack is required.** CoreCLR already ships `linux-x64`/`linux-arm64`
-  apphosts and runtime packs. GTK, WebKitGTK and GStreamer remain distro
-  dependencies, called through GirCore. Native AOT on Linux is supported by the
-  runtime but unverified for GirCore. Trim/AOT warnings in GirCore must be audited
-  before AOT is claimed.
+## 2. Core, Controls and GirCore
 
-## 2. Core/Controls and the GirCore dependency
+Option A from the original proposal was chosen: Core, Controls, Essentials,
+Graphics and BlazorWebView have `net12.0-linux` assets that reference the
+`GirCore.*` bindings directly (`GirCorePackageVersion`, currently 0.8.1).
 
-To use `[ElementHandler]` and lazy `*ForControls` mapper remaps like the other
-platforms, the GTK handlers must live in Core and Controls themselves:
+- Platform views and handlers are `*.Linux.cs` files and `Linux` folders in
+  `src/Core/src` and `src/Controls/src`. Built-in controls use `[ElementHandler]`
+  and lazy `*ForControls` remaps, as described in
+  [HandlerResolution.md](HandlerResolution.md).
+- Graphics draws with Cairo (`src/Graphics`), Essentials implements the Linux
+  APIs it can (some return "not supported", see below), and BlazorWebView uses
+  WebKitGTK 6 with the WebKit sandbox enabled.
+- GirCore becomes a transitive dependency of every Linux MAUI app. Its
+  versioning, servicing and security response need an ownership agreement with
+  the GirCore maintainers. The fallback is a MAUI-owned binding package.
 
-- Add `net12.0-linux` to `MauiPlatforms` (`Directory.Build.props`), behind an
-  `IncludeLinuxTargetFrameworks` switch like the existing per-platform switches.
-- Move the GTK platform views and handlers into `*.Linux.cs` files in
-  `src/Core/src` and `src/Controls/src`. Handler interfaces then get a real
-  `PlatformView` alias for Linux (see
-  [ExternalPlatformBackends.md](ExternalPlatformBackends.md)).
-- Essentials gets a `net12.0-linux` asset, replacing `AddLinuxGtk4Essentials()`.
-- BlazorWebView gets a `net12.0-linux` asset backed by WebKitGTK 6.
+## 3. Workload and packs
 
-**The open question is whether Core may depend on GirCore.** On Android, iOS
-and Windows the native bindings come from the SDK or workload. On Linux they would
-come from third-party `GirCore.*` NuGet packages. Options:
+- `maui-linux` (`extends: ["maui-blazor"]`) is part of `maui` and `maui-desktop`.
+- `src/DotNet/DotNet.csproj -t:Install` installs `maui-linux` and `maui-android`
+  on a Linux host (`LocalLinuxWorkloadIds` selects a subset).
+- `eng/Microsoft.Maui.Packages-linux.slnf` packs the Linux package set without
+  the Apple and Windows TFMs. Full packs include `net12.0-linux` assets because
+  `IncludeLinuxTargetFrameworks` defaults to true.
+- Not yet done: the Visual Studio workload (`vs-workload`) skips `maui-linux`,
+  and `ci-official` output has not been inspected for Linux assets.
 
-| Option | Pros | Cons |
+## 4. Templates and samples
+
+- `maui` and `maui-blazor` add `net12.0-linux` when created or built on Linux and
+  include `Platforms/Linux`. The multi-project template has no Linux head yet.
+- `src/Controls/samples/Controls.Sample` targets Linux on Linux hosts
+  (`MauiSamplePlatforms`).
+
+## 5. Tests and CI
+
+- `src/Controls/tests/LinuxRuntimeTests` and
+  `src/Essentials/test/LinuxRuntimeTests` hold the Linux tests. Native GTK tests
+  are opted in with `RUN_GTK_RUNTIME_TESTS=1` / `ESSENTIALS_NATIVE_GTK=1` and run
+  one class per process under a virtual display.
+- `eng/pipelines/arcade/stage-linux.yml` (Ubuntu 24.04) runs
+  `eng/scripts/linux/ci.sh`. That script:
+  1. packs the Linux package set;
+  2. installs the local workload;
+  3. runs `run-tests.sh`;
+  4. runs `smoke.sh`, which drives the Controls gallery and fresh `dotnet new maui`
+     and `maui-blazor` apps restored from the local packages under Xvfb, checking
+     them with OCR and window geometry.
+- `webkit-apparmor.sh` grants the unprivileged user namespace that WebKit's
+  sandbox needs on Ubuntu 24.04. Run locally with
+  `sudo eng/scripts/linux/webkit-apparmor.sh && eng/scripts/linux/ci.sh Release`.
+- The shared `DeviceTests` and integration-test `RunOn*` categories do not have a
+  Linux head yet. Only ARM64 has been run locally; AMD64 CI is unverified.
+
+## 6. Known gaps
+
+Controls and Core:
+
+- Label HTML and TextTransform.
+- Shell flyout limits.
+- CollectionView reordering; ListView is not virtualized.
+- Menus without accelerators; no ToolbarPlacement or DynamicOverflow.
+- WebView cookies.
+- No Maps.
+- No Linux platform-specifics.
+- TableView shows few cells.
+- Dialogs need a window manager.
+
+Essentials and BlazorWebView:
+
+- Geolocation and media picking have no provider.
+- `SemanticScreenReader.Announce` needs a window.
+- BlazorWebView `ProcessTerminated` is not raised.
+
+Accessibility (AT-SPI), Wayland-specific testing, HiDPI and Native AOT also need
+work before support can be claimed.
+
+## 7. Milestones
+
+| Milestone | Scope | State |
 |---|---|---|
-| A. Core/Controls `net12.0-linux` assets reference GirCore directly | Simplest; same pattern as other platforms | GirCore becomes a transitive dependency of every Linux MAUI app. Its versioning, servicing, security response and licensing (MIT) need an ownership agreement |
-| B. MAUI-owned binding package (fork, or generated with GirCore's generator) | Microsoft controls servicing | Significant ongoing maintenance |
-| C. Keep handlers in separate packages; add `[ElementHandler]`-like discovery for external assemblies | No Core dependency | Diverges from the first-party pattern; still needs a new public extension mechanism |
-
-Recommendation: A, pinned and with a servicing agreement with GirCore
-maintainers. Fall back to B if that agreement is not possible. Either way, the
-current `Microsoft.Maui.Platforms.Linux.Gtk4*` packages are retired or become
-thin compatibility shims.
-
-## 3. Workload and installer changes
-
-Changes in `src/Workload/Microsoft.NET.Sdk.Maui.Manifest`:
-
-- A new `maui-linux` workload (`extends: ["maui-blazor"]`). Add it to
-  `maui-desktop`, or keep it standalone until it is supported.
-- `platforms` restricted to Linux hosts if building is Linux-only. Cross-building
-  `net12.0-linux` from Windows/macOS should work, because nothing is native at
-  build time; this needs a decision.
-- Auto-imported targets that declare the `linux` TPI (section 1) and set Linux
-  defaults: `OutputType=Exe`, `RuntimeIdentifier` defaulting to the host
-  `linux-*` RID, and Resizetizer outputs (app icon PNG, `.desktop` file).
-- `WorkloadDependencies.in.json`, `Rollback.in.json` and the
-  installer/MSI generation in `src/Workload` (see [WorkloadMsi.md](WorkloadMsi.md)).
-  Even if Linux is not offered on Windows, the manifest is shared, so all three
-  must stay consistent.
-- Release manifests and the `ci-official` pack stage. Today the Linux stage is
-  wired only into `eng/pipelines/ci.yml`.
-
-Distribution of native dependencies is out of scope for the workload. Docs must
-list the apt/dnf packages, as the backend README does now. Flatpak and Snap
-packaging can be a later milestone.
-
-## 4. Templates and Controls.Sample
-
-- `maui` (`maui-mobile`) and `maui-blazor` templates: add `net12.0-linux` to
-  `TargetFrameworks`, conditioned on the OS or on an opt-in template parameter,
-  and add `Platforms/Linux/Program.cs`. Retire the separate `maui-linux-gtk4`
-  template once this lands.
-- Controls.Sample and the device-test infrastructure: add a Linux head so that
-  the existing gallery and the shared DeviceTests run on GTK. This replaces the
-  imported GTK-specific gallery as the parity measure.
-- Integration tests (`src/TestUtils/src/Microsoft.Maui.IntegrationTests`): add
-  Linux template build/run categories, following the existing `RunOn*` pattern.
-
-## 5. Staged milestones
-
-| Milestone | Scope | Exit criteria |
-|---|---|---|
-| M0 (this branch) | Opt-in packages on `net12.0`, Linux template, CI build/pack and native/desktop smoke on Ubuntu 24.04 ARM64 | Done locally; `ci-official` and AMD64 unverified |
-| M1: Decisions | TPI name and ownership with SDK/runtime/NuGet; GirCore dependency option and servicing agreement; supported distros and architectures | Written agreement; no code |
-| M2: TFM bring-up | Workload-declared TPI behind `IncludeLinuxTargetFrameworks`; Core/Controls/Essentials/BlazorWebView `net12.0-linux` assets; handlers moved with `[ElementHandler]` | Repo builds with Linux on; Linux CI stage runs existing unit tests plus Linux handler tests; other platforms unchanged |
-| M3: Workload and packs | `maui-linux` workload, manifest, rollback and installer entries; `ci-official` packing; AMD64 CI | `dotnet workload install maui-linux` from local packs; packs present in official build output |
-| M4: Templates and gallery | Standard templates and Controls.Sample target Linux; shared DeviceTests on GTK; integration-test categories | New `dotnet new maui` app runs on Linux in CI; device-test pass rate tracked |
-| M5: Support bar | Accessibility (AT-SPI), Wayland, Native AOT/trimming, published parity matrix, docs | Agreed parity and quality bar met before the experimental label is removed |
-
-The opt-in packages stay usable until M3, so early adopters are not blocked by
-the decisions in M1.
+| M1: Decisions | TPI name and ownership; GirCore servicing; supported distros and architectures | Open |
+| M2: TFM bring-up | Workload-declared TPI; `net12.0-linux` assets; `[ElementHandler]` handlers | Done on branch |
+| M3: Workload and packs | `maui-linux` workload; Linux pack set; CI stage | Done on branch, except `ci-official`, `vs-workload` and AMD64 |
+| M4: Templates and gallery | Templates and Controls.Sample on Linux; File > New smoke in CI | Done on branch; DeviceTests and integration tests open |
+| M5: Support bar | Accessibility, Wayland, AOT, parity matrix, docs | Open |

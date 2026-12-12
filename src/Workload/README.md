@@ -193,6 +193,14 @@ On Windows, you would use an Administrator command prompt:
 `DotNet.csproj` will install the workload in the instance of `dotnet`
 that you run it under.
 
+### Install on Linux
+
+On a Linux host, the `Install` target installs `maui-linux` and `maui-android`
+instead of `maui`, because the Apple and Windows packs are not built there. The
+templates also target Android, so keep the Android workload unless you only
+build Linux projects. Pass `-p:LocalLinuxWorkloadIds=maui-linux` to install a
+subset. `eng/scripts/linux/ci.sh` shows the full pack, install and test flow.
+
 ### CI for dotnet/maui
 
 `workloads.csproj` orchestrates MSI generation, signing, and Visual Studio
