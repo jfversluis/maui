@@ -16,6 +16,9 @@ using ParentView = Android.Views.IViewParent;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
 using ParentView = Microsoft.UI.Xaml.DependencyObject;
+#elif LINUX
+using PlatformView = Gtk.Widget;
+using ParentView = Gtk.Widget;
 #else
 using PlatformView = System.Object;
 using ParentView = System.Object;
@@ -88,7 +91,7 @@ namespace Microsoft.Maui
 		/// </remarks>
 		public static Task<IScreenshotResult?> CaptureAsync(this IView view)
 		{
-#if PLATFORM && !LINUX
+#if PLATFORM
 			if (view?.ToPlatform() is not PlatformView platformView)
 				return Task.FromResult<IScreenshotResult?>(null);
 
@@ -108,7 +111,7 @@ namespace Microsoft.Maui
 		}
 
 
-#if PLATFORM && !LINUX
+#if PLATFORM
 		async static Task<IScreenshotResult?> CaptureAsync(PlatformView window) =>
 			await Screenshot.Default.CaptureAsync(window);
 #endif

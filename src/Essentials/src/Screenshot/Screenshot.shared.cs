@@ -82,6 +82,13 @@ namespace Microsoft.Maui.Media
 		/// <param name="element">The user-interface element to capture.</param>
 		/// <returns>An instance of <see cref="IScreenshotResult"/> with information about the captured screenshot.</returns>
 		Task<IScreenshotResult?> CaptureAsync(UI.Xaml.UIElement element);
+#elif LINUX
+		/// <summary>
+		/// Captures a screenshot of the specified GTK widget or window.
+		/// </summary>
+		/// <param name="widget">The widget to capture.</param>
+		/// <returns>An instance of <see cref="IScreenshotResult"/> with information about the captured screenshot.</returns>
+		Task<IScreenshotResult?> CaptureAsync(Gtk.Widget widget);
 #endif
 	}
 
@@ -249,6 +256,16 @@ namespace Microsoft.Maui.Media
 		/// <returns>An instance of <see cref="IScreenshotResult"/> with information about the captured screenshot.</returns>
 		public static Task<IScreenshotResult?> CaptureAsync(this IScreenshot screenshot, UI.Xaml.UIElement element) =>
 			screenshot.AsPlatform().CaptureAsync(element);
+
+#elif LINUX
+		/// <summary>
+		/// Captures a screenshot of the specified GTK widget or window.
+		/// </summary>
+		/// <param name="screenshot">The object this method is invoked on.</param>
+		/// <param name="widget">The widget to capture.</param>
+		/// <returns>An instance of <see cref="IScreenshotResult"/> with information about the captured screenshot.</returns>
+		public static Task<IScreenshotResult?> CaptureAsync(this IScreenshot screenshot, Gtk.Widget widget) =>
+			screenshot.AsPlatform().CaptureAsync(widget);
 
 #endif
 	}

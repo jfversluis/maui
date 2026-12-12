@@ -7,28 +7,61 @@ using Microsoft.Maui.ApplicationModel;
 
 namespace Microsoft.Maui.Media
 {
-	partial class ScreenshotImplementation : IScreenshot, IViewScreenshot
+	partial class ScreenshotImplementation : IPlatformScreenshot, IScreenshot, IViewScreenshot
 	{
 		public bool IsCaptureSupported => true;
+
+		const int MaxCaptureFrames = 10;
 
 		public Task<IScreenshotResult> CaptureAsync() =>
 			PlatformUtils.InvokeOnMainThreadAsync<IScreenshotResult>(() =>
 			{
 				var window = PlatformUtils.GetActiveWindow()
 					?? throw new InvalidOperationException("Cannot capture a screenshot because the GTK application has no active window.");
-				return CaptureWidget(window);
+				return CaptureWhenLaidOutAsync(window);
 			});
 
-		public Task<IScreenshotResult?> CaptureViewAsync(object platformView)
-		{
-			if (platformView is not Gtk.Widget widget)
-				return Task.FromResult<IScreenshotResult?>(null);
+		public Task<IScreenshotResult?> CaptureAsync(Gtk.Widget widget) =>
+			PlatformUtils.InvokeOnMainThreadAsync<IScreenshotResult?>(async () => await CaptureWhenLaidOutAsync(widget));
 
-			return PlatformUtils.InvokeOnMainThreadAsync<IScreenshotResult?>(() => CaptureWidget(widget));
+		// GTK produces no render node while a widget has a pending allocation, for example right
+		// after the click that requested the capture changed the layout; retry on later frames.
+		static async Task<IScreenshotResult> CaptureWhenLaidOutAsync(Gtk.Widget widget)
+		{
+			for (var frame = 0; ; frame++)
+			{
+				if (CaptureWidget(widget) is { } result)
+					return result;
+				if (frame >= MaxCaptureFrames)
+					throw new InvalidOperationException("GTK did not produce a render node for the requested screenshot.");
+				await NextFrameAsync(widget);
+			}
 		}
 
-		static ScreenshotResult CaptureWidget(Gtk.Widget widget)
+		static Task NextFrameAsync(Gtk.Widget widget)
 		{
+			var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			widget.AddTickCallback((_, _) =>
+			{
+				tcs.TrySetResult();
+				return false;
+			});
+			widget.QueueDraw();
+			return tcs.Task;
+		}
+
+		public Task<IScreenshotResult?> CaptureViewAsync(object platformView) =>
+			platformView is Gtk.Widget widget
+				? CaptureAsync(widget)
+				: Task.FromResult<IScreenshotResult?>(null);
+
+		static ScreenshotResult? CaptureWidget(Gtk.Widget widget)
+		{
+			// GTK does not snapshot native (toplevel) widgets, so capture a window through its content.
+			if (widget is Gtk.Window window)
+				widget = window.GetChild()
+					?? throw new InvalidOperationException("Cannot capture a GTK window without content.");
+
 			var width = widget.GetWidth();
 			var height = widget.GetHeight();
 			if (width <= 0 || height <= 0)
@@ -37,24 +70,13 @@ namespace Microsoft.Maui.Media
 			var renderer = widget.GetNative()?.GetRenderer()
 				?? throw new InvalidOperationException("Cannot capture a GTK widget that is not attached to a native renderer.");
 
+			using var paintable = Gtk.WidgetPaintable.New(widget);
 			using var snapshot = Gtk.Snapshot.New();
-			if (widget is Gtk.Window window)
-			{
-				var child = window.GetChild()
-					?? throw new InvalidOperationException("Cannot capture a GTK window without content.");
-				window.SnapshotChild(child, snapshot);
-			}
-			else if (widget.GetParent() is Gtk.Widget parent)
-			{
-				parent.SnapshotChild(widget, snapshot);
-			}
-			else
-			{
-				throw new InvalidOperationException("Cannot capture a GTK widget that is not attached to a parent.");
-			}
+			paintable.Snapshot(snapshot, width, height);
 
-			var node = snapshot.ToNode()
-				?? throw new InvalidOperationException("GTK did not produce a render node for the requested screenshot.");
+			var node = snapshot.ToNode();
+			if (node is null)
+				return null;
 			using var texture = renderer.RenderTexture(node, null);
 			using var png = texture.SaveToPngBytes()
 				?? throw new InvalidOperationException("GTK could not encode the screenshot as PNG.");
