@@ -34,7 +34,7 @@ namespace Microsoft.Maui.Controls
 		string _backButtonAccessibilityLabel;
 		double? _barHeight;
 		IEnumerable<ToolbarItem> _toolbarItems;
-#if ANDROID || WINDOWS
+#if ANDROID || WINDOWS || LINUX
 		readonly HashSet<ToolbarItem> _trackedToolbarItems = new(ReferenceEqualityComparer.Instance);
 #endif
 		bool _dynamicOverflowEnabled;
@@ -143,7 +143,7 @@ namespace Microsoft.Maui.Controls
 		partial void OnHandlerChanging(IElementHandler oldHandler, IElementHandler newHandler);
 		public event PropertyChangedEventHandler PropertyChanged;
 
-#if ANDROID || WINDOWS
+#if ANDROID || WINDOWS || LINUX
 		List<ToolbarItem> GetVisibleToolbarItems(PropertyChangedEventHandler itemChanged)
 		{
 			StopTrackingToolbarItems(itemChanged);

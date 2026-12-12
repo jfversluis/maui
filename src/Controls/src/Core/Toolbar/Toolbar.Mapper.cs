@@ -23,7 +23,7 @@ namespace Microsoft.Maui.Controls
 
 		static void RemapForControlsOnce()
 		{
-#if ANDROID || WINDOWS
+#if ANDROID || WINDOWS || LINUX
 			ToolbarHandler.Mapper.ReplaceMappingForControls<Toolbar, IToolbarHandler>(nameof(IToolbar.IsVisible), MapIsVisible);
 			ToolbarHandler.Mapper.ReplaceMappingForControls<Toolbar, IToolbarHandler>(nameof(IToolbar.BackButtonVisible), MapBackButtonVisible);
 			ToolbarHandler.Mapper.ReplaceMappingForControls<Toolbar, IToolbarHandler>(nameof(Toolbar.TitleIcon), MapTitleIcon);
@@ -42,8 +42,10 @@ namespace Microsoft.Maui.Controls
 			// flyout/navigation view instead and never read this property.
 			ToolbarHandler.Mapper.ReplaceMappingForControls<Toolbar, IToolbarHandler>(nameof(IToolbarDrawerToggleVisible.DrawerToggleVisible), MapDrawerToggleVisible);
 #endif
-#if WINDOWS
+#if WINDOWS || LINUX
 			ToolbarHandler.Mapper.ReplaceMappingForControls<Toolbar, IToolbarHandler>(nameof(Toolbar.BackButtonEnabled), MapBackButtonEnabled);
+#endif
+#if WINDOWS
 			ToolbarHandler.Mapper.ReplaceMappingForControls<Toolbar, IToolbarHandler>(PlatformConfiguration.WindowsSpecific.Page.ToolbarPlacementProperty.PropertyName, MapToolbarPlacement);
 			ToolbarHandler.Mapper.ReplaceMappingForControls<Toolbar, IToolbarHandler>(PlatformConfiguration.WindowsSpecific.Page.ToolbarDynamicOverflowEnabledProperty.PropertyName, MapToolbarDynamicOverflowEnabled);
 #endif
