@@ -1,0 +1,47 @@
+stages:
+- stage: LinuxGtk4
+  displayName: Linux GTK4
+  dependsOn: []
+  jobs:
+  - job: linux_gtk4
+    displayName: GTK4 build, packages and native runtime
+    pool:
+      vmImage: ubuntu-24.04
+    timeoutInMinutes: 120
+    workspace:
+      clean: all
+    steps:
+    - checkout: self
+      clean: true
+      persistCredentials: false
+    - bash: |
+        set -euo pipefail
+        sudo apt-get update
+        sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev xvfb dbus-x11 \
+          openbox xdotool imagemagick tesseract-ocr fonts-noto-color-emoji python3
+      displayName: Install GTK4 and isolated display
+    - bash: |
+        set -euo pipefail
+        ./build.sh -restore -build -configuration Release \
+          -projects "$PWD/Microsoft.Maui.BuildTasks.slnf" \
+          /p:IncludeAndroidTargetFrameworks=false \
+          /p:IncludeIosTargetFrameworks=false \
+          /p:IncludeMacCatalystTargetFrameworks=false \
+          /p:IncludeMacOSTargetFrameworks=false \
+          /p:IncludeWindowsTargetFrameworks=false
+      displayName: Provision pinned SDK and build tasks
+    - bash: bash eng/linux-gtk4.sh Release
+      displayName: Build, pack and exercise Linux GTK4
+    - task: PublishTestResults@2
+      condition: always()
+      inputs:
+        testResultsFormat: VSTest
+        testResultsFiles: 'artifacts/TestResults/LinuxGtk4/**/*.trx'
+        failTaskOnFailedTests: true
+        failTaskOnMissingResultsFile: true
+        failTaskOnFailureToPublishResults: true
+    - task: PublishPipelineArtifact@1
+      condition: always()
+      inputs:
+        targetPath: artifacts/TestResults/LinuxGtk4
+        artifact: LinuxGtk4

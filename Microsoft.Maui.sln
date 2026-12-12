@@ -256,12 +256,36 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UITest.NUnit.Tests", "src\T
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VisualTestUtils.MagickNet.Tests", "src\TestUtils\tests\VisualTestUtils.MagickNet.Tests\VisualTestUtils.MagickNet.Tests.csproj", "{77D32E05-DF9A-4580-9F0E-E765D74B87EF}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Linux.Gtk4", "src\Platforms\Linux.Gtk4\src\Linux.Gtk4\Linux.Gtk4.csproj", "{69611F12-7D55-4245-A32F-0732FB101801}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Linux.Gtk4.Essentials", "src\Platforms\Linux.Gtk4\src\Linux.Gtk4.Essentials\Linux.Gtk4.Essentials.csproj", "{69611F12-7D55-4245-A32F-0732FB101802}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Linux.Gtk4.BlazorWebView", "src\Platforms\Linux.Gtk4\src\Linux.Gtk4.BlazorWebView\Linux.Gtk4.BlazorWebView.csproj", "{69611F12-7D55-4245-A32F-0732FB101803}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Linux.Gtk4.Templates", "src\Platforms\Linux.Gtk4\templates\Linux.Gtk4.Templates.csproj", "{69611F12-7D55-4245-A32F-0732FB101804}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{69611F12-7D55-4245-A32F-0732FB101801}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101801}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101801}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101801}.Release|Any CPU.Build.0 = Release|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101802}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101802}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101802}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101802}.Release|Any CPU.Build.0 = Release|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101803}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101803}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101803}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101803}.Release|Any CPU.Build.0 = Release|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101804}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101804}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101804}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69611F12-7D55-4245-A32F-0732FB101804}.Release|Any CPU.Build.0 = Release|Any CPU
 		{95BA42B5-B00E-4986-B9B5-517140378452}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{95BA42B5-B00E-4986-B9B5-517140378452}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{95BA42B5-B00E-4986-B9B5-517140378452}.Release|Any CPU.ActiveCfg = Release|Any CPU

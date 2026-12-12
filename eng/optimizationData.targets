@@ -22,7 +22,7 @@
 
     <ItemGroup>
       <MIBCPackageDef>
-        <PackagePath>$(NuGetPackageRoot)%(MIBCPackageDef.Identity)/%(MIBCPackageDef.Version)</PackagePath>
+        <PackagePath>$(NuGetPackageRoot)$([System.String]::Copy('%(MIBCPackageDef.Identity)').ToLowerInvariant())/%(MIBCPackageDef.Version)</PackagePath>
       </MIBCPackageDef>
       <_optimizationMibcFile Include="%(MIBCPackageDef.PackagePath)/**/*.mibc" SubdirectoryName="%(MIBCPackageDef.TargetPlatform)" />
       <_optimizationMibcDestinationFile Include="@(_optimizationMibcFile->'$(_MibcOptimizationDataDir)%(SubdirectoryName)/%(RecursiveDir)%(Filename)%(Extension)')" />

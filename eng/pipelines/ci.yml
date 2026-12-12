@@ -153,6 +153,8 @@ parameters:
 
 stages:
 
+- template: /eng/pipelines/arcade/stage-linux-gtk4.yml@self
+
 - template: /eng/pipelines/arcade/stage-devskim.yml@self
   parameters:
     pool: ${{ parameters.LinuxPool }}

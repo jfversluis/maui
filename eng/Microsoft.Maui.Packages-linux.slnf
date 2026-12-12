@@ -1,0 +1,23 @@
+{
+  "solution": {
+    "path": "../Microsoft.Maui.sln",
+    "projects": [
+      "src/Graphics/src/Graphics/Graphics.csproj",
+      "src/Essentials/src/Essentials.csproj",
+      "src/Core/src/Core.csproj",
+      "src/Core/src/HybridWebViewSourceGen/Core.HybridWebViewSourceGen.csproj",
+      "src/Controls/src/Core/Controls.Core.csproj",
+      "src/Controls/src/Xaml/Controls.Xaml.csproj",
+      "src/Controls/src/NuGet/Controls.NuGet.csproj",
+      "src/Controls/src/Build.Tasks/Controls.Build.Tasks.csproj",
+      "src/Controls/src/SourceGen/Controls.SourceGen.csproj",
+      "src/Controls/src/SourceGen.CodeFixes/Controls.SourceGen.CodeFixes.csproj",
+      "src/SingleProject/Resizetizer/src/Resizetizer.csproj",
+      "src/BlazorWebView/src/Maui/Microsoft.AspNetCore.Components.WebView.Maui.csproj",
+      "src/Platforms/Linux.Gtk4/src/Linux.Gtk4/Linux.Gtk4.csproj",
+      "src/Platforms/Linux.Gtk4/src/Linux.Gtk4.Essentials/Linux.Gtk4.Essentials.csproj",
+      "src/Platforms/Linux.Gtk4/src/Linux.Gtk4.BlazorWebView/Linux.Gtk4.BlazorWebView.csproj",
+      "src/Platforms/Linux.Gtk4/templates/Linux.Gtk4.Templates.csproj"
+    ]
+  }
+}
