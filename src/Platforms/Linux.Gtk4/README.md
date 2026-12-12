@@ -131,6 +131,8 @@ needs the existing Controls gallery and standard MAUI templates to target Linux,
 plus release/runtime coverage across supported distributions and architectures.
 The separate packages and explicit hosting entry point keep that work separable
 from this initial import.
+See [docs/design/LinuxTargetFramework.md](../../../docs/design/LinuxTargetFramework.md)
+for the proposed TFM/workload design and staged milestones.
 
 ## Known gaps
 
