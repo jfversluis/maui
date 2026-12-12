@@ -27,7 +27,7 @@ namespace Microsoft.Maui.Handlers
 
 			PlatformView.CrossPlatformLayout = VirtualView;
 
-			RemoveAllChildren();
+			RemoveAllChildren(PlatformView);
 			foreach (var child in VirtualView.OrderByZIndex())
 				PlatformView.AddChild((Gtk.Widget)child.ToPlatform(MauiContext));
 
@@ -45,7 +45,7 @@ namespace Microsoft.Maui.Handlers
 			_rootLayoutDriver?.Dispose();
 			_rootLayoutDriver = null;
 			platformView.CrossPlatformLayout = null;
-			RemoveAllChildren();
+			RemoveAllChildren(platformView);
 
 			base.DisconnectHandler(platformView);
 		}
@@ -74,7 +74,7 @@ namespace Microsoft.Maui.Handlers
 
 		public void Clear()
 		{
-			RemoveAllChildren();
+			RemoveAllChildren(PlatformView);
 			if (PlatformView is not null)
 				LayoutPanel.InvalidateLayout(PlatformView);
 		}
@@ -116,13 +116,10 @@ namespace Microsoft.Maui.Handlers
 			}
 		}
 
-		void RemoveAllChildren()
+		static void RemoveAllChildren(LayoutPanel platformView)
 		{
-			if (PlatformView is null)
-				return;
-
-			while (PlatformView.GetFirstChild() is Gtk.Widget child)
-				PlatformView.RemoveChild(child);
+			while (platformView.GetFirstChild() is Gtk.Widget child)
+				platformView.RemoveChild(child);
 		}
 	}
 }
