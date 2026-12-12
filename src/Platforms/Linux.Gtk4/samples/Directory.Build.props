@@ -1,7 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <SampleProject>true</SampleProject>
-    <DefaultXamlRuntime>Maui</DefaultXamlRuntime>
-  </PropertyGroup>
-  <Import Project="../Directory.Build.props" />
-</Project>
