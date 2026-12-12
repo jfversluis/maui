@@ -9,7 +9,7 @@ namespace Microsoft.Maui.Controls
 	/// <summary>An element containing a single child, with some framing options.</summary>
 	[ContentProperty(nameof(Content))]
 	[Obsolete("Frame is obsolete as of .NET 9. Please use Border instead.")]
-#if WINDOWS || IOS || MACCATALYST || TIZEN || ANDROID
+#if WINDOWS || IOS || MACCATALYST || TIZEN || ANDROID || LINUX
 #pragma warning disable CS0618 // Type or member is obsolete
 	[ElementHandler(typeof(Handlers.Compatibility.FrameRenderer))]
 #pragma warning restore CS0618 // Type or member is obsolete

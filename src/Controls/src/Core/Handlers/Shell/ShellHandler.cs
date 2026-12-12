@@ -1,5 +1,5 @@
 ﻿#nullable disable
-#if WINDOWS || ANDROID || IOS || MACCATALYST
+#if WINDOWS || ANDROID || IOS || MACCATALYST || LINUX
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -31,7 +31,7 @@ namespace Microsoft.Maui.Controls.Handlers
 				[nameof(Shell.FlyoutHeader)] = MapFlyoutHeader,
 				[nameof(Shell.FlyoutHeaderTemplate)] = MapFlyoutHeader,
 				[nameof(Shell.FlyoutHeaderBehavior)] = MapFlyoutHeaderBehavior,
-#if WINDOWS
+#if WINDOWS || LINUX
 				[nameof(Shell.Items)] = MapItems,
 				[nameof(Shell.FlyoutItems)] = MapFlyoutItems,
 				[nameof(Shell.FlyoutIcon)] = MapFlyoutIcon,

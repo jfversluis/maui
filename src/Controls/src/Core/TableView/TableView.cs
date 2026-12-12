@@ -16,7 +16,7 @@ namespace Microsoft.Maui.Controls
 	/// </summary>
 	[Obsolete("Please use CollectionView instead.")]
 	[ContentProperty(nameof(Root))]
-#if WINDOWS || IOS || MACCATALYST || TIZEN || ANDROID
+#if WINDOWS || IOS || MACCATALYST || TIZEN || ANDROID || LINUX
 #pragma warning disable CS0618 // Type or member is obsolete
 	[ElementHandler(typeof(Handlers.Compatibility.TableViewRenderer))]
 #pragma warning restore CS0618 // Type or member is obsolete

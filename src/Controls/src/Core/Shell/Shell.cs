@@ -29,7 +29,7 @@ namespace Microsoft.Maui.Controls
 	[DebuggerTypeProxy(typeof(ShellDebugView))]
 #if IOS || MACCATALYST
 	[ShellHandler]
-#elif ANDROID || WINDOWS || TIZEN
+#elif ANDROID || WINDOWS || TIZEN || LINUX
 	[ElementHandler(typeof(Handlers.ShellHandler))]
 #endif
 	public partial class Shell : Page, IShellController, IPropertyPropagationController, IPageContainer<Page>, IFlyoutView

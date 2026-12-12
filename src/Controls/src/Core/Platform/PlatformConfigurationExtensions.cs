@@ -5,6 +5,8 @@ using CurrentPlatform = Microsoft.Maui.Controls.PlatformConfiguration.iOS;
 using CurrentPlatform = Microsoft.Maui.Controls.PlatformConfiguration.Android;
 #elif WINDOWS
 using CurrentPlatform = Microsoft.Maui.Controls.PlatformConfiguration.Windows;
+#elif LINUX
+using CurrentPlatform = Microsoft.Maui.Controls.PlatformConfiguration.GTK;
 #elif !PLATFORM
 using PlatformView = System.Object;
 #endif

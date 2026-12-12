@@ -8,7 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Microsoft.Maui.Controls
 {
 
-#if WINDOWS || MACCATALYST
+#if WINDOWS || MACCATALYST || LINUX
 	[ElementHandler(typeof(MenuFlyoutHandler))]
 #elif IOS
 	[MenuFlyoutHandler]

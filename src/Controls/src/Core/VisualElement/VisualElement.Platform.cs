@@ -7,6 +7,8 @@ using PlatformView = UIKit.UIView;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
+#elif LINUX
+using PlatformView = Gtk.Widget;
 #endif
 
 namespace Microsoft.Maui.Controls
