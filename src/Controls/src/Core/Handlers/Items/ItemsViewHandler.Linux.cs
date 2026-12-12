@@ -86,5 +86,14 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 		public static void MapItemsUpdatingScrollMode(ItemsViewHandler<TItemsView> handler, ItemsView itemsView)
 		{
 		}
+
+		// The list's role depends on both its semantics and its accessibility exclusion, so
+		// apply them together; otherwise the semantics mapper can restore a heading role on an excluded list.
+		static void MapAccessibility(ItemsViewHandler<TItemsView> handler, ItemsView itemsView)
+		{
+			ViewHandler.MapSemantics(handler, itemsView);
+			if (handler.Controller is { } controller)
+				CollectionViewController.MapAccessibility(controller, itemsView);
+		}
 	}
 }

@@ -32,6 +32,10 @@ namespace Microsoft.Maui.Handlers
 			[nameof(IWindow.MinimumHeight)] = MapMinimumHeight,
 			[nameof(IWindow.TitleBar)] = MapTitleBar,
 #endif
+#if LINUX
+			[nameof(IWindow.MinimumWidth)] = MapMinimumWidth,
+			[nameof(IWindow.MinimumHeight)] = MapMinimumHeight,
+#endif
 #if ANDROID || WINDOWS || LINUX
 			[nameof(IToolbarElement.Toolbar)] = MapToolbar,
 #endif

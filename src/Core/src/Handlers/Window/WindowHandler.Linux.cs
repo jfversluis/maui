@@ -9,6 +9,7 @@ namespace Microsoft.Maui.Handlers
 		WindowRootViewContainer? _rootContainer;
 		Gtk.Overlay? _overlayLayer;
 		AllocationObserver? _allocationObserver;
+		AllocationObserver? _contentAllocationObserver;
 
 		internal WindowRootViewContainer RootContainer =>
 			_rootContainer ??= WindowRootViewContainer.NewWithProperties([]);
@@ -43,6 +44,8 @@ namespace Microsoft.Maui.Handlers
 			platformView.OnNotify -= OnNotify;
 			_allocationObserver?.Dispose();
 			_allocationObserver = null;
+			_contentAllocationObserver?.Dispose();
+			_contentAllocationObserver = null;
 
 			base.DisconnectHandler(platformView);
 		}
@@ -89,6 +92,12 @@ namespace Microsoft.Maui.Handlers
 		public static void MapHeight(IWindowHandler handler, IWindow view) =>
 			UpdateDefaultSize(handler, view);
 
+		public static void MapMinimumWidth(IWindowHandler handler, IWindow view) =>
+			UpdateMinimumSize(handler, view);
+
+		public static void MapMinimumHeight(IWindowHandler handler, IWindow view) =>
+			UpdateMinimumSize(handler, view);
+
 		public static void MapContent(IWindowHandler handler, IWindow window)
 		{
 			_ = handler.MauiContext ?? throw new InvalidOperationException($"{nameof(MauiContext)} should have been set by base class.");
@@ -98,6 +107,29 @@ namespace Microsoft.Maui.Handlers
 
 			var content = window.Content?.ToPlatform(handler.MauiContext);
 			windowHandler.RootContainer.SetContent(content);
+			windowHandler.ObserveContentAllocation(window.Content, content);
+			// A replacement virtual window must receive the current frame even if the allocation is unchanged.
+			windowHandler._allocationObserver?.Invalidate();
+		}
+
+		// Layout panels lay out their own view from a root layout driver. Other root pages, such as
+		// navigation pages and Shell, are sized natively, so arrange them to their GTK allocation.
+		void ObserveContentAllocation(IView? view, Gtk.Widget? content)
+		{
+			_contentAllocationObserver?.Dispose();
+			_contentAllocationObserver = null;
+
+			if (view is null || content is null or LayoutPanel)
+				return;
+
+			_contentAllocationObserver = new AllocationObserver(content, (width, height) =>
+			{
+				if (VirtualView?.Content != view)
+					return;
+
+				view.Measure(width, height);
+				view.Arrange(new Graphics.Rect(0, 0, width, height));
+			}, null);
 		}
 
 		public static void MapToolbar(IWindowHandler handler, IWindow view)
@@ -122,6 +154,13 @@ namespace Microsoft.Maui.Handlers
 			if (args is DisplayDensityRequest request)
 				request.SetResult(handler.PlatformView.GetScaleFactor());
 		}
+
+		// GTK 4 has no window minimum size API; a size request on the window is its minimum size.
+		static void UpdateMinimumSize(IWindowHandler handler, IWindow window) =>
+			handler.PlatformView.SetSizeRequest(ToMinimumRequest(window.MinimumWidth), ToMinimumRequest(window.MinimumHeight));
+
+		static int ToMinimumRequest(double value) =>
+			double.IsFinite(value) && value > 0 ? (int)Math.Min(int.MaxValue, Math.Ceiling(value)) : -1;
 
 		static void UpdateDefaultSize(IWindowHandler handler, IWindow window)
 		{

@@ -32,6 +32,11 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			#if IOS
 			[nameof(IView.IsEnabled)] = MapIsEnabled,
 			#endif
+			#if LINUX
+			[nameof(IView.Semantics)] = MapAccessibility,
+			[AutomationProperties.ExcludedWithChildrenProperty.PropertyName] = MapAccessibility,
+			[AutomationProperties.IsInAccessibleTreeProperty.PropertyName] = MapAccessibility,
+			#endif
 		};
 	}
 }

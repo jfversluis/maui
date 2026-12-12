@@ -73,6 +73,14 @@ namespace Microsoft.Maui.Handlers
 				panel.AddChild(content);
 			}
 
+			// An externally managed panel is not laid out by MAUI again, so arrange replacement
+			// content within the panel's current allocation.
+			if (panel.IsExternallyManaged && panel.GetAllocatedWidth() is var width and > 0 && panel.GetAllocatedHeight() is var height and > 0)
+			{
+				panel.CrossPlatformMeasure(width, height);
+				panel.CrossPlatformArrange(new Rect(0, 0, width, height));
+			}
+
 			LayoutPanel.InvalidateLayout(panel);
 		}
 	}

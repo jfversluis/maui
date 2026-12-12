@@ -9,5 +9,9 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 			if (handler.Controller is { } controller)
 				CollectionViewController.MapIsGrouped(controller, itemsView);
 		}
+
+		// A group header template can switch the list between the plain and templated item factories.
+		static void MapGroupHeaderTemplate(GroupableItemsViewHandler<TItemsView> handler, GroupableItemsView itemsView) =>
+			handler.UpdateItemTemplate();
 	}
 }

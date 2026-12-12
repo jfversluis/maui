@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Layouts;
 using Microsoft.Maui.Platform;
 
 namespace Microsoft.Maui.Handlers
@@ -26,6 +27,30 @@ namespace Microsoft.Maui.Handlers
 			_ = VirtualView ?? throw new InvalidOperationException($"{nameof(VirtualView)} should have been set by base class.");
 
 			PlatformView.CrossPlatformLayout = VirtualView;
+		}
+
+		public override Size GetDesiredSize(double widthConstraint, double heightConstraint)
+		{
+			if (VirtualView is not IBorderView border)
+				return Size.Zero;
+
+			// IBorderView.CrossPlatformMeasure replaces the constraints with the explicit size,
+			// so measure the content here to keep the maximum size and parent constraints.
+			var width = LayoutManager.ResolveConstraints(widthConstraint, border.Width, widthConstraint, border.MinimumWidth, border.MaximumWidth);
+			var height = LayoutManager.ResolveConstraints(heightConstraint, border.Height, heightConstraint, border.MinimumHeight, border.MaximumHeight);
+			var inset = border.Padding + border.StrokeThickness;
+			var contentSize = Size.Zero;
+
+			if (border.PresentedContent is IView content && !content.IsCollapsedForMeasure())
+			{
+				contentSize = content.Measure(
+					Math.Max(0, width - inset.HorizontalThickness),
+					Math.Max(0, height - inset.VerticalThickness));
+			}
+
+			return new Size(
+				LayoutManager.ResolveConstraints(widthConstraint, border.Width, contentSize.Width + inset.HorizontalThickness, border.MinimumWidth, border.MaximumWidth),
+				LayoutManager.ResolveConstraints(heightConstraint, border.Height, contentSize.Height + inset.VerticalThickness, border.MinimumHeight, border.MaximumHeight));
 		}
 
 		protected override void ConnectHandler(LayoutPanel platformView)

@@ -1850,7 +1850,7 @@ namespace Microsoft.Maui.Controls
 
 		protected override bool OnBackButtonPressed()
 		{
-#if WINDOWS || !PLATFORM
+#if WINDOWS || LINUX || !PLATFORM
 			var backButtonBehavior = GetEffectiveBackButtonBehavior(GetVisiblePage());
 			if (backButtonBehavior != null)
 			{

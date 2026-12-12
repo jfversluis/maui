@@ -6,7 +6,7 @@ namespace Microsoft.Maui.Platform
 {
 	/// <summary>
 	/// Renders <see cref="IBorderStroke"/> values with GTK CSS borders. CSS supports solid and
-	/// dashed borders with per-corner radii, so rounded rectangles are rendered exactly while
+	/// dashed borders with per-corner radii, so rounded rectangles and ellipses are rendered exactly while
 	/// other shapes, custom dash patterns, line caps, line joins and miter limits fall back to
 	/// a rectangular border.
 	/// </summary>
@@ -54,12 +54,34 @@ namespace Microsoft.Maui.Platform
 				css.Append(CultureInfo.InvariantCulture,
 					$"border-radius: {WidgetCssExtensions.CssPx(radius.TopLeft)} {WidgetCssExtensions.CssPx(radius.TopRight)} {WidgetCssExtensions.CssPx(radius.BottomRight)} {WidgetCssExtensions.CssPx(radius.BottomLeft)}; ");
 			}
+			else if (IsEllipse(border.Shape))
+			{
+				css.Append("border-radius: 50%; ");
+			}
 			else
 			{
 				css.Append("border-radius: 0; ");
 			}
 
 			platformView.UpdateCss(css.ToString(), nameof(IBorderStroke.Stroke));
+		}
+
+		// Core cannot reference the Controls Ellipse shape, so recognise it by its path: only curves, no lines.
+		static bool IsEllipse(IShape? shape)
+		{
+			if (shape is null)
+				return false;
+
+			int curves = 0;
+			foreach (var operation in shape.PathForBounds(new Rect(0, 0, 100, 100)).SegmentTypes)
+			{
+				if (operation == PathOperation.Cubic || operation == PathOperation.Quad || operation == PathOperation.Arc)
+					curves++;
+				else if (operation == PathOperation.Line)
+					return false;
+			}
+
+			return curves > 0;
 		}
 	}
 }
