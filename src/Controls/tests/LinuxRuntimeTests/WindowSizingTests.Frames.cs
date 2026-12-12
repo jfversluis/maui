@@ -231,7 +231,9 @@ public partial class WindowSizingTests
 			{
 				var size = _sizes[Math.Min(_step, _sizes.Length - 1)];
 				var ready = _scenarios.Select((s, i) => s.Native.GetAllocatedWidth() == (_step >= 6 ? 680 : size.Width + i * 10) &&
-					s.Label.Width == ((Gtk.Widget)s.Grid.Handler!.PlatformView!).GetAllocatedWidth()).All(x => x);
+					s.Label.Width == ((Gtk.Widget)s.Grid.Handler!.PlatformView!).GetAllocatedWidth() &&
+					(_step == 6 || (s.Window.Width == s.Native.GetChild()!.GetAllocatedWidth() &&
+						s.Window.Height == s.Native.GetChild()!.GetAllocatedHeight()))).All(x => x);
 				if ((!ready || _clock.ElapsedMilliseconds < 500) && _clock.Elapsed < TimeSpan.FromSeconds(5))
 					return true;
 				Assert.True(ready, "Frame scenarios did not reach their requested native allocations.");

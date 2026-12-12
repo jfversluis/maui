@@ -110,12 +110,13 @@ public partial class WindowSizingTests
 					LayoutPanel.InvalidateLayout((Gtk.Widget)_grid.Handler!.PlatformView!);
 					break;
 				case 6:
-					_grid.OnNextMeasure = () =>
+					// The replacement Grid is not the page's content, so disconnect during the page's measure.
+					_page.OnNextMeasure = () =>
 					{
 						_arrangementsAtDisconnect = _grid.Arrangements;
 						_grid.Handler!.DisconnectHandler();
 					};
-					LayoutPanel.InvalidateLayout((Gtk.Widget)_grid.Handler!.PlatformView!);
+					LayoutPanel.InvalidateLayout((Gtk.Widget)_page.Handler!.PlatformView!);
 					break;
 				case 7:
 					_native.SetDefaultSize(650, 470);
@@ -123,6 +124,11 @@ public partial class WindowSizingTests
 			}
 			_clock.Restart();
 		}
+
+		bool ReplacementArranged() =>
+			_grid.Handler?.PlatformView is Gtk.Widget panel &&
+			panel.GetAllocatedWidth() == (int)_page.Width &&
+			((IView)_grid[0]).Frame.Width > 0;
 
 		bool Tick()
 		{
@@ -136,7 +142,12 @@ public partial class WindowSizingTests
 					_window.Height == _root.GetAllocatedHeight() &&
 					_page.Width == nativePage.GetAllocatedWidth() &&
 					_page.Height == nativePage.GetAllocatedHeight() &&
-					(_step < 6 ? _grid.Width == _page.Width && _grid.Height == _page.Height : _grid.Handler?.PlatformView == null);
+					(_step switch
+					{
+						5 => ReplacementArranged(),
+						< 6 => _grid.Width == _page.Width && _grid.Height == _page.Height,
+						_ => _grid.Handler?.PlatformView == null,
+					});
 				if (!ready && _clock.Elapsed < TimeSpan.FromSeconds(5))
 					return true;
 				output.WriteLine($"allocation lifecycle {_step}: window {_window.Width}x{_window.Height}, page {_page.Frame}, grid {_grid.Frame}, measure {_grid.Measurements}, arrange {_grid.Arrangements}");
@@ -147,14 +158,20 @@ public partial class WindowSizingTests
 					Assert.Equal(_retiredWindowSize, new Size(_oldWindow.Width, _oldWindow.Height));
 				Assert.Equal(nativePage.GetAllocatedWidth(), _page.Width);
 				Assert.Equal(nativePage.GetAllocatedHeight(), _page.Height);
-				if (_step < 6)
+				if (_step < 5)
 				{
 					Assert.Equal(_page.Width, _grid.Width);
 					Assert.Equal(_page.Height, _grid.Height);
 				}
 				if (_step == 5)
 				{
-					Assert.True(_grid.Measurements > 0);
+					// The page still owns the retired Grid, so (as on every platform) only the handler's
+					// native panel and the replacement's children are laid out; the replacement's own Frame is not.
+					var panel = (Gtk.Widget)_grid.Handler!.PlatformView!;
+					Assert.Same(_grid, _grid.Handler.VirtualView);
+					Assert.Equal(_page.Width, panel.GetAllocatedWidth());
+					Assert.Equal(_page.Height, panel.GetAllocatedHeight());
+					Assert.True(ReplacementArranged(), $"Replacement child frame: {((IView)_grid[0]).Frame}");
 					Assert.False(_grid.ArrangedBeforeMeasure, "A replacement must not be arranged with the previous view's measurement.");
 				}
 				if (_step >= 6)
