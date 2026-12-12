@@ -1,14 +1,14 @@
 stages:
-- stage: LinuxGtk4
-  displayName: Linux GTK4
+- stage: Linux
+  displayName: Linux
   dependsOn: []
   jobs:
-  - job: linux_gtk4
-    displayName: GTK4 build, packages and native runtime
+  - job: linux_net
+    displayName: net12.0-linux packages, workload and runtime
     # WebKitGTK 6.0 is not available on the Ubuntu 22.04 image used by LinuxPool.
     pool:
       vmImage: ubuntu-24.04
-    timeoutInMinutes: 120
+    timeoutInMinutes: 150
     workspace:
       clean: all
     steps:
@@ -20,33 +20,38 @@ stages:
         sudo apt-get update
         sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev xvfb dbus-x11 \
           openbox wmctrl xdotool imagemagick tesseract-ocr fonts-noto-color-emoji python3
-      displayName: Install GTK4 and isolated display
+      displayName: Install GTK4, WebKitGTK and isolated display
     - bash: |
         set -euo pipefail
-        # GTK needs no mobile workloads; their test-signed manifests fail Linux NuGet signature checks.
+        # Android stays enabled so provisioning installs the android workload:
+        # the MAUI templates also target Android, so 'dotnet new maui' needs it to restore.
         ./build.sh -restore -build -configuration Release \
           -projects "$PWD/Microsoft.Maui.BuildTasks.slnf" \
           /p:SkipInitInternalTooling=true \
-          /p:IncludeAndroidTargetFrameworks=false \
           /p:IncludeIosTargetFrameworks=false \
           /p:IncludeMacCatalystTargetFrameworks=false \
           /p:IncludeMacOSTargetFrameworks=false \
           /p:IncludeWindowsTargetFrameworks=false
-      displayName: Provision pinned SDK and build tasks
-    - bash: bash eng/linux-gtk4-apparmor.sh .dotnet/dotnet
+      displayName: Provision pinned SDK, workloads and build tasks
+    - bash: bash eng/scripts/linux/webkit-apparmor.sh .dotnet/dotnet
       displayName: Allow WebKit sandbox user namespaces
-    - bash: bash eng/linux-gtk4.sh Release
-      displayName: Build, pack and exercise Linux GTK4
+    - bash: bash eng/scripts/linux/ci.sh Release
+      displayName: Pack, install maui-linux workload, test and smoke-test
     - task: PublishTestResults@2
       condition: always()
       inputs:
         testResultsFormat: VSTest
-        testResultsFiles: 'artifacts/TestResults/LinuxGtk4/**/*.trx'
+        testResultsFiles: 'artifacts/TestResults/Linux/**/*.trx'
         failTaskOnFailedTests: true
         failTaskOnMissingResultsFile: true
         failTaskOnFailureToPublishResults: true
     - task: PublishPipelineArtifact@1
       condition: always()
       inputs:
-        targetPath: artifacts/TestResults/LinuxGtk4
-        artifact: LinuxGtk4
+        targetPath: artifacts/TestResults/Linux
+        artifact: Linux
+    - task: PublishPipelineArtifact@1
+      condition: succeeded()
+      inputs:
+        targetPath: artifacts/packages/Release/Shipping
+        artifact: LinuxPackages

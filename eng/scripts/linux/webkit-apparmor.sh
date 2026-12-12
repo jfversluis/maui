@@ -21,12 +21,12 @@ if [ ! -x "$executable" ]; then
   exit 1
 fi
 
-profile=/etc/apparmor.d/maui-linux-gtk4-tests
+profile=/etc/apparmor.d/maui-linux-webkit-tests
 sudo tee "$profile" >/dev/null <<EOF
 abi <abi/4.0>,
 include <tunables/global>
 
-profile maui-linux-gtk4-tests $executable flags=(unconfined) {
+profile maui-linux-webkit-tests $executable flags=(unconfined) {
   userns,
 }
 EOF
