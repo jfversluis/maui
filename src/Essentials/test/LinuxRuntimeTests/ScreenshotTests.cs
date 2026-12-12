@@ -4,6 +4,8 @@ namespace Microsoft.Maui.Essentials.LinuxRuntimeTests;
 
 public sealed class ScreenshotTests
 {
+	public ScreenshotTests() => GLib.Module.Initialize();
+
 	[NativeGtkFact]
 	public async Task InvokeOnMainThread_MarshalsWhenCallerDoesNotOwnGtkContext()
 	{

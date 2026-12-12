@@ -42,6 +42,7 @@ public sealed class LinuxHandlerRegistrationTests
 		using var app = builder.Build();
 		var handlers = app.Services.GetRequiredService<IMauiHandlersFactory>();
 
-		Assert.Equal(typeof(BlazorWebViewHandler), handlers.GetHandlerType(typeof(MauiBlazorWebView)));
+		// AddMauiBlazorWebView registers a factory, so resolve an instance rather than a type.
+		Assert.IsType<BlazorWebViewHandler>(handlers.GetHandler(typeof(MauiBlazorWebView)));
 	}
 }

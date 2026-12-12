@@ -116,6 +116,8 @@ public class FileSystemDirectoryTests(ITestOutputHelper output)
 		{
 			Assert.False(Path.Exists(root));
 			var home = Path.Combine(root, "home");
+			// GetFolderPath returns an empty string for a HOME that does not exist.
+			Directory.CreateDirectory(home);
 			Environment.SetEnvironmentVariable("HOME", home);
 			Environment.SetEnvironmentVariable("XDG_CACHE_HOME", useXdg ? Path.Combine(root, "cache") : null);
 			Environment.SetEnvironmentVariable("XDG_DATA_HOME", useXdg ? Path.Combine(root, "data") : null);
