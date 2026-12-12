@@ -175,10 +175,7 @@ namespace Microsoft.AspNetCore.Components.WebView.Maui
 				return;
 			}
 
-			var uri = request.GetUri();
-			var queryOrFragment = uri.IndexOfAny(['?', '#']);
-			if (queryOrFragment >= 0)
-				uri = uri.Substring(0, queryOrFragment);
+			var uri = RemoveQueryAndFragment(request.GetUri());
 
 			var allowFallbackOnHostPage = !Path.HasExtension(uri);
 
@@ -198,6 +195,12 @@ namespace Microsoft.AspNetCore.Components.WebView.Maui
 			response.SetContentType(headers.TryGetValue("Content-Type", out var contentType) ? contentType : "application/octet-stream");
 			response.SetStatus((uint)statusCode, statusMessage);
 			request.FinishWithResponse(response);
+		}
+
+		internal static string RemoveQueryAndFragment(string uri)
+		{
+			var queryOrFragment = uri.IndexOfAny(['?', '#']);
+			return queryOrFragment >= 0 ? uri.Substring(0, queryOrFragment) : uri;
 		}
 
 		static Gio.MemoryInputStream CreateInputStream(Span<byte> data)

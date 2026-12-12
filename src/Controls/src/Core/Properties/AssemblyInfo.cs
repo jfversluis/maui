@@ -38,6 +38,7 @@ using Microsoft.Maui.Controls.Internals;
 [assembly: InternalsVisibleTo("Controls.TestCases.HostApp")]
 
 [assembly: InternalsVisibleTo("Core.Benchmarks")]
+[assembly: InternalsVisibleTo("Microsoft.Maui.Controls.LinuxRuntimeTests")]
 
 [assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")]
 

@@ -88,7 +88,7 @@ namespace Microsoft.Maui.Media
 
 	static class GStreamerCapture
 	{
-		static readonly string[] RequiredPluginNames = { "v4l2src", "videoconvert", "jpegenc", "vp8enc", "webmmux" };
+		internal static readonly string[] RequiredPluginNames = { "v4l2src", "videoconvert", "jpegenc", "vp8enc", "webmmux" };
 		static readonly Lazy<GStreamerSupport> ToolSupport = new(DetectToolSupport);
 		static readonly SemaphoreSlim CaptureGate = new(1, 1);
 		const int SignalInterrupt = 2;
@@ -250,7 +250,7 @@ namespace Microsoft.Maui.Media
 				?? throw new InvalidOperationException("GStreamer could not be started.");
 		}
 
-		static IReadOnlyList<string> CreatePhotoArguments(string devicePath, string outputPath) =>
+		internal static IReadOnlyList<string> CreatePhotoArguments(string devicePath, string outputPath) =>
 			new[]
 			{
 				"-q",
@@ -260,7 +260,7 @@ namespace Microsoft.Maui.Media
 				"!", "filesink", $"location={outputPath}",
 			};
 
-		static IReadOnlyList<string> CreateVideoArguments(string devicePath, string outputPath) =>
+		internal static IReadOnlyList<string> CreateVideoArguments(string devicePath, string outputPath) =>
 			new[]
 			{
 				"-q", "-e",
@@ -521,7 +521,7 @@ namespace Microsoft.Maui.Media
 			}
 		}
 
-		static bool HasCaptureCapability(uint capabilities, uint deviceCapabilities)
+		internal static bool HasCaptureCapability(uint capabilities, uint deviceCapabilities)
 		{
 			const uint deviceCaps = 0x80000000;
 			const uint videoCapture = 0x00000001;

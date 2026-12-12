@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <MemorySafetyRulesVersion>2</MemorySafetyRulesVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TargetFramework>$(LinuxMauiPlatforms)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <!-- xunit.v3.mtp-v2 already generates the test runner entry point. -->
+    <GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>
+    <SingleProject>true</SingleProject>
+    <MauiTestProject>true</MauiTestProject>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>Microsoft.Maui.Controls.LinuxRuntimeTests</AssemblyName>
+    <RootNamespace>Microsoft.Maui.Controls.LinuxRuntimeTests</RootNamespace>
+    <ApplicationId>com.microsoft.maui.controls.linuxruntimetests</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultMauiResourceItems>false</EnableDefaultMauiResourceItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiImage Include="Resources\Images\red.svg" BaseSize="16,16" />
+    <MauiImage Include="Resources\Images\blue.svg" BaseSize="16,16" />
+    <MauiFont Include="..\TestCases.HostApp\Resources\Fonts\OpenSans-Regular.ttf" Link="Resources\Fonts\OpenSans-Regular.ttf" />
+    <MauiAsset Include="Resources\Raw\nested.txt" LogicalName="Acceptance/nested.txt" />
+    <MauiIcon Include="..\..\samples\Controls.Sample\Resources\AppIcons\appicon.svg" Link="Resources\AppIcon\appicon.svg" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="$(XunitPackageVersion)" />
+    <Using Include="Xunit" />
+    <Using Include="Microsoft.Maui.Handlers" />
+    <Using Include="Microsoft.Maui.Platform" />
+    <Using Include="Microsoft.Maui.Controls.Handlers" />
+    <Using Include="Microsoft.Maui.Controls.Handlers.Items" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BlazorWebView\src\Maui\Microsoft.AspNetCore.Components.WebView.Maui.csproj" />
+    <ProjectReference Include="..\..\..\Controls\src\Core\Controls.Core.csproj" />
+    <ProjectReference Include="..\..\..\Controls\src\Xaml\Controls.Xaml.csproj" />
+    <ProjectReference Include="..\..\..\Core\src\Core.csproj" />
+    <ProjectReference Include="..\..\..\Essentials\src\Essentials.csproj" />
+  </ItemGroup>
+
+  <Import Project="$(MauiSrcDirectory)Maui.InTree.props" Condition=" '$(UseMaui)' != 'true' " />
+
+</Project>

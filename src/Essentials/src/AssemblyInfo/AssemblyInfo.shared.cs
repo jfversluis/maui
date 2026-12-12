@@ -15,3 +15,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("Microsoft.Maui.TestUtils.DeviceTests")]
 [assembly: InternalsVisibleTo("Microsoft.Maui.TestUtils.DeviceTests.Runners")]
 [assembly: InternalsVisibleTo("Microsoft.Maui.UnitTests")]
+[assembly: InternalsVisibleTo("Microsoft.Maui.Essentials.LinuxRuntimeTests")]

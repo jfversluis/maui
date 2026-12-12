@@ -61,7 +61,7 @@ internal static class WidgetCssExtensions
 			return;
 		}
 
-		var stylesheet = string.Join("\n", state.Rules.Select(rule => $"{rule.Key.Selector} {{ {rule.Value} }}"));
+		var stylesheet = GetStylesheet(state);
 		if (state.Provider is null)
 		{
 			state.Provider = Gtk.CssProvider.New();
@@ -75,6 +75,12 @@ internal static class WidgetCssExtensions
 			state.Provider.LoadFromString(stylesheet);
 		}
 	}
+
+	internal static string GetCss(this Gtk.Widget widget) =>
+		s_states.TryGetValue(widget, out var state) ? GetStylesheet(state) : string.Empty;
+
+	static string GetStylesheet(CssState state) =>
+		string.Join("\n", state.Rules.Select(rule => $"{rule.Key.Selector} {{ {rule.Value} }}"));
 
 	internal static void ClearCss(this Gtk.Widget widget)
 	{

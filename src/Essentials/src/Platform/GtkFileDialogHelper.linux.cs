@@ -55,7 +55,7 @@ namespace Microsoft.Maui.ApplicationModel
 			return completion.Task;
 		}
 
-		static T? GetResult<T>(nint handle, GLib.Internal.ErrorOwnedHandle error, Func<nint, T> wrap)
+		internal static T? GetResult<T>(nint handle, GLib.Internal.ErrorOwnedHandle error, Func<nint, T> wrap)
 			where T : class
 		{
 			if (!error.IsInvalid)

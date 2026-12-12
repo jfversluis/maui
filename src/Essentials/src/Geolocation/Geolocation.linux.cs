@@ -194,7 +194,7 @@ namespace Microsoft.Maui.Devices.Sensors
 			}
 		}
 
-		static Location? TryParseOutput(string output)
+		internal static Location? TryParseOutput(string output)
 		{
 			double? latitude = null;
 			double? longitude = null;
