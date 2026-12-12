@@ -255,8 +255,17 @@ namespace Microsoft.Maui.Handlers
 		static void FinishCore(WebKit.URISchemeRequest request, byte[]? content, string? contentType, int statusCode, string reason)
 		{
 			content ??= Array.Empty<byte>();
-			using var bytes = GLib.Bytes.New(content);
-			var stream = Gio.MemoryInputStream.NewFromBytes(bytes);
+			// GLib.Bytes rejects empty buffers, so empty bodies use an empty stream.
+			Gio.MemoryInputStream stream;
+			if (content.Length == 0)
+			{
+				stream = Gio.MemoryInputStream.New();
+			}
+			else
+			{
+				using var bytes = GLib.Bytes.New(content);
+				stream = Gio.MemoryInputStream.NewFromBytes(bytes);
+			}
 			var response = WebKit.URISchemeResponse.New(stream, content.Length);
 			response.SetStatus((uint)statusCode, reason);
 			if (contentType is not null)

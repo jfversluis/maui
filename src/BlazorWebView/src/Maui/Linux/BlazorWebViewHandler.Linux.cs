@@ -193,12 +193,21 @@ namespace Microsoft.AspNetCore.Components.WebView.Maui
 			using (content)
 				content.CopyTo(memory);
 
-			using var bytes = GLib.Bytes.New(memory.GetBuffer().AsSpan(0, (int)memory.Length));
-			using var stream = Gio.MemoryInputStream.NewFromBytes(bytes);
+			using var stream = CreateInputStream(memory.GetBuffer().AsSpan(0, (int)memory.Length));
 			using var response = WebKit.URISchemeResponse.New(stream, memory.Length);
 			response.SetContentType(headers.TryGetValue("Content-Type", out var contentType) ? contentType : "application/octet-stream");
 			response.SetStatus((uint)statusCode, statusMessage);
 			request.FinishWithResponse(response);
+		}
+
+		static Gio.MemoryInputStream CreateInputStream(Span<byte> data)
+		{
+			// GLib.Bytes rejects empty buffers, so empty bodies use an empty stream.
+			if (data.IsEmpty)
+				return Gio.MemoryInputStream.New();
+
+			using var bytes = GLib.Bytes.New(data);
+			return Gio.MemoryInputStream.NewFromBytes(bytes);
 		}
 
 		static void FinishWithError(WebKit.URISchemeRequest request, uint statusCode, string statusText)
