@@ -19,6 +19,8 @@ namespace Microsoft.Maui.Handlers
 
 		public override void SetVirtualView(IView view)
 		{
+			var previous = ((IElementHandler)this).VirtualView;
+			var replacing = previous is not null && previous != view;
 			base.SetVirtualView(view);
 
 			_ = PlatformView ?? throw new InvalidOperationException($"{nameof(PlatformView)} should have been set by base class.");
@@ -30,6 +32,14 @@ namespace Microsoft.Maui.Handlers
 			RemoveAllChildren(PlatformView);
 			foreach (var child in VirtualView.OrderByZIndex())
 				PlatformView.AddChild((Gtk.Widget)child.ToPlatform(MauiContext));
+
+			// The parent may keep arranging the element it still owns, which doesn't lay out a
+			// replacement view, so lay the replacement out within the panel's current allocation.
+			if (replacing && PlatformView.GetAllocatedWidth() is var width and > 0 && PlatformView.GetAllocatedHeight() is var height and > 0)
+			{
+				PlatformView.CrossPlatformMeasure(width, height);
+				PlatformView.CrossPlatformArrange(new Rect(0, 0, width, height));
+			}
 
 			LayoutPanel.InvalidateLayout(PlatformView);
 		}
