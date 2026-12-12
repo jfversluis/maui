@@ -34,7 +34,7 @@ sudo apt-get update
 sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev xvfb dbus-x11
 ```
 
-The automated desktop smoke tests additionally use Openbox, xdotool,
+The automated desktop smoke tests additionally use Openbox, wmctrl, xdotool,
 ImageMagick, Tesseract, Python 3 and Noto color emoji fonts; the Linux CI stage
 installs these test dependencies.
 

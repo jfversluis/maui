@@ -19,7 +19,7 @@ stages:
         set -euo pipefail
         sudo apt-get update
         sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev xvfb dbus-x11 \
-          openbox xdotool imagemagick tesseract-ocr fonts-noto-color-emoji python3
+          openbox wmctrl xdotool imagemagick tesseract-ocr fonts-noto-color-emoji python3
       displayName: Install GTK4 and isolated display
     - bash: |
         set -euo pipefail

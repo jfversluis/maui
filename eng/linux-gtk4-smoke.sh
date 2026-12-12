@@ -101,7 +101,9 @@ desktop() {
     expect_geometry 800 600
   fi
 
-  xdotool key --clearmodifiers alt+F4
+  # Request a graceful close through the window manager; synthetic alt+F4 key
+  # events were occasionally dropped under Xvfb/Openbox.
+  wmctrl -i -c "$window"
   wait "$app"
   trap - EXIT
   echo APPLICATION_EXIT_CODE=0 >"$evidence/exit-code.txt"
