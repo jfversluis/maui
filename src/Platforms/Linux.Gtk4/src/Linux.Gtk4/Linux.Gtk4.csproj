@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>$(LinuxGtk4TargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Microsoft.Maui.Platforms.Linux.Gtk4</RootNamespace>
+    <AssemblyName>Microsoft.Maui.Platforms.Linux.Gtk4</AssemblyName>
+    <PackageId>Microsoft.Maui.Platforms.Linux.Gtk4</PackageId>
+    <Description>A .NET MAUI backend for Linux using GTK4. Run your MAUI apps natively on Linux desktops with real GTK4 widgets via GirCore bindings.</Description>
+    <PackageTags>maui;linux;gtk;gtk4;desktop;dotnet;cross-platform;gircore</PackageTags>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>true</IsPackable>
+    <IsShipping>true</IsShipping>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView" />
+    <InternalsVisibleTo Include="Microsoft.Maui.Platforms.Linux.Gtk4.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GirCore.Gtk-4.0" />
+    <PackageReference Include="GirCore.GdkPixbuf-2.0" />
+    <PackageReference Include="GirCore.WebKit-6.0" />
+    <ProjectReference Include="../../../../Controls/src/NuGet/Controls.NuGet.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="buildTransitive/**" Pack="true" PackagePath="buildTransitive/" />
+  </ItemGroup>
+
+</Project>

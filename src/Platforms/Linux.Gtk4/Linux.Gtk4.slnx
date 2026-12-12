@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/MAUI/">
+    <Project Path="../../Graphics/src/Graphics/Graphics.csproj" />
+    <Project Path="../../Essentials/src/Essentials.csproj" />
+    <Project Path="../../Core/src/Core.csproj" />
+    <Project Path="../../Core/src/HybridWebViewSourceGen/Core.HybridWebViewSourceGen.csproj" />
+    <Project Path="../../Controls/src/Core/Controls.Core.csproj" />
+    <Project Path="../../Controls/src/Core.Design/Controls.Core.Design.csproj" />
+    <Project Path="../../Controls/src/Xaml/Controls.Xaml.csproj" />
+    <Project Path="../../Controls/src/Xaml.Design/Controls.Xaml.Design.csproj" />
+    <Project Path="../../Controls/src/NuGet/Controls.NuGet.csproj" />
+    <Project Path="../../Controls/src/Build.Tasks/Controls.Build.Tasks.csproj" />
+    <Project Path="../../Controls/src/BindingSourceGen/Controls.BindingSourceGen.csproj" />
+    <Project Path="../../Controls/src/SourceGen/Controls.SourceGen.csproj" />
+    <Project Path="../../Controls/src/SourceGen.CodeFixes/Controls.SourceGen.CodeFixes.csproj" />
+    <Project Path="../../SingleProject/Resizetizer/src/Resizetizer.csproj" />
+    <Project Path="../../BlazorWebView/src/Maui/Microsoft.AspNetCore.Components.WebView.Maui.csproj" />
+  </Folder>
+  <Project Path="src/Linux.Gtk4/Linux.Gtk4.csproj" />
+  <Project Path="src/Linux.Gtk4.Essentials/Linux.Gtk4.Essentials.csproj" />
+  <Project Path="src/Linux.Gtk4.BlazorWebView/Linux.Gtk4.BlazorWebView.csproj" />
+  <Project Path="templates/Linux.Gtk4.Templates.csproj" />
+  <Project Path="samples/Linux.Gtk4.Sample/Linux.Gtk4.Sample.csproj" />
+  <Project Path="tests/Linux.Gtk4.Tests/Linux.Gtk4.Tests.csproj" />
+  <Project Path="tests/Essentials.Tests/Linux.Gtk4.Essentials.Tests.csproj" />
+</Solution>

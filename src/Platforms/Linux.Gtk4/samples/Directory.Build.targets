@@ -1,0 +1,4 @@
+<Project>
+  <Import Project="$(MauiSrcDirectory)Maui.InTree.targets" />
+  <Import Project="../Directory.Build.targets" />
+</Project>

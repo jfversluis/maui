@@ -1,0 +1,10 @@
+<Project>
+  <Import Project="../../../Directory.Build.props" />
+  <PropertyGroup>
+    <LinuxGtk4TargetFrameworks>$(_MauiDotNetTfm)</LinuxGtk4TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <MemorySafetyRulesVersion>2</MemorySafetyRulesVersion>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+</Project>

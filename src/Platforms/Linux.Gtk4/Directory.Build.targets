@@ -1,0 +1,12 @@
+<Project>
+  <Import Project="../../PublicAPI.targets"
+          Condition="'$(IsPackable)' == 'true' and '$(PackageType)' != 'Template'" />
+  <Import Project="../../../Directory.Build.targets" />
+  <ItemGroup>
+    <PackageReference Update="GirCore.Gtk-4.0;GirCore.GdkPixbuf-2.0;GirCore.WebKit-6.0" Version="$(GirCorePackageVersion)" />
+    <PackageReference Update="Tmds.DBus.Protocol" Version="$(TmdsDBusProtocolPackageVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="notices/" />
+  </ItemGroup>
+</Project>

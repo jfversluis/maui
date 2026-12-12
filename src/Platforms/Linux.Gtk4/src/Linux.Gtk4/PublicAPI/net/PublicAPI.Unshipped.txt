@@ -1,0 +1,669 @@
+﻿#nullable enable
+Microsoft.Maui.LifecycleEvents.GtkApplicationActivated
+Microsoft.Maui.LifecycleEvents.GtkApplicationShutdown
+Microsoft.Maui.LifecycleEvents.GtkLifecycleBuilderExtensions
+Microsoft.Maui.LifecycleEvents.GtkLifecycleExtensions
+Microsoft.Maui.LifecycleEvents.GtkMauiApplicationCreated
+Microsoft.Maui.LifecycleEvents.GtkWindowCreated
+Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler.ActivityIndicatorHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ApplicationHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ApplicationHandler.ApplicationHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler.BorderHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BoxViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BoxViewHandler.BoxViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.ButtonHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.CarouselViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler.CheckBoxHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.CollectionViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.ContentViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.DatePickerHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.EditorHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.EntryHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler.FlyoutPageHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler.FrameHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler.GraphicsViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.ApplyCss(Gtk.Widget? widget, string! css) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.ApplyCssWithSelector(Gtk.Widget? widget, string! selector, string! css) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.BuildFontCss(Microsoft.Maui.Font font) -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.GtkViewHandler(Microsoft.Maui.IPropertyMapper! mapper, Microsoft.Maui.CommandMapper? commandMapper = null) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.InvalidateNativeAllocation() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.LayoutGeneration.get -> int
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.LayoutGeneration.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.UpdateCss(Gtk.Widget? widget, string? css, string! property = "") -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.UpdateCssWithSelector(Gtk.Widget? widget, string! selector, string? css, string! property = "") -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.ImageButtonHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler.ImageHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler.IndicatorViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.LabelHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.Add(Microsoft.Maui.IView! child) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.Clear() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.Insert(int index, Microsoft.Maui.IView! child) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.LayoutHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.LayoutHandler(Microsoft.Maui.IPropertyMapper? mapper = null, Microsoft.Maui.CommandMapper? commandMapper = null) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.Remove(Microsoft.Maui.IView! child) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.Update(int index, Microsoft.Maui.IView! child) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.UpdateZIndex(Microsoft.Maui.IView! child) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.ListViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler.NavigationPageHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler.PageHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.PickerHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler.ProgressBarHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.RadioButtonHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.RefreshViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.ScrollViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.SearchBarHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeHandler.ShapeHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.ShapeViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.ShellHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.SliderHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.StepperHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler.SwipeViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler.SwitchHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler.TabbedPageHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.TableViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.TimePickerHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.LoadHtml(string? html, string? baseUrl) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.LoadUrl(string? url) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.WebViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.WindowHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.WindowHandler(Microsoft.Maui.IPropertyMapper? mapper) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Hosting.AppHostBuilderExtensions
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkAlertManager
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkAlertManager.GtkAlertManager() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkAlertManager.OnActionSheetRequested(Microsoft.Maui.Controls.Page! sender, Microsoft.Maui.Controls.Internals.ActionSheetArguments! arguments) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkAlertManager.OnAlertRequested(Microsoft.Maui.Controls.Page! sender, Microsoft.Maui.Controls.Internals.AlertArguments! arguments) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkAlertManager.OnPromptRequested(Microsoft.Maui.Controls.Page! sender, Microsoft.Maui.Controls.Internals.PromptArguments! arguments) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcher
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcher.CreateTimer() -> Microsoft.Maui.Dispatching.IDispatcherTimer!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcher.Dispatch(System.Action! action) -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcher.DispatchDelayed(System.TimeSpan delay, System.Action! action) -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcher.GtkDispatcher() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcher.IsDispatchRequired.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherProvider
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherProvider.GetForCurrentThread() -> Microsoft.Maui.Dispatching.IDispatcher?
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherProvider.GtkDispatcherProvider() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.GtkDispatcherTimer() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.Interval.get -> System.TimeSpan
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.Interval.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.IsRepeating.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.IsRepeating.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.IsRunning.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.Start() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.Stop() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkDispatcherTimer.Tick -> System.EventHandler?
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkFontNamedSizeService
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkFontNamedSizeService.GetNamedSize(Microsoft.Maui.Controls.NamedSize size, System.Type! targetElementType, bool useOldSizes) -> double
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkFontNamedSizeService.GtkFontNamedSizeService() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkGestureExtensions
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkGesturePlatformManagerFactory
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkGesturePlatformManagerFactory.CreateGesturePlatformManager(Microsoft.Maui.IViewHandler! handler) -> Microsoft.Maui.Controls.Platform.IGesturePlatformManager!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkGesturePlatformManagerFactory.GtkGesturePlatformManagerFactory() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.AddChild(Gtk.Widget! child) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.ArrangeChild(Gtk.Widget! child, Microsoft.Maui.Graphics.Rect bounds) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.CrossPlatformArrange(Microsoft.Maui.Graphics.Rect bounds) -> Microsoft.Maui.Graphics.Size
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.CrossPlatformLayout.get -> Microsoft.Maui.ICrossPlatformLayout?
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.CrossPlatformLayout.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.CrossPlatformMeasure(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.GtkLayoutPanel(Gtk.Internal.FixedHandle! handle) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.IsExternallyManaged.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.IsExternallyManaged.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.LayoutDirty.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.LayoutDirty.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.MoveChild(Gtk.Widget! child, double x, double y) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.RemoveChild(Gtk.Widget! child) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.SetChildBounds(Gtk.Widget! child, double x, double y, int width, int height) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.SetChildTransform(Gtk.Widget! child, Gsk.Transform? transform) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.Application.get -> Microsoft.Maui.IApplication!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.GtkMauiApplication() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.Run(string![]! args) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.Services.get -> System.IServiceProvider!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.Services.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContext
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContext.GtkMauiContext(System.IServiceProvider! services) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContext.Handlers.get -> Microsoft.Maui.IMauiHandlersFactory!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContext.Services.get -> System.IServiceProvider!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContextExtensions
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMenuBarManager
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalNavigationPlatformFactory
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalNavigationPlatformFactory.CreateModalNavigationPlatform(Microsoft.Maui.Controls.Platform.IModalNavigationHost! host) -> Microsoft.Maui.Controls.Platform.IModalNavigationPlatform!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalNavigationPlatformFactory.GtkModalNavigationPlatformFactory() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalPresentationStyle
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalPresentationStyle.Dialog = 0 -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalPresentationStyle
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalPresentationStyle.Inline = 1 -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalPresentationStyle
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPlatformTicker
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPlatformTicker.GtkPlatformTicker() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkThemeManager
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadChangedArgs
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadChangedArgs.LoadChangedArgs() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadChangedArgs.LoadEvent.get -> WebKit.LoadEvent
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadFailedArgs
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadFailedArgs.FailingUri.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadFailedArgs.LoadFailedArgs() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.OwnedArgs
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.OwnedArgs.Dispose() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.OwnedArgs.OwnedArgs() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.ScriptMessageArgs
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.ScriptMessageArgs.ScriptMessageArgs() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.ScriptMessageArgs.Value.get -> JavaScriptCore.Value!
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WebViewJavaScriptExtensions
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.AddPage(Gtk.Widget! page) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.ClearMenuBar() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.PopModal() -> Gtk.Widget?
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.PushModal(Gtk.Widget! page) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.RemovePage(Gtk.Widget! page) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.SetMenuBar(Gtk.Widget? menuBar) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.WindowRootViewContainer(Gtk.Internal.BoxHandle! handle) -> void
+abstract Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.CreateMauiApp() -> Microsoft.Maui.Hosting.MauiApp!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler.CreatePlatformView() -> Gtk.Spinner!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ApplicationHandler.CreatePlatformElement() -> Gtk.Application!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler.CreatePlatformView() -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BoxViewHandler.CreatePlatformView() -> Gtk.DrawingArea!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BoxViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.ConnectHandler(Gtk.Button! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.CreatePlatformView() -> Gtk.Button!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.DisconnectHandler(Gtk.Button! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.ConnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler.ConnectHandler(Gtk.CheckButton! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler.CreatePlatformView() -> Gtk.CheckButton!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler.DisconnectHandler(Gtk.CheckButton! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.ConnectHandler(Gtk.ScrolledWindow! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.CreatePlatformView() -> Gtk.ScrolledWindow!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.DisconnectHandler(Gtk.ScrolledWindow! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.ConnectHandler(Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.CreatePlatformView() -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.DisconnectHandler(Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.ConnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.DisconnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.ConnectHandler(Gtk.TextView! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.CreatePlatformView() -> Gtk.TextView!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.DisconnectHandler(Gtk.TextView! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.ConnectHandler(Gtk.Entry! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.CreatePlatformView() -> Gtk.Entry!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.DisconnectHandler(Gtk.Entry! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler.CreatePlatformView() -> Gtk.Paned!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler.CreatePlatformView() -> Gtk.Frame!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler.CreatePlatformView() -> Gtk.DrawingArea!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.ConnectHandler(TPlatformView! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.DisconnectHandler(TPlatformView! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.SetVirtualView(Microsoft.Maui.IView! view) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.ConnectHandler(Gtk.Button! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.CreatePlatformView() -> Gtk.Button!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.DisconnectHandler(Gtk.Button! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler.CreatePlatformView() -> Gtk.Picture!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler.DisconnectHandler(Gtk.Picture! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler.ConnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.CreatePlatformView() -> Gtk.Label!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.ConnectHandler(Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.CreatePlatformView() -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.DisconnectHandler(Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.SetVirtualView(Microsoft.Maui.IView! view) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.ConnectHandler(Gtk.ScrolledWindow! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.CreatePlatformView() -> Gtk.ScrolledWindow!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.DisconnectHandler(Gtk.ScrolledWindow! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler.ConnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler.DisconnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler.SetVirtualView(Microsoft.Maui.IView! view) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.ConnectHandler(Gtk.DropDown! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.CreatePlatformView() -> Gtk.DropDown!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.DisconnectHandler(Gtk.DropDown! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler.CreatePlatformView() -> Gtk.ProgressBar!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.ConnectHandler(Gtk.CheckButton! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.CreatePlatformView() -> Gtk.CheckButton!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.DisconnectHandler(Gtk.CheckButton! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.ConnectHandler(Gtk.ScrolledWindow! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.CreatePlatformView() -> Gtk.ScrolledWindow!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.DisconnectHandler(Gtk.ScrolledWindow! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.ConnectHandler(Gtk.SearchEntry! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.CreatePlatformView() -> Gtk.SearchEntry!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.DisconnectHandler(Gtk.SearchEntry! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeHandler.CreatePlatformView() -> Gtk.DrawingArea!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.CreatePlatformView() -> Gtk.DrawingArea!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.ConnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.DisconnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.SetVirtualView(Microsoft.Maui.IView! view) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.ConnectHandler(Gtk.Scale! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.CreatePlatformView() -> Gtk.Scale!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.DisconnectHandler(Gtk.Scale! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.ConnectHandler(Gtk.SpinButton! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.CreatePlatformView() -> Gtk.SpinButton!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.DisconnectHandler(Gtk.SpinButton! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler.ConnectHandler(Gtk.Switch! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler.CreatePlatformView() -> Gtk.Switch!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler.DisconnectHandler(Gtk.Switch! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler.ConnectHandler(Gtk.Notebook! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler.CreatePlatformView() -> Gtk.Notebook!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler.DisconnectHandler(Gtk.Notebook! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.ConnectHandler(Gtk.ScrolledWindow! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.CreatePlatformView() -> Gtk.ScrolledWindow!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.ConnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.DisconnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.ConnectHandler(WebKit.WebView! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.CreatePlatformView() -> WebKit.WebView!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.DisconnectHandler(WebKit.WebView! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.ConnectHandler(Gtk.Window! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.CreatePlatformElement() -> Gtk.Window!
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.DisconnectHandler(Gtk.Window! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.SetVirtualView(Microsoft.Maui.IElement! view) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.Dispose() -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPlatformTicker.IsRunning.get -> bool
+override Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPlatformTicker.Start() -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPlatformTicker.Stop() -> void
+static Microsoft.Maui.LifecycleEvents.GtkLifecycleBuilderExtensions.OnApplicationActivated(this Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder! lifecycle, Microsoft.Maui.LifecycleEvents.GtkApplicationActivated! action) -> Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder!
+static Microsoft.Maui.LifecycleEvents.GtkLifecycleBuilderExtensions.OnApplicationShutdown(this Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder! lifecycle, Microsoft.Maui.LifecycleEvents.GtkApplicationShutdown! action) -> Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder!
+static Microsoft.Maui.LifecycleEvents.GtkLifecycleBuilderExtensions.OnMauiApplicationCreated(this Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder! lifecycle, Microsoft.Maui.LifecycleEvents.GtkMauiApplicationCreated! action) -> Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder!
+static Microsoft.Maui.LifecycleEvents.GtkLifecycleBuilderExtensions.OnWindowCreated(this Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder! lifecycle, Microsoft.Maui.LifecycleEvents.GtkWindowCreated! action) -> Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder!
+static Microsoft.Maui.LifecycleEvents.GtkLifecycleExtensions.AddGtk(this Microsoft.Maui.LifecycleEvents.ILifecycleBuilder! builder, System.Action<Microsoft.Maui.LifecycleEvents.IGtkLifecycleBuilder!>! configureDelegate) -> Microsoft.Maui.LifecycleEvents.ILifecycleBuilder!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler.MapColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler! handler, Microsoft.Maui.IActivityIndicator! indicator) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler.MapIsRunning(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler! handler, Microsoft.Maui.IActivityIndicator! indicator) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IActivityIndicator!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ActivityIndicatorHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ApplicationHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IApplication!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ApplicationHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ApplicationHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IApplication!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ApplicationHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler! handler, Microsoft.Maui.IBorderView! border) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IBorderView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BorderHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BoxViewHandler.MapColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BoxViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BoxViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.BoxViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapCornerRadius(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapImageSource(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapPadding(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapStrokeColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapStrokeThickness(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapText(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler! handler, Microsoft.Maui.IButton! button) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IButton!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ButtonHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.MapCurrentItem(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.MapIsBounceEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.MapIsSwipeEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.MapItemsLayout(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.MapItemsSource(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.MapLoop(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.MapPeekAreaInsets(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.MapPosition(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CarouselViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler.MapForeground(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler! handler, Microsoft.Maui.ICheckBox! checkBox) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler.MapIsChecked(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler! handler, Microsoft.Maui.ICheckBox! checkBox) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ICheckBox!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CheckBoxHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapAccessibility(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapBackgroundColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapCanReorderItems(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapEmptyView(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapFooter(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapHeader(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapIsGrouped(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapItemSizingStrategy(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapItemTemplate(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapItemsLayout(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapItemsSource(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapItemsUpdatingScrollMode(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapScrollBarVisibility(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapSelectedItem(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapSelectedItems(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.MapSelectionMode(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.CollectionViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.MapClipsToBounds(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler! handler, Microsoft.Maui.IContentView! contentView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler! handler, Microsoft.Maui.IContentView! contentView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IContentView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ContentViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.MapDate(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.MapFormat(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.MapMaximumDate(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.MapMinimumDate(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler! handler, Microsoft.Maui.IDatePicker! datePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IDatePicker!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.DatePickerHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapCursorPosition(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapHorizontalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapIsReadOnly(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapIsSpellCheckEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapIsTextPredictionEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapKeyboard(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapMaxLength(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapPlaceholder(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapPlaceholderColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapSelectionLength(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapText(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.MapVerticalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler! handler, Microsoft.Maui.IEditor! editor) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IEditor!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EditorHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapClearButtonVisibility(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapCursorPosition(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapHorizontalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapIsPassword(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapIsReadOnly(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapIsSpellCheckEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapIsTextPredictionEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapKeyboard(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapMaxLength(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapPlaceholder(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapReturnType(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapSelectionLength(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapText(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.MapVerticalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler! handler, Microsoft.Maui.IEntry! entry) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IEntry!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.EntryHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler.MapDetail(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler! handler, Microsoft.Maui.IFlyoutView! flyoutView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler.MapFlyout(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler! handler, Microsoft.Maui.IFlyoutView! flyoutView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler.MapIsPresented(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler! handler, Microsoft.Maui.IFlyoutView! flyoutView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IFlyoutView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FlyoutPageHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler! handler, Microsoft.Maui.IContentView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IContentView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.FrameHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler.GfxCommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IGraphicsView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler.MapDrawable(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler! handler, Microsoft.Maui.IGraphicsView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler.MapInvalidate(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler! handler, Microsoft.Maui.IGraphicsView! view, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IGraphicsView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GraphicsViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.BuildLinearGradientCss(Microsoft.Maui.Graphics.LinearGradientPaint! paint) -> string!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.BuildRadialGradientCss(Microsoft.Maui.Graphics.RadialGradientPaint! paint) -> string!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.MapSemantics(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView!, TPlatformView!>! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.ToGtkColor(Microsoft.Maui.Graphics.Color! color) -> string!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.ViewCommandMapper -> Microsoft.Maui.CommandMapper<TVirtualView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView!, TPlatformView!>!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView, TPlatformView>.ViewMapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.GtkViewHandler<TVirtualView!, TPlatformView!>!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.MapAspect(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.MapCornerRadius(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.MapIsAnimationPlaying(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.MapPadding(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.MapSource(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.MapStrokeColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.MapStrokeThickness(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler! handler, Microsoft.Maui.IImageButton! imageButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IImageButton!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageButtonHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler.MapAspect(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler! handler, Microsoft.Maui.IImage! image) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler.MapIsAnimationPlaying(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler! handler, Microsoft.Maui.IImage! image) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler.MapSource(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler! handler, Microsoft.Maui.IImage! image) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IImage!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ImageHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler.MapIndicatorColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler.MapIndicators(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler.MapPosition(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.IndicatorViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapFormattedText(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapHorizontalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapLineHeight(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapPadding(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapText(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapTextDecorations(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.MapVerticalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler! handler, Microsoft.Maui.ILabel! label) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ILabel!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LabelHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.ILayout!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.MapAdd(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler! handler, Microsoft.Maui.ILayout! layout, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.MapBackground(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler! handler, Microsoft.Maui.ILayout! layout) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.MapClear(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler! handler, Microsoft.Maui.ILayout! layout, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.MapClipsToBounds(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler! handler, Microsoft.Maui.ILayout! layout) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.MapInsert(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler! handler, Microsoft.Maui.ILayout! layout, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.MapRemove(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler! handler, Microsoft.Maui.ILayout! layout, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.MapUpdate(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler! handler, Microsoft.Maui.ILayout! layout, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.MapUpdateZIndex(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler! handler, Microsoft.Maui.ILayout! layout, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ILayout!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.LayoutHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapBackgroundColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapFooter(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapGroupHeaderTemplate(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapHasUnevenRows(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapHeader(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapIsGroupingEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapItemTemplate(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapItemsSource(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapRowHeight(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapSelectedItem(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapSelectionMode(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapSeparatorColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.MapSeparatorVisibility(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler! handler, Microsoft.Maui.Controls.ListView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.Controls.ListView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ListViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IStackNavigationView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler.MapRequestNavigation(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler! handler, Microsoft.Maui.IStackNavigationView! view, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IStackNavigationView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.NavigationPageHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler! handler, Microsoft.Maui.IContentView! page) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler.MapTitle(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler! handler, Microsoft.Maui.IContentView! page) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IContentView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PageHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapHorizontalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapItems(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapSelectedIndex(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapTitle(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapTitleColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.MapVerticalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler! handler, Microsoft.Maui.IPicker! picker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IPicker!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.PickerHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler.MapProgress(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler! handler, Microsoft.Maui.IProgress! progress) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler.MapProgressBarColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler! handler, Microsoft.Maui.IProgress! progress) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IProgress!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ProgressBarHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler! handler, Microsoft.Maui.IRadioButton! radioButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler! handler, Microsoft.Maui.IRadioButton! radioButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.MapCornerRadius(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler! handler, Microsoft.Maui.IRadioButton! radioButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler! handler, Microsoft.Maui.IRadioButton! radioButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.MapIsChecked(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler! handler, Microsoft.Maui.IRadioButton! radioButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.MapStrokeColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler! handler, Microsoft.Maui.IRadioButton! radioButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.MapStrokeThickness(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler! handler, Microsoft.Maui.IRadioButton! radioButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler! handler, Microsoft.Maui.IRadioButton! radioButton) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IRadioButton!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RadioButtonHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.MapIsEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.MapIsRefreshing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.MapRefreshColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.RefreshViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IScrollView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler! handler, Microsoft.Maui.IScrollView! scrollView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.MapHorizontalScrollBarVisibility(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler! handler, Microsoft.Maui.IScrollView! scrollView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.MapOrientation(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler! handler, Microsoft.Maui.IScrollView! scrollView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.MapVerticalScrollBarVisibility(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler! handler, Microsoft.Maui.IScrollView! scrollView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IScrollView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ScrollViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapCancelButtonColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapHorizontalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapIsReadOnly(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapIsSpellCheckEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapIsTextPredictionEnabled(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapMaxLength(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapPlaceholder(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapPlaceholderColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapText(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.MapVerticalTextAlignment(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler! handler, Microsoft.Maui.ISearchBar! searchBar) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ISearchBar!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SearchBarHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapAspect(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapFill(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapShape(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapStroke(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapStrokeDash(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapStrokeLineCap(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapStrokeLineJoin(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapStrokeMiterLimit(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.MapStrokeThickness(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler! handler, Microsoft.Maui.IShapeView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IShapeView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShapeViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.Controls.Shell!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapCurrentItem(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapFlyoutBackground(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapFlyoutBehavior(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapFlyoutFooter(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapFlyoutHeader(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapFlyoutIcon(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapFlyoutIsPresented(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapFlyoutItems(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapFlyoutWidth(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.MapItems(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler! handler, Microsoft.Maui.Controls.Shell! shell) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.Controls.Shell!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.ShellHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.MapMaximum(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler! handler, Microsoft.Maui.ISlider! slider) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.MapMaximumTrackColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler! handler, Microsoft.Maui.ISlider! slider) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.MapMinimum(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler! handler, Microsoft.Maui.ISlider! slider) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.MapMinimumTrackColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler! handler, Microsoft.Maui.ISlider! slider) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.MapThumbColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler! handler, Microsoft.Maui.ISlider! slider) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.MapThumbImageSource(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler! handler, Microsoft.Maui.ISlider! slider) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.MapValue(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler! handler, Microsoft.Maui.ISlider! slider) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ISlider!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SliderHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.MapInterval(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler! handler, Microsoft.Maui.IStepper! stepper) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.MapMaximum(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler! handler, Microsoft.Maui.IStepper! stepper) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.MapMinimum(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler! handler, Microsoft.Maui.IStepper! stepper) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.MapValue(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler! handler, Microsoft.Maui.IStepper! stepper) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IStepper!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.StepperHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler.MapSwipeItems(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler! handler, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwipeViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler.MapIsOn(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler! handler, Microsoft.Maui.ISwitch! switch) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler.MapThumbColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler! handler, Microsoft.Maui.ISwitch! switch) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler.MapTrackColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler! handler, Microsoft.Maui.ISwitch! switch) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ISwitch!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.SwitchHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.ITabbedView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ITabbedView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TabbedPageHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.MapBackgroundColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler! handler, Microsoft.Maui.Controls.TableView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.MapHasUnevenRows(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler! handler, Microsoft.Maui.Controls.TableView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.MapIntent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler! handler, Microsoft.Maui.Controls.TableView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.MapRoot(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler! handler, Microsoft.Maui.Controls.TableView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.MapRowHeight(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler! handler, Microsoft.Maui.Controls.TableView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.Controls.TableView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TableViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.MapCharacterSpacing(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.MapFont(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.MapFormat(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.MapTextColor(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.MapTime(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler! handler, Microsoft.Maui.ITimePicker! timePicker) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.ITimePicker!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.TimePickerHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IWebView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.MapEval(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler! handler, Microsoft.Maui.IWebView! webView, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.MapEvaluateJavaScriptAsync(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler! handler, Microsoft.Maui.IWebView! webView, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.MapGoBack(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler! handler, Microsoft.Maui.IWebView! webView, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.MapGoForward(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler! handler, Microsoft.Maui.IWebView! webView, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.MapReload(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler! handler, Microsoft.Maui.IWebView! webView, object? arg) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.MapSource(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler! handler, Microsoft.Maui.IWebView! webView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.MapUserAgent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler! handler, Microsoft.Maui.IWebView! webView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IWebView!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WebViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.CommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.Maui.IWindow!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.MapContent(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler! handler, Microsoft.Maui.IWindow! window) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.MapHeight(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler! handler, Microsoft.Maui.IWindow! window) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.MapMinimumSize(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler! handler, Microsoft.Maui.IWindow! window) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.MapTitle(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler! handler, Microsoft.Maui.IWindow! window) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.MapWidth(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler! handler, Microsoft.Maui.IWindow! window) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.MapX(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler! handler, Microsoft.Maui.IWindow! window) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.MapY(Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler! handler, Microsoft.Maui.IWindow! window) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler.Mapper -> Microsoft.Maui.IPropertyMapper<Microsoft.Maui.IWindow!, Microsoft.Maui.Platforms.Linux.Gtk4.Handlers.WindowHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Hosting.AppHostBuilderExtensions.UseMauiAppLinuxGtk4<TApp>(this Microsoft.Maui.Hosting.MauiAppBuilder! builder) -> Microsoft.Maui.Hosting.MauiAppBuilder!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkAlertManager.Register(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkGestureExtensions.AttachGestures(Gtk.Widget! widget, Microsoft.Maui.IView! view) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkGestureExtensions.RemoveAttachedGestures(Gtk.Widget! widget) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.GetGType() -> GObject.Type
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel.NewWithProperties(GObject.ConstructArgument![]! constructArguments) -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkLayoutPanel!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.Current.get -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContextExtensions.MakeApplicationScope(this Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContext! context, Microsoft.Maui.IPlatformApplication! platformApp) -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContext!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContextExtensions.MakeWindowScope(this Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContext! context, Gtk.Window! platformWindow) -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiContext!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMenuBarManager.ApplyToWindow(Gtk.Window! window, Microsoft.Maui.Controls.Page? page) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.GetModalHeight(Microsoft.Maui.Controls.BindableObject! obj) -> double
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.GetModalMinHeight(Microsoft.Maui.Controls.BindableObject! obj) -> double
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.GetModalMinWidth(Microsoft.Maui.Controls.BindableObject! obj) -> double
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.GetModalPresentationStyle(Microsoft.Maui.Controls.BindableObject! obj) -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalPresentationStyle
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.GetModalSizesToContent(Microsoft.Maui.Controls.BindableObject! obj) -> bool
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.GetModalWidth(Microsoft.Maui.Controls.BindableObject! obj) -> double
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.SetModalHeight(Microsoft.Maui.Controls.BindableObject! obj, double value) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.SetModalMinHeight(Microsoft.Maui.Controls.BindableObject! obj, double value) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.SetModalMinWidth(Microsoft.Maui.Controls.BindableObject! obj, double value) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.SetModalPresentationStyle(Microsoft.Maui.Controls.BindableObject! obj, Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkModalPresentationStyle value) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.SetModalSizesToContent(Microsoft.Maui.Controls.BindableObject! obj, bool value) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.SetModalWidth(Microsoft.Maui.Controls.BindableObject! obj, double value) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkThemeManager.ApplyCustomCss(string! css) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkThemeManager.GetCurrentTheme() -> Microsoft.Maui.ApplicationModel.AppTheme
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkThemeManager.RevertToSystemTheme() -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkThemeManager.SetTheme(Microsoft.Maui.ApplicationModel.AppTheme theme) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkThemeManager.StartMonitoring() -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WebViewJavaScriptExtensions.EvaluateJavaScriptToStringAsync(this WebKit.WebView! webView, string! script) -> System.Threading.Tasks.Task<string?>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WebViewJavaScriptExtensions.RunJavaScriptAsync(this WebKit.WebView! webView, string! script) -> System.Threading.Tasks.Task!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.GetGType() -> GObject.Type
+static Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer.NewWithProperties(GObject.ConstructArgument![]! constructArguments) -> Microsoft.Maui.Platforms.Linux.Gtk4.Platform.WindowRootViewContainer!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.ModalHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.ModalMinHeightProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.ModalMinWidthProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.ModalPresentationStyleProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.ModalSizesToContentProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkPage.ModalWidthProperty -> Microsoft.Maui.Controls.BindableProperty!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadChanged -> GObject.Signal<WebKit.WebView!, Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadChangedArgs!>!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadFailed -> GObject.ReturningSignal<WebKit.WebView!, Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.LoadFailedArgs!, bool>!
+static readonly Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.ScriptMessageReceived -> GObject.Signal<WebKit.UserContentManager!, Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkWebViewSignals.ScriptMessageArgs!>!
+virtual Microsoft.Maui.LifecycleEvents.GtkApplicationActivated.Invoke(Gio.Application! application) -> void
+virtual Microsoft.Maui.LifecycleEvents.GtkApplicationShutdown.Invoke(Gio.Application! application) -> void
+virtual Microsoft.Maui.LifecycleEvents.GtkMauiApplicationCreated.Invoke(Microsoft.Maui.IApplication! application) -> void
+virtual Microsoft.Maui.LifecycleEvents.GtkWindowCreated.Invoke(Gtk.Window! window) -> void
+virtual Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.ApplicationId.get -> string!
+virtual Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.CreateDesktopEntry.get -> bool
+virtual Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.DesktopEntryName.get -> string!
+virtual Microsoft.Maui.Platforms.Linux.Gtk4.Platform.GtkMauiApplication.OnStarted() -> void

@@ -1,0 +1,37 @@
+﻿#nullable enable
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewExtensions
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.BlazorWebViewHandler() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.CreateFileProvider(string! contentRootDir) -> Microsoft.Extensions.FileProviders.IFileProvider!
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.TryDispatchAsync(System.Action<System.IServiceProvider!>! workItem) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.Dispose() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.GtkBlazorWebView(System.IServiceProvider! serviceProvider) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.HostPage.get -> string?
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.HostPage.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.RootComponents.get -> Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponentsCollection!
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.StartPath.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.StartPath.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.Widget.get -> Gtk.Widget!
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkWebViewManager
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponent
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponent.ComponentType.get -> System.Type?
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponent.ComponentType.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponent.Parameters.get -> System.Collections.Generic.IDictionary<string!, object?>?
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponent.Parameters.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponent.RootComponent() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponent.Selector.get -> string?
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponent.Selector.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponentsCollection
+Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.RootComponentsCollection.RootComponentsCollection() -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.ConnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.CreatePlatformView() -> Gtk.Box!
+override Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.DisconnectHandler(Gtk.Box! platformView) -> void
+override Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewExtensions.AddLinuxGtk4BlazorWebView(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.AspNetCore.Components.WebView.Maui.IMauiBlazorWebViewBuilder!
+static Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.BlazorWebViewCommandMapper -> Microsoft.Maui.CommandMapper<Microsoft.AspNetCore.Components.WebView.Maui.IBlazorWebView!, Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.BlazorWebViewMapper -> Microsoft.Maui.IPropertyMapper<Microsoft.AspNetCore.Components.WebView.Maui.IBlazorWebView!, Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler!>!
+static Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.MapHostPage(Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler! handler, Microsoft.AspNetCore.Components.WebView.Maui.IBlazorWebView! webView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler.MapRootComponents(Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.BlazorWebViewHandler! handler, Microsoft.AspNetCore.Components.WebView.Maui.IBlazorWebView! webView) -> void
+static Microsoft.Maui.Platforms.Linux.Gtk4.BlazorWebView.GtkBlazorWebView.InitializeWebKit() -> void

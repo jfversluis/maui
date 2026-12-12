@@ -86,6 +86,9 @@
     <MicrosoftWindowsSDKBuildToolsPackageVersion>10.0.28000.2957</MicrosoftWindowsSDKBuildToolsPackageVersion>
     <MicrosoftGraphicsWin2DPackageVersion>1.4.0</MicrosoftGraphicsWin2DPackageVersion>
     <MicrosoftWindowsWebView2PackageVersion>1.0.4370.26</MicrosoftWindowsWebView2PackageVersion>
+    <!-- Linux GTK4 -->
+    <GirCorePackageVersion>0.8.1</GirCorePackageVersion>
+    <TmdsDBusProtocolPackageVersion>0.92.0</TmdsDBusProtocolPackageVersion>
     <!-- Everything else -->
     <MicrosoftAspNetCoreAuthorizationPackageVersion>11.0.1</MicrosoftAspNetCoreAuthorizationPackageVersion>
     <MicrosoftAspNetCoreAuthenticationFacebookPackageVersion>11.0.1</MicrosoftAspNetCoreAuthenticationFacebookPackageVersion>

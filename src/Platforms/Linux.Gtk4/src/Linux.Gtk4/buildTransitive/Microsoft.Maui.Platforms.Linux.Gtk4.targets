@@ -1,0 +1,103 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!-- NuGet .props imports run before the consumer's TargetFramework property is
+       evaluated. Keep TFM-dependent backend identity and resource configuration
+       in .targets so package consumers see the final project properties. -->
+  <PropertyGroup>
+    <_LinuxGtk4UseMauiContracts>$([System.String]::Copy('$(TargetFramework)').StartsWith('net12.0'))</_LinuxGtk4UseMauiContracts>
+    <ResizetizerPlatformType Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True' and '$(ResizetizerPlatformType)' == ''">linux</ResizetizerPlatformType>
+    <MauiActiveBackend Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True' and '$(MauiActiveBackend)' == ''">linux</MauiActiveBackend>
+    <ResizetizerAfterImageProcessingTargets Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True'">$(ResizetizerAfterImageProcessingTargets);_LinuxGtk4PublishProcessedMauiImages</ResizetizerAfterImageProcessingTargets>
+    <ResizetizerAfterFontProcessingTargets Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True'">$(ResizetizerAfterFontProcessingTargets);_LinuxGtk4PublishProcessedMauiFonts</ResizetizerAfterFontProcessingTargets>
+    <ResizetizerAfterAssetProcessingTargets Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True'">$(ResizetizerAfterAssetProcessingTargets);_LinuxGtk4PublishProcessedMauiAssets</ResizetizerAfterAssetProcessingTargets>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True'">
+    <MauiPlatformSpecificFolder Include="Platforms\Linux\"
+                                TargetPlatformIdentifier="linux"
+                                BackendIdentity="linux" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ApplicationId)' != ''">
+    <AssemblyMetadata Include="MauiApplicationId" Value="$(ApplicationId)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnableDefaultMauiResourceItems)' == 'true' and '@(MauiIcon)' == ''">
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Condition="Exists('Resources\AppIcon\appicon.svg')" />
+    <MauiIcon Include="Resources\AppIcon\appicon.png" Condition="!Exists('Resources\AppIcon\appicon.svg') and Exists('Resources\AppIcon\appicon.png')" />
+    <MauiIcon Include="Resources\AppIcon\appicon.ico" Condition="!Exists('Resources\AppIcon\appicon.svg') and !Exists('Resources\AppIcon\appicon.png') and Exists('Resources\AppIcon\appicon.ico')" />
+  </ItemGroup>
+
+  <Target Name="_LinuxGtk4PrepareProcessedMauiResources"
+          Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True'"
+          DependsOnTargets="ProcessMauiAssets;ProcessMauiFonts;ResizetizeImages"
+          BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems;ComputeFilesToPublish" />
+
+  <Target Name="_LinuxGtk4PublishProcessedMauiImages"
+          Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True'">
+    <ItemGroup>
+      <ContentWithTargetPath Include="@(MauiProcessedImage)">
+        <TargetPath>%(MauiProcessedImage.Filename)%(MauiProcessedImage.Extension)</TargetPath>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ContentWithTargetPath>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_LinuxGtk4PublishProcessedMauiFonts"
+          Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True'">
+    <ItemGroup>
+      <ContentWithTargetPath Include="@(MauiProcessedFont)">
+        <TargetPath>%(MauiProcessedFont.Filename)%(MauiProcessedFont.Extension)</TargetPath>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ContentWithTargetPath>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_LinuxGtk4PublishProcessedMauiAssets"
+          Condition="'$(_LinuxGtk4UseMauiContracts)' == 'True'">
+    <ItemGroup>
+      <ContentWithTargetPath Include="@(MauiProcessedAsset)">
+        <TargetPath Condition="'%(MauiProcessedAsset.Link)' != ''">%(MauiProcessedAsset.Link)</TargetPath>
+        <TargetPath Condition="'%(MauiProcessedAsset.Link)' == ''">%(MauiProcessedAsset.RecursiveDir)%(MauiProcessedAsset.Filename)%(MauiProcessedAsset.Extension)</TargetPath>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ContentWithTargetPath>
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <ContentWithTargetPath Include="@(MauiSplashScreen)">
+      <TargetPath>splash/%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+
+    <ContentWithTargetPath Include="@(MauiIcon)">
+      <TargetPath>hicolor/scalable/apps/%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+
+    <ContentWithTargetPath Include="$(MSBuildThisFileDirectory)hicolor.index.theme"
+                           Condition="'@(MauiIcon)' != '' and Exists('$(MSBuildThisFileDirectory)hicolor.index.theme')">
+      <TargetPath>hicolor/index.theme</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </ContentWithTargetPath>
+  </ItemGroup>
+
+  <!-- Import AppImage packaging targets (active when CreateAppImage=true) -->
+  <Import Project="$(MSBuildThisFileDirectory)Microsoft.Maui.Platforms.Linux.Gtk4.AppImage.targets"
+          Condition="Exists('$(MSBuildThisFileDirectory)Microsoft.Maui.Platforms.Linux.Gtk4.AppImage.targets')" />
+
+  <!-- Import Deb packaging targets (active when CreateDeb=true) -->
+  <Import Project="$(MSBuildThisFileDirectory)Microsoft.Maui.Platforms.Linux.Gtk4.Deb.targets"
+          Condition="Exists('$(MSBuildThisFileDirectory)Microsoft.Maui.Platforms.Linux.Gtk4.Deb.targets')" />
+
+  <!-- Import Flatpak packaging targets (active when CreateFlatpak=true) -->
+  <Import Project="$(MSBuildThisFileDirectory)Microsoft.Maui.Platforms.Linux.Gtk4.Flatpak.targets"
+          Condition="Exists('$(MSBuildThisFileDirectory)Microsoft.Maui.Platforms.Linux.Gtk4.Flatpak.targets')" />
+
+</Project>

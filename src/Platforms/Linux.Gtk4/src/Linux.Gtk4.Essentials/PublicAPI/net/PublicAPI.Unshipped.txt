@@ -1,0 +1,235 @@
+﻿#nullable enable
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Accessibility.LinuxSemanticScreenReader
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Accessibility.LinuxSemanticScreenReader.Announce(string! text) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Accessibility.LinuxSemanticScreenReader.LinuxSemanticScreenReader() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppActions
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppActions.AppActionActivated -> System.EventHandler<Microsoft.Maui.ApplicationModel.AppActionEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppActions.GetAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<Microsoft.Maui.ApplicationModel.AppAction!>!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppActions.InvokeAction(string! actionId) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppActions.IsSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppActions.LinuxAppActions() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppActions.SetAsync(System.Collections.Generic.IEnumerable<Microsoft.Maui.ApplicationModel.AppAction!>! actions) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.BuildString.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.LinuxAppInfo() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.Name.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.PackageName.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.PackagingModel.get -> Microsoft.Maui.ApplicationModel.AppPackagingModel
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.RequestedLayoutDirection.get -> Microsoft.Maui.ApplicationModel.LayoutDirection
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.RequestedTheme.get -> Microsoft.Maui.ApplicationModel.AppTheme
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.ShowSettingsUI() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.Version.get -> System.Version!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxAppInfo.VersionString.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxBrowser
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxBrowser.LinuxBrowser() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxBrowser.OpenAsync(System.Uri! uri, Microsoft.Maui.ApplicationModel.BrowserLaunchOptions! options) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxLauncher
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxLauncher.CanOpenAsync(System.Uri! uri) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxLauncher.LinuxLauncher() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxLauncher.OpenAsync(Microsoft.Maui.ApplicationModel.OpenFileRequest! request) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxLauncher.OpenAsync(System.Uri! uri) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxLauncher.TryOpenAsync(System.Uri! uri) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxMap
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxMap.LinuxMap() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxMap.OpenAsync(Microsoft.Maui.Devices.Sensors.Placemark! placemark, Microsoft.Maui.ApplicationModel.MapLaunchOptions! options) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxMap.OpenAsync(double latitude, double longitude, Microsoft.Maui.ApplicationModel.MapLaunchOptions! options) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxMap.TryOpenAsync(Microsoft.Maui.Devices.Sensors.Placemark! placemark, Microsoft.Maui.ApplicationModel.MapLaunchOptions! options) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxMap.TryOpenAsync(double latitude, double longitude, Microsoft.Maui.ApplicationModel.MapLaunchOptions! options) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.BuildHistory.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.CurrentBuild.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.CurrentVersion.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.FirstInstalledBuild.get -> string?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.FirstInstalledVersion.get -> string?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.IsFirstLaunchEver.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.IsFirstLaunchForBuild(string! build) -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.IsFirstLaunchForCurrentBuild.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.IsFirstLaunchForCurrentVersion.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.IsFirstLaunchForVersion(string! version) -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.LinuxVersionTracking() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.PreviousBuild.get -> string?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.PreviousVersion.get -> string?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.Track() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.AppModel.LinuxVersionTracking.VersionHistory.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Authentication.LinuxWebAuthenticator
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Authentication.LinuxWebAuthenticator.AuthenticateAsync(Microsoft.Maui.Authentication.WebAuthenticatorOptions! webAuthenticatorOptions) -> System.Threading.Tasks.Task<Microsoft.Maui.Authentication.WebAuthenticatorResult!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Authentication.LinuxWebAuthenticator.AuthenticateAsync(Microsoft.Maui.Authentication.WebAuthenticatorOptions! webAuthenticatorOptions, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Maui.Authentication.WebAuthenticatorResult!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Authentication.LinuxWebAuthenticator.LinuxWebAuthenticator() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LauncherExitException
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LauncherExitException.ExitCode.get -> int
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LauncherExitException.LauncherExitException(int exitCode, string! message) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxCommunication
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxCommunication.Launch(string! uri) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxCommunication.LinuxCommunication(string! protocol) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxContacts
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxContacts.GetAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<Microsoft.Maui.ApplicationModel.Communication.Contact!>!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxContacts.LinuxContacts() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxContacts.PickContactAsync() -> System.Threading.Tasks.Task<Microsoft.Maui.ApplicationModel.Communication.Contact?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxEmail
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxEmail.ComposeAsync(Microsoft.Maui.ApplicationModel.Communication.EmailMessage? message) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxEmail.IsComposeSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxEmail.LinuxEmail() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxEmailExtensions
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxPhoneDialer
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxPhoneDialer.IsSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxPhoneDialer.LinuxPhoneDialer() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxPhoneDialer.Open(string! number) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxScheme
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxScheme.HasHandler.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxScheme.LinuxScheme(string! protocol) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxSms
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxSms.ComposeAsync(Microsoft.Maui.ApplicationModel.Communication.SmsMessage? message) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxSms.IsComposeSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Communication.LinuxSms.LinuxSms() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxClipboard
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxClipboard.ClipboardContentChanged -> System.EventHandler<System.EventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxClipboard.GetTextAsync() -> System.Threading.Tasks.Task<string?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxClipboard.HasText.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxClipboard.LinuxClipboard() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxClipboard.SetTextAsync(string? text) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxShare
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxShare.LinuxShare() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxShare.RequestAsync(Microsoft.Maui.ApplicationModel.DataTransfer.ShareFileRequest! request) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxShare.RequestAsync(Microsoft.Maui.ApplicationModel.DataTransfer.ShareMultipleFilesRequest! request) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.DataTransfer.LinuxShare.RequestAsync(Microsoft.Maui.ApplicationModel.DataTransfer.ShareTextRequest! request) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxBattery
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxBattery.BatteryInfoChanged -> System.EventHandler<Microsoft.Maui.Devices.BatteryInfoChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxBattery.ChargeLevel.get -> double
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxBattery.EnergySaverStatus.get -> Microsoft.Maui.Devices.EnergySaverStatus
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxBattery.EnergySaverStatusChanged -> System.EventHandler<Microsoft.Maui.Devices.EnergySaverStatusChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxBattery.LinuxBattery() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxBattery.PowerSource.get -> Microsoft.Maui.Devices.BatteryPowerSource
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxBattery.State.get -> Microsoft.Maui.Devices.BatteryState
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceDisplay
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceDisplay.KeepScreenOn.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceDisplay.KeepScreenOn.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceDisplay.LinuxDeviceDisplay() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceDisplay.MainDisplayInfo.get -> Microsoft.Maui.Devices.DisplayInfo
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceDisplay.MainDisplayInfoChanged -> System.EventHandler<Microsoft.Maui.Devices.DisplayInfoChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.DeviceType.get -> Microsoft.Maui.Devices.DeviceType
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.Idiom.get -> Microsoft.Maui.Devices.DeviceIdiom
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.LinuxDeviceInfo() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.Manufacturer.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.Model.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.Name.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.Platform.get -> Microsoft.Maui.Devices.DevicePlatform
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.Version.get -> System.Version!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxDeviceInfo.VersionString.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxFlashlight
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxFlashlight.IsSupportedAsync() -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxFlashlight.LinuxFlashlight() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxFlashlight.TurnOffAsync() -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxFlashlight.TurnOnAsync() -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxHapticFeedback
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxHapticFeedback.IsSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxHapticFeedback.LinuxHapticFeedback() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxHapticFeedback.Perform(Microsoft.Maui.Devices.HapticFeedbackType type) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxVibration
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxVibration.Cancel() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxVibration.IsSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxVibration.LinuxVibration() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxVibration.Vibrate() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Devices.LinuxVibration.Vibrate(System.TimeSpan duration) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Hosting.EssentialsHostBuilderExtensions
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker.CapturePhotoAsync(Microsoft.Maui.Media.MediaPickerOptions? options) -> System.Threading.Tasks.Task<Microsoft.Maui.Storage.FileResult?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker.CaptureVideoAsync(Microsoft.Maui.Media.MediaPickerOptions? options) -> System.Threading.Tasks.Task<Microsoft.Maui.Storage.FileResult?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker.IsCaptureSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker.LinuxMediaPicker() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker.PickPhotoAsync(Microsoft.Maui.Media.MediaPickerOptions? options) -> System.Threading.Tasks.Task<Microsoft.Maui.Storage.FileResult?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker.PickPhotosAsync(Microsoft.Maui.Media.MediaPickerOptions? options) -> System.Threading.Tasks.Task<System.Collections.Generic.List<Microsoft.Maui.Storage.FileResult!>!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker.PickVideoAsync(Microsoft.Maui.Media.MediaPickerOptions? options) -> System.Threading.Tasks.Task<Microsoft.Maui.Storage.FileResult?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxMediaPicker.PickVideosAsync(Microsoft.Maui.Media.MediaPickerOptions? options) -> System.Threading.Tasks.Task<System.Collections.Generic.List<Microsoft.Maui.Storage.FileResult!>!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxScreenshot
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxScreenshot.CaptureAsync() -> System.Threading.Tasks.Task<Microsoft.Maui.Media.IScreenshotResult!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxScreenshot.CaptureViewAsync(object! platformView) -> System.Threading.Tasks.Task<Microsoft.Maui.Media.IScreenshotResult?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxScreenshot.IsCaptureSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxScreenshot.LinuxScreenshot() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxTextToSpeech
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxTextToSpeech.GetLocalesAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<Microsoft.Maui.Media.Locale!>!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxTextToSpeech.LinuxTextToSpeech() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Media.LinuxTextToSpeech.SpeakAsync(string! text, Microsoft.Maui.Media.SpeechOptions? options = null, System.Threading.CancellationToken cancelToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Networking.LinuxConnectivity
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Networking.LinuxConnectivity.ConnectionProfiles.get -> System.Collections.Generic.IEnumerable<Microsoft.Maui.Networking.ConnectionProfile>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Networking.LinuxConnectivity.ConnectivityChanged -> System.EventHandler<Microsoft.Maui.Networking.ConnectivityChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Networking.LinuxConnectivity.LinuxConnectivity() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Networking.LinuxConnectivity.NetworkAccess.get -> Microsoft.Maui.Networking.NetworkAccess
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxAccelerometer
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxAccelerometer.LinuxAccelerometer() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxAccelerometer.ReadingChanged -> System.EventHandler<Microsoft.Maui.Devices.Sensors.AccelerometerChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxAccelerometer.ShakeDetected -> System.EventHandler?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxAccelerometer.ShakeThresholdG.get -> double
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxAccelerometer.ShakeThresholdG.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxBarometer
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxBarometer.LinuxBarometer() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxBarometer.ReadingChanged -> System.EventHandler<Microsoft.Maui.Devices.Sensors.BarometerChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxCompass
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxCompass.LinuxCompass() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxCompass.ReadingChanged -> System.EventHandler<Microsoft.Maui.Devices.Sensors.CompassChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxCompass.Start(Microsoft.Maui.Devices.Sensors.SensorSpeed sensorSpeed, bool applyLowPassFilter) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeocoding
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeocoding.GetLocationsAsync(string! address) -> System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<Microsoft.Maui.Devices.Sensors.Location!>!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeocoding.GetPlacemarksAsync(double latitude, double longitude) -> System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<Microsoft.Maui.Devices.Sensors.Placemark!>!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeocoding.LinuxGeocoding() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.GetLastKnownLocationAsync() -> System.Threading.Tasks.Task<Microsoft.Maui.Devices.Sensors.Location?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.GetLocationAsync(Microsoft.Maui.Devices.Sensors.GeolocationRequest! request, System.Threading.CancellationToken cancelToken) -> System.Threading.Tasks.Task<Microsoft.Maui.Devices.Sensors.Location?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.IsEnabled.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.IsListeningForeground.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.LinuxGeolocation() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.ListeningFailed -> System.EventHandler<Microsoft.Maui.Devices.Sensors.GeolocationListeningFailedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.LocationChanged -> System.EventHandler<Microsoft.Maui.Devices.Sensors.GeolocationLocationChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.StartListeningForegroundAsync(Microsoft.Maui.Devices.Sensors.GeolocationListeningRequest! request) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGeolocation.StopListeningForeground() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGyroscope
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGyroscope.LinuxGyroscope() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxGyroscope.ReadingChanged -> System.EventHandler<Microsoft.Maui.Devices.Sensors.GyroscopeChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxMagnetometer
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxMagnetometer.LinuxMagnetometer() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxMagnetometer.ReadingChanged -> System.EventHandler<Microsoft.Maui.Devices.Sensors.MagnetometerChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxOrientationSensor
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxOrientationSensor.LinuxOrientationSensor() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxOrientationSensor.ReadingChanged -> System.EventHandler<Microsoft.Maui.Devices.Sensors.OrientationSensorChangedEventArgs!>?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.Dispose() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.IsMonitoring.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.IsMonitoring.set -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.IsSupported.get -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.LinuxSensor(string! name) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.Name.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.ReadDoubleOrDefault(string! path, double fallback = NaN) -> double
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.Scale -> double
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.Start(Microsoft.Maui.Devices.Sensors.SensorSpeed sensorSpeed) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.Stop() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.TryReadValue(string! path) -> double?
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFilePicker
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFilePicker.LinuxFilePicker() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFilePicker.PickAsync(Microsoft.Maui.Storage.PickOptions? options) -> System.Threading.Tasks.Task<Microsoft.Maui.Storage.FileResult?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFilePicker.PickMultipleAsync(Microsoft.Maui.Storage.PickOptions? options) -> System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<Microsoft.Maui.Storage.FileResult!>?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFileSystem
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFileSystem.AppDataDirectory.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFileSystem.AppPackageFileExistsAsync(string! filename) -> System.Threading.Tasks.Task<bool>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFileSystem.CacheDirectory.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFileSystem.LinuxFileSystem() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxFileSystem.OpenAppPackageFileAsync(string! filename) -> System.Threading.Tasks.Task<System.IO.Stream!>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxPreferences
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxPreferences.Clear(string? sharedName) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxPreferences.ContainsKey(string! key, string? sharedName) -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxPreferences.Get<T>(string! key, T defaultValue, string? sharedName) -> T
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxPreferences.LinuxPreferences() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxPreferences.Remove(string! key, string? sharedName) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxPreferences.Set<T>(string! key, T value, string? sharedName) -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxSecureStorage
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxSecureStorage.Backend.get -> string!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxSecureStorage.Dispose() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxSecureStorage.GetAsync(string! key) -> System.Threading.Tasks.Task<string?>!
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxSecureStorage.LinuxSecureStorage() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxSecureStorage.Remove(string! key) -> bool
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxSecureStorage.RemoveAll() -> void
+Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Storage.LinuxSecureStorage.SetAsync(string! key, string! value) -> System.Threading.Tasks.Task!
+abstract Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.ProcessReadings(string! devicePath) -> void
+abstract Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.TryLocateDevice(string! dir) -> string?
+readonly Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.ReadBuffer -> byte[]!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Hosting.EssentialsHostBuilderExtensions.AddLinuxGtk4Essentials(this Microsoft.Maui.Hosting.MauiAppBuilder! builder) -> Microsoft.Maui.Hosting.MauiAppBuilder!
+static Microsoft.Maui.Platforms.Linux.Gtk4.Essentials.Sensors.LinuxSensor.SensorSpeedToInterval(Microsoft.Maui.Devices.Sensors.SensorSpeed speed) -> System.TimeSpan
