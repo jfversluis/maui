@@ -209,10 +209,22 @@ namespace Microsoft.Maui.Handlers
 			return (null, null, 404, "Not Found");
 		}
 
+		static readonly string[] BridgeHeaderNames = [InvokeDotNetTokenHeaderName, InvokeDotNetBodyHeaderName, "Origin", "Referer"];
+
 		static List<KeyValuePair<string, string>> GetHeaders(WebKit.URISchemeRequest request)
 		{
+			// Soup.MessageHeaders.Foreach cannot be marshaled by GirCore, so read only the headers the bridge uses.
 			var headers = new List<KeyValuePair<string, string>>();
-			request.GetHttpHeaders()?.Foreach((name, value) => headers.Add(new KeyValuePair<string, string>(name, value)));
+			var httpHeaders = request.GetHttpHeaders();
+			if (httpHeaders is null)
+				return headers;
+
+			foreach (var name in BridgeHeaderNames)
+			{
+				if (httpHeaders.GetOne(name) is { } value)
+					headers.Add(new KeyValuePair<string, string>(name, value));
+			}
+
 			return headers;
 		}
 
