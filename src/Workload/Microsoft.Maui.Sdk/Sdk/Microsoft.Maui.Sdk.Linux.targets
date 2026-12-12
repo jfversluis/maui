@@ -1,0 +1,24 @@
+<Project>
+
+  <!--
+    Declares the 'linux' target platform so that net*-linux target frameworks are supported.
+
+    The .NET SDK does not know the 'linux' target platform identifier yet. Until it does, the .NET MAUI
+    workload declares it, the same way workloads declare the platforms they own. Libraries in this
+    repository import this file directly because they are not built through the workload.
+
+    'linux' has no versioned platform API set, so the platform version is fixed at 1.0 and the minimum
+    supported version is 0.0, which makes the SDK emit a versionless [SupportedOSPlatform("linux")].
+  -->
+  <PropertyGroup Condition=" '$(TargetPlatformIdentifier)' == 'linux' ">
+    <TargetPlatformVersion Condition=" '$(TargetPlatformVersion)' == '' or '$(TargetPlatformVersion)' == '0.0' ">1.0</TargetPlatformVersion>
+    <TargetPlatformSupported>true</TargetPlatformSupported>
+    <SupportedOSPlatformVersion Condition=" '$(SupportedOSPlatformVersion)' == '' ">0.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup Condition=" '$(TargetPlatformIdentifier)' == 'linux' ">
+    <SdkSupportedTargetPlatformVersion Include="1.0" />
+    <SdkSupportedTargetPlatformIdentifier Include="linux" DisplayName="Linux" />
+  </ItemGroup>
+
+</Project>

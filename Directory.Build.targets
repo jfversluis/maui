@@ -2,6 +2,9 @@
 
   <Import Project="Sdk.targets" Sdk="Microsoft.DotNet.Arcade.Sdk" />
 
+  <!-- In-repo projects are not built through the workload, so declare the linux target platform the same way it does. -->
+  <Import Project="$(MSBuildThisFileDirectory)src/Workload/Microsoft.Maui.Sdk/Sdk/Microsoft.Maui.Sdk.Linux.targets" />
+
   <!-- Keep Runtime Async scoped to the current .NET TFM so legacy and .NET Standard assets remain compatible. -->
   <PropertyGroup Condition="$(TargetFramework.StartsWith('$(_MauiDotNetTfm)')) and !$([System.String]::Copy('$(Features)').Contains('runtime-async='))">
     <Features>runtime-async=on;$(Features)</Features>

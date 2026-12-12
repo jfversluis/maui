@@ -38,6 +38,13 @@
     <PackageReference Include="Microsoft.IO.RecyclableMemoryStream" />
   </ItemGroup>
 
+  <ItemGroup Condition="$(TargetFramework.Contains('-linux'))">
+    <PackageReference Include="GirCore.Cairo-1.0" />
+    <PackageReference Include="GirCore.Gdk-4.0" />
+    <PackageReference Include="GirCore.GdkPixbuf-2.0" />
+    <PackageReference Include="GirCore.PangoCairo-1.0" />
+  </ItemGroup>
+
   <PropertyGroup>
     <WindowsSdkPackageVersion>10.0.19041.45</WindowsSdkPackageVersion>
   </PropertyGroup>

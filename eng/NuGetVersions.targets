@@ -423,5 +423,7 @@
     <PackageReference Update="Microsoft.WixToolset.Util.wixext" Version="$(MicrosoftWixVersion)" />
     <PackageReference Update="MicroBuild.Plugins.SwixBuild.Dotnet" Version="$(MicroBuildPluginsSwixBuildDotnetPackageVersion)" />
     <PackageReference Update="Microsoft.DotNet.Build.Tasks.Installers" Version="$(MicrosoftDotNetBuildTasksInstallersPackageVersion)"/>
+    <PackageReference Update="GirCore.Gtk-4.0;GirCore.GdkPixbuf-2.0;GirCore.WebKit-6.0;GirCore.Cairo-1.0;GirCore.Gdk-4.0;GirCore.PangoCairo-1.0" Version="$(GirCorePackageVersion)" />
+    <PackageReference Update="Tmds.DBus.Protocol" Version="$(TmdsDBusProtocolPackageVersion)" />
   </ItemGroup>
 </Project>
