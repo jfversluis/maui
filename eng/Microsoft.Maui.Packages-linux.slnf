@@ -14,10 +14,9 @@
       "src/Controls/src/SourceGen.CodeFixes/Controls.SourceGen.CodeFixes.csproj",
       "src/SingleProject/Resizetizer/src/Resizetizer.csproj",
       "src/BlazorWebView/src/Maui/Microsoft.AspNetCore.Components.WebView.Maui.csproj",
-      "src/Platforms/Linux.Gtk4/src/Linux.Gtk4/Linux.Gtk4.csproj",
-      "src/Platforms/Linux.Gtk4/src/Linux.Gtk4.Essentials/Linux.Gtk4.Essentials.csproj",
-      "src/Platforms/Linux.Gtk4/src/Linux.Gtk4.BlazorWebView/Linux.Gtk4.BlazorWebView.csproj",
-      "src/Platforms/Linux.Gtk4/templates/Linux.Gtk4.Templates.csproj"
+      "src/Templates/src/Microsoft.Maui.Templates.csproj",
+      "src/Workload/Microsoft.Maui.Sdk/Microsoft.Maui.Sdk.csproj",
+      "src/Workload/Microsoft.NET.Sdk.Maui.Manifest/Microsoft.NET.Sdk.Maui.Manifest.csproj"
     ]
   }
 }

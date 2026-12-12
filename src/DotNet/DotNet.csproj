@@ -87,8 +87,10 @@
     <!-- Run 'dotnet workload install' for the current running 'dotnet' install -->
     <ItemGroup>
       <_WorkloadSource Include="$(NugetArtifactsPath)" />
-      <!-- On Linux, install maui-android instead of maui to avoid iOS/macOS dependencies -->
-      <_LocalWorkloadIds Include="maui-android" Condition="$([MSBuild]::IsOSPlatform('linux'))" />
+      <!-- On Linux, install the Linux and Android workloads instead of maui to avoid iOS/macOS dependencies.
+           Set LocalLinuxWorkloadIds to install a subset, for example on hosts without the Android workload. -->
+      <_LocalWorkloadIds Include="$(LocalLinuxWorkloadIds)" Condition="$([MSBuild]::IsOSPlatform('linux')) and '$(LocalLinuxWorkloadIds)' != ''" />
+      <_LocalWorkloadIds Include="maui-linux;maui-android" Condition="$([MSBuild]::IsOSPlatform('linux')) and '$(LocalLinuxWorkloadIds)' == ''" />
       <_LocalWorkloadIds Include="maui" Condition="!$([MSBuild]::IsOSPlatform('linux'))" />
     </ItemGroup>
     <Copy SourceFiles="$(MauiRootDirectory)NuGet.config" DestinationFolder="$(DotNetTempDirectory)" />
