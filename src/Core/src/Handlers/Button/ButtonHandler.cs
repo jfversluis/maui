@@ -5,6 +5,8 @@ using PlatformView = UIKit.UIButton;
 using PlatformView = Google.Android.Material.Button.MaterialButton;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.Button;
+#elif LINUX
+using PlatformView = Gtk.Button;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

@@ -4,6 +4,8 @@ using PlatformView = UIKit.UIView;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.Maui.Platform.RootNavigationView;
+#elif LINUX
+using PlatformView = Gtk.Paned;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

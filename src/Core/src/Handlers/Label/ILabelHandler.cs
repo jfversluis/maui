@@ -4,6 +4,8 @@ using PlatformView = Microsoft.Maui.Platform.MauiLabel;
 using PlatformView = Android.Widget.TextView;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.TextBlock;
+#elif LINUX
+using PlatformView = Gtk.Label;
 #elif !PLATFORM || !IOS
 using PlatformView = System.Object;
 #endif

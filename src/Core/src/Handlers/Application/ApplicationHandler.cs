@@ -6,6 +6,8 @@ using Microsoft.Extensions.Logging;
 using PlatformView = UIKit.IUIApplicationDelegate;
 #elif MONOANDROID
 using PlatformView = Android.App.Application;
+#elif LINUX
+using PlatformView = Gtk.Application;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Application;
 #endif
@@ -22,7 +24,7 @@ namespace Microsoft.Maui.Handlers
 
 		public static IPropertyMapper<IApplication, ApplicationHandler> Mapper = new PropertyMapper<IApplication, ApplicationHandler>(ElementMapper)
 		{
-#if ANDROID || IOS
+#if ANDROID || IOS || LINUX
 			[nameof(IApplication.UserAppTheme)] = MapAppTheme,
 #endif
 		}.WithFrameworkMappingsSealed();
@@ -94,7 +96,7 @@ namespace Microsoft.Maui.Handlers
 		/// <param name="args">The associated command arguments.</param>
 		public static partial void MapActivateWindow(ApplicationHandler handler, IApplication application, object? args);
 
-#if ANDROID || IOS
+#if ANDROID || IOS || LINUX
 		internal static partial void MapAppTheme(ApplicationHandler handler, IApplication application);
 #endif
 	}

@@ -5,6 +5,8 @@ using PlatformView = UIKit.UIProgressView;
 using PlatformView = Android.Widget.ProgressBar;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.ProgressBar;
+#elif LINUX
+using PlatformView = Gtk.ProgressBar;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

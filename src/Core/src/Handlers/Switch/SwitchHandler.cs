@@ -5,6 +5,8 @@ using PlatformView = UIKit.UISwitch;
 using PlatformView = AndroidX.AppCompat.Widget.SwitchCompat;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.ToggleSwitch;
+#elif LINUX
+using PlatformView = Gtk.Switch;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

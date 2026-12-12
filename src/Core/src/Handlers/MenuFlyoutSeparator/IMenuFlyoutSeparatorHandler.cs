@@ -2,6 +2,8 @@
 using PlatformView = UIKit.UIMenu;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.MenuFlyoutSeparator;
+#elif LINUX
+using PlatformView = Gio.Menu;
 #elif !PLATFORM || !IOS
 using PlatformView = System.Object;
 #endif

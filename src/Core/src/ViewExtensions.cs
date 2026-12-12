@@ -88,7 +88,7 @@ namespace Microsoft.Maui
 		/// </remarks>
 		public static Task<IScreenshotResult?> CaptureAsync(this IView view)
 		{
-#if PLATFORM
+#if PLATFORM && !LINUX
 			if (view?.ToPlatform() is not PlatformView platformView)
 				return Task.FromResult<IScreenshotResult?>(null);
 
@@ -108,13 +108,16 @@ namespace Microsoft.Maui
 		}
 
 
-#if PLATFORM
+#if PLATFORM && !LINUX
 		async static Task<IScreenshotResult?> CaptureAsync(PlatformView window) =>
 			await Screenshot.Default.CaptureAsync(window);
 #endif
 
 		internal static bool NeedsContainer(this IView? view)
 		{
+#if LINUX
+			return false;
+#else
 			if (view?.Clip != null || view?.Shadow != null)
 				return true;
 
@@ -133,6 +136,7 @@ namespace Microsoft.Maui
 				return border?.Shape != null || border?.Stroke != null;
 #endif
 			return false;
+#endif
 		}
 
 	}

@@ -4,6 +4,8 @@ using PlatformView = UIKit.UIView;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.Frame;
+#elif LINUX
+using PlatformView = Gtk.Box;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

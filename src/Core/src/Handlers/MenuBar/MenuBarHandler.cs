@@ -7,6 +7,8 @@ using PlatformView = UIKit.IUIMenuBuilder;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.MenuBar;
+#elif LINUX
+using PlatformView = Gtk.PopoverMenuBar;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

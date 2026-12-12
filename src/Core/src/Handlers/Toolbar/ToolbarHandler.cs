@@ -4,6 +4,8 @@ using PlatformView = UIKit.UINavigationBar;
 using PlatformView = Google.Android.Material.AppBar.MaterialToolbar;
 #elif WINDOWS
 using PlatformView = Microsoft.Maui.Platform.MauiToolbar;
+#elif LINUX
+using PlatformView = Gtk.HeaderBar;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

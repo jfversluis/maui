@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Microsoft.Maui.Dispatching;
 using Microsoft.Maui.Platform;
 using System.Threading.Tasks;
@@ -11,6 +11,8 @@ using PlatformView = UIKit.UIView;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
+#elif LINUX
+using PlatformView = Gtk.Widget;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 using IPlatformViewHandler = Microsoft.Maui.IViewHandler;

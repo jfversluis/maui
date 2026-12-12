@@ -12,6 +12,9 @@ using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformImage = Microsoft.UI.Xaml.Media.ImageSource;
 using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
+#elif LINUX
+using PlatformImage = Gdk.Texture;
+using PlatformView = Gtk.Widget;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformImage = System.Object;
 using PlatformView = System.Object;

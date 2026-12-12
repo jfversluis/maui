@@ -7,6 +7,8 @@ using PlatformView = UIKit.UIView;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
+#elif LINUX
+using PlatformView = Gtk.Widget;
 #elif !PLATFORM
 using PlatformView = System.Object;
 #endif
@@ -70,7 +72,7 @@ namespace Microsoft.Maui.Handlers
 #pragma warning disable CS0618 // Type or member is obsolete
 				[nameof(IBorder.Border)] = MapBorderView,
 #pragma warning restore CS0618 // Type or member is obsolete
-#if ANDROID || WINDOWS
+#if ANDROID || WINDOWS || LINUX
 				[nameof(IToolbarElement.Toolbar)] = MapToolbar,
 #endif
 				[nameof(IView.InputTransparent)] = MapInputTransparent,
@@ -664,7 +666,12 @@ namespace Microsoft.Maui.Handlers
 				handler.UpdateValue(nameof(IViewHandler.ContainerView));
 			}
 
+#if LINUX
+			// GTK clips and draws shadows on the widget itself through CSS, so no wrapper is needed.
+			((PlatformView?)handler.PlatformView)?.UpdateClip(view);
+#else
 			((PlatformView?)handler.ContainerView)?.UpdateClip(view);
+#endif
 		}
 
 		/// <summary>
@@ -683,7 +690,12 @@ namespace Microsoft.Maui.Handlers
 				handler.UpdateValue(nameof(IViewHandler.ContainerView));
 			}
 
+#if LINUX
+			// GTK clips and draws shadows on the widget itself through CSS, so no wrapper is needed.
+			((PlatformView?)handler.PlatformView)?.UpdateShadow(view);
+#else
 			((PlatformView?)handler.ContainerView)?.UpdateShadow(view);
+#endif
 		}
 
 		static partial void MappingSemantics(IViewHandler handler, IView view);

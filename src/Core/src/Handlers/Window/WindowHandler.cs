@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using PlatformView = UIKit.UIWindow;
 #elif MONOANDROID
 using PlatformView = Android.App.Activity;
+#elif LINUX
+using PlatformView = Gtk.Window;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Window;
 #endif
@@ -30,10 +32,10 @@ namespace Microsoft.Maui.Handlers
 			[nameof(IWindow.MinimumHeight)] = MapMinimumHeight,
 			[nameof(IWindow.TitleBar)] = MapTitleBar,
 #endif
-#if ANDROID || WINDOWS
+#if ANDROID || WINDOWS || LINUX
 			[nameof(IToolbarElement.Toolbar)] = MapToolbar,
 #endif
-#if WINDOWS || IOS
+#if WINDOWS || IOS || LINUX
 			[nameof(IMenuBarElement.MenuBar)] = MapMenuBar,
 #endif
 #if WINDOWS

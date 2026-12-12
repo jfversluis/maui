@@ -2,6 +2,8 @@
 using PlatformView = UIKit.UIMenu;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.MenuFlyoutSeparator;
+#elif LINUX
+using PlatformView = Gio.Menu;
 #elif !PLATFORM || !IOS
 using System;
 using PlatformView = System.Object;
@@ -35,7 +37,7 @@ namespace Microsoft.Maui.Handlers
 
 		}
 
-#if !WINDOWS && !IOS
+#if !WINDOWS && !IOS && !LINUX
 		protected override PlatformView CreatePlatformElement()
 		{
 			throw new NotImplementedException();

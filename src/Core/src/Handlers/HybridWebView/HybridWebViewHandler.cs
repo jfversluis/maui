@@ -7,6 +7,9 @@ using HeaderPairType = System.String;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.WebView2;
 using HeaderPairType = System.String;
+#elif LINUX
+using PlatformView = WebKit.WebView;
+using HeaderPairType = System.String;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 using HeaderPairType = System.String;
@@ -46,7 +49,7 @@ namespace Microsoft.Maui.Handlers
 		private static readonly string AppHostAddress = "0.0.0.1";
 
 		private static readonly string AppHostScheme =
-#if IOS || MACCATALYST
+#if IOS || MACCATALYST || LINUX
 			"app";
 #else
 			"https";
@@ -54,7 +57,7 @@ namespace Microsoft.Maui.Handlers
 
 		/// <summary>
 		/// Gets the application's base URI. Defaults to <c>https://0.0.0.1/</c> on Windows and Android,
-		/// and <c>app://0.0.0.1/</c> on iOS and MacCatalyst (because <c>https</c> is reserved).
+		/// and <c>app://0.0.0.1/</c> on iOS, MacCatalyst and Linux (because <c>https</c> is reserved).
 		/// </summary>
 		internal static readonly string AppOrigin = $"{AppHostScheme}://{AppHostAddress}/";
 
@@ -273,7 +276,11 @@ namespace Microsoft.Maui.Handlers
 
 			try
 			{
+#if LINUX
+				if (((IElementHandler)handler).PlatformView is not WebKit.WebView)
+#else
 				if (((IElementHandler)handler).PlatformView is not MauiHybridWebView)
+#endif
 				{
 					request.TrySetCanceled();
 					return;

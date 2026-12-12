@@ -7,6 +7,8 @@ using PlatformView = UIKit.UIMenuElement;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.MenuFlyoutItem;
+#elif LINUX
+using PlatformView = Gio.SimpleAction;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif
@@ -23,6 +25,10 @@ namespace Microsoft.Maui.Handlers
 			[nameof(IMenuFlyoutItem.KeyboardAccelerators)] = MapKeyboardAccelerators,
 			[nameof(IMenuElement.IsEnabled)] = MapIsEnabled,
 			[nameof(IMenuElement.Source)] = MapSource,
+#endif
+#if LINUX
+			[nameof(IMenuFlyoutItem.Text)] = MapText,
+			[nameof(IMenuElement.IsEnabled)] = MapIsEnabled,
 #endif
 #if MACCATALYST || IOS
 			// IsEnabled replaces native attributes before app Source mappings customize them.
@@ -43,7 +49,7 @@ namespace Microsoft.Maui.Handlers
 
 		}
 
-#if !WINDOWS && !IOS
+#if !WINDOWS && !IOS && !LINUX
 		protected override PlatformView CreatePlatformElement()
 		{
 			throw new NotImplementedException();

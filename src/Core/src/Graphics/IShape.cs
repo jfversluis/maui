@@ -13,6 +13,8 @@
 	{
 		PathF InnerPathForBounds(Rect bounds, float strokeThickness, bool includeShapeStroke);
 		PathF InnerPath();
+
+		CornerRadius CornerRadius { get; }
 	}
 
 	internal interface IShapeWithStroke : IShape

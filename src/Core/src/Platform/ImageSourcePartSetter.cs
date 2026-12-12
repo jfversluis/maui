@@ -5,6 +5,8 @@ using PlatformImage = UIKit.UIImage;
 using PlatformImage = Android.Graphics.Drawables.Drawable;
 #elif WINDOWS
 using PlatformImage = Microsoft.UI.Xaml.Media.ImageSource;
+#elif LINUX
+using PlatformImage = Gdk.Texture;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformImage = System.Object;
 #endif

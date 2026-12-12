@@ -4,6 +4,8 @@ using PlatformView = Microsoft.Maui.Platform.MauiActivityIndicator;
 using PlatformView = Android.Widget.ProgressBar;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.ProgressRing;
+#elif LINUX
+using PlatformView = Gtk.Spinner;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

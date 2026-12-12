@@ -7,6 +7,8 @@ using PlatformView = UIKit.UIMenu;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.MenuFlyoutSubItem;
+#elif LINUX
+using PlatformView = Gio.Menu;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif
@@ -22,7 +24,10 @@ namespace Microsoft.Maui.Handlers
 			[nameof(IMenuFlyoutSubItem.KeyboardAccelerators)] = MapKeyboardAccelerators,
 			[nameof(IMenuFlyoutSubItem.Source)] = MapSource,
 #endif
-#if MACCATALYST || IOS || WINDOWS
+#if LINUX
+			[nameof(IMenuFlyoutSubItem.Text)] = MapText,
+#endif
+#if MACCATALYST || IOS || WINDOWS || LINUX
 			[nameof(IMenuFlyoutSubItem.IsEnabled)] = MapIsEnabled,
 #endif
 		};

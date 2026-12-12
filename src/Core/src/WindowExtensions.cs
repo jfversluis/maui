@@ -6,6 +6,8 @@ using Microsoft.Maui.Media;
 using PlatformView = UIKit.UIWindow;
 #elif MONOANDROID
 using PlatformView = Android.App.Activity;
+#elif LINUX
+using PlatformView = Gtk.Window;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Window;
 #endif
@@ -35,7 +37,7 @@ namespace Microsoft.Maui
 		/// </remarks>
 		public static Task<IScreenshotResult?> CaptureAsync(this IWindow window)
 		{
-#if PLATFORM
+#if PLATFORM && !LINUX
 			if (window?.Handler?.PlatformView is not PlatformView platformView)
 				return Task.FromResult<IScreenshotResult?>(null);
 
@@ -50,7 +52,7 @@ namespace Microsoft.Maui
 		}
 
 
-#if PLATFORM
+#if PLATFORM && !LINUX
 		async static Task<IScreenshotResult?> CaptureAsync(PlatformView window) =>
 			await Screenshot.Default.CaptureAsync(window);
 #endif

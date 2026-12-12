@@ -8,6 +8,9 @@ using QueryEditor = Android.Widget.EditText;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.AutoSuggestBox;
 using QueryEditor = Microsoft.UI.Xaml.Controls.AutoSuggestBox;
+#elif LINUX
+using PlatformView = Gtk.SearchEntry;
+using QueryEditor = Gtk.SearchEntry;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 using QueryEditor = System.Object;

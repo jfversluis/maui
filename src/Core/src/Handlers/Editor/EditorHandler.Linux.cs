@@ -1,0 +1,184 @@
+using Microsoft.Maui.Platform;
+
+namespace Microsoft.Maui.Handlers
+{
+	public partial class EditorHandler : ViewHandler<IEditor, Gtk.TextView>
+	{
+		Gtk.EventControllerFocus? _focusController;
+		bool _updatingText;
+
+		protected override Gtk.TextView CreatePlatformView()
+		{
+			var textView = Gtk.TextView.New();
+			textView.SetWrapMode(Gtk.WrapMode.WordChar);
+			textView.SetAcceptsTab(false);
+			return textView;
+		}
+
+		protected override void ConnectHandler(Gtk.TextView platformView)
+		{
+			base.ConnectHandler(platformView);
+			platformView.GetBuffer().OnChanged += OnBufferChanged;
+			_focusController = Gtk.EventControllerFocus.New();
+			_focusController.OnLeave += OnFocusLeave;
+			platformView.AddController(_focusController);
+		}
+
+		protected override void DisconnectHandler(Gtk.TextView platformView)
+		{
+			platformView.GetBuffer().OnChanged -= OnBufferChanged;
+			if (_focusController is not null)
+			{
+				_focusController.OnLeave -= OnFocusLeave;
+				platformView.RemoveController(_focusController);
+				_focusController = null;
+			}
+			base.DisconnectHandler(platformView);
+		}
+
+		void OnBufferChanged(Gtk.TextBuffer sender, System.EventArgs args)
+		{
+			if (_updatingText || VirtualView is not { } editor)
+				return;
+
+			var text = GetText(sender);
+			if (editor.MaxLength >= 0 && text.Length > editor.MaxLength)
+			{
+				SetBufferText(sender, text[..editor.MaxLength]);
+				text = text[..editor.MaxLength];
+			}
+			editor.UpdateText(text);
+		}
+
+		void OnFocusLeave(Gtk.EventControllerFocus sender, System.EventArgs args) =>
+			VirtualView?.Completed();
+
+		public static void MapText(IViewHandler handler, IEditor editor)
+		{
+			if (handler is not EditorHandler { PlatformView: { } platformView } editorHandler)
+				return;
+
+			var buffer = platformView.GetBuffer();
+			var text = editor.Text ?? string.Empty;
+			if (GetText(buffer) != text)
+				editorHandler.SetBufferText(buffer, text);
+		}
+
+		public static void MapTextColor(IViewHandler handler, IEditor editor) =>
+			(handler.PlatformView as Gtk.Widget)?.UpdateTextColor(editor);
+
+		public static void MapPlaceholder(IViewHandler handler, IEditor editor)
+		{
+			// Gtk.TextView has no placeholder text support.
+		}
+
+		public static void MapPlaceholderColor(IViewHandler handler, IEditor editor)
+		{
+			// Gtk.TextView has no placeholder text support.
+		}
+
+		public static void MapCharacterSpacing(IViewHandler handler, IEditor editor) =>
+			(handler.PlatformView as Gtk.Widget)?.UpdateCharacterSpacing(editor);
+
+		public static void MapMaxLength(IViewHandler handler, IEditor editor)
+		{
+			if (editor.MaxLength >= 0 && (editor.Text?.Length ?? 0) > editor.MaxLength)
+				editor.UpdateText(editor.Text![..editor.MaxLength]);
+		}
+
+		public static void MapIsTextPredictionEnabled(IEditorHandler handler, IEditor editor) =>
+			UpdateInputHints(handler, editor);
+
+		public static void MapIsSpellCheckEnabled(IEditorHandler handler, IEditor editor) =>
+			UpdateInputHints(handler, editor);
+
+		public static void MapFont(IViewHandler handler, IEditor editor) =>
+			(handler.PlatformView as Gtk.Widget)?.UpdateFont(editor, handler.GetRequiredService<IFontManager>());
+
+		public static void MapIsReadOnly(IViewHandler handler, IEditor editor)
+		{
+			if (handler.PlatformView is not Gtk.TextView platformView)
+				return;
+
+			platformView.SetEditable(!editor.IsReadOnly);
+			platformView.SetCursorVisible(!editor.IsReadOnly);
+		}
+
+		public static void MapTextColor(IEditorHandler handler, IEditor editor) =>
+			handler.PlatformView?.UpdateTextColor(editor);
+
+		public static void MapHorizontalTextAlignment(IEditorHandler handler, IEditor editor) =>
+			handler.PlatformView?.SetJustification(editor.HorizontalTextAlignment switch
+			{
+				TextAlignment.Center => Gtk.Justification.Center,
+				TextAlignment.End => Gtk.Justification.Right,
+				_ => Gtk.Justification.Left,
+			});
+
+		public static void MapVerticalTextAlignment(IEditorHandler handler, IEditor editor) =>
+			handler.PlatformView?.SetValign(editor.VerticalTextAlignment switch
+			{
+				TextAlignment.Center => Gtk.Align.Center,
+				TextAlignment.End => Gtk.Align.End,
+				_ => Gtk.Align.Fill,
+			});
+
+		public static void MapKeyboard(IEditorHandler handler, IEditor editor) =>
+			handler.PlatformView?.SetInputPurpose(editor.Keyboard.ToInputPurpose());
+
+		public static void MapCursorPosition(IEditorHandler handler, ITextInput editor)
+		{
+			if (handler.PlatformView is not { } platformView)
+				return;
+
+			var buffer = platformView.GetBuffer();
+			buffer.GetIterAtOffset(out var iter, System.Math.Clamp(editor.CursorPosition, 0, buffer.GetCharCount()));
+			buffer.PlaceCursor(iter);
+		}
+
+		public static void MapSelectionLength(IEditorHandler handler, ITextInput editor)
+		{
+			if (handler.PlatformView is not { } platformView || editor.SelectionLength <= 0)
+				return;
+
+			var buffer = platformView.GetBuffer();
+			var length = buffer.GetCharCount();
+			var start = System.Math.Clamp(editor.CursorPosition, 0, length);
+			buffer.GetIterAtOffset(out var startIter, start);
+			buffer.GetIterAtOffset(out var endIter, System.Math.Clamp(start + editor.SelectionLength, 0, length));
+			buffer.SelectRange(startIter, endIter);
+		}
+
+		static string GetText(Gtk.TextBuffer buffer)
+		{
+			buffer.GetStartIter(out var start);
+			buffer.GetEndIter(out var end);
+			return buffer.GetText(start, end, false) ?? string.Empty;
+		}
+
+		void SetBufferText(Gtk.TextBuffer buffer, string text)
+		{
+			var wasUpdating = _updatingText;
+			_updatingText = true;
+			try
+			{
+				buffer.SetText(text, -1);
+			}
+			finally
+			{
+				_updatingText = wasUpdating;
+			}
+		}
+
+		static void UpdateInputHints(IEditorHandler handler, IEditor editor)
+		{
+			if (handler.PlatformView is not { } platformView)
+				return;
+
+			var hints = editor.IsSpellCheckEnabled ? Gtk.InputHints.Spellcheck : Gtk.InputHints.NoSpellcheck;
+			if (editor.IsTextPredictionEnabled)
+				hints |= Gtk.InputHints.WordCompletion;
+			platformView.SetInputHints(hints);
+		}
+	}
+}

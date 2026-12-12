@@ -6,6 +6,8 @@ using PlatformView = UIKit.UIImage;
 using PlatformView = Android.Graphics.Drawables.Drawable;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Media.ImageSource;
+#elif LINUX
+using PlatformView = Gdk.Texture;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

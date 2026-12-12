@@ -5,6 +5,8 @@ using PlatformView = UIKit.UISlider;
 using PlatformView = Android.Widget.SeekBar;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.Slider;
+#elif LINUX
+using PlatformView = Gtk.Scale;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

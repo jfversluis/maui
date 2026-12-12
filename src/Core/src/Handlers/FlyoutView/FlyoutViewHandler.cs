@@ -4,6 +4,8 @@ using PlatformView = UIKit.UIView;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.Maui.Platform.RootNavigationView;
+#elif LINUX
+using PlatformView = Gtk.Paned;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif
@@ -28,7 +30,7 @@ namespace Microsoft.Maui.Handlers
 			[nameof(IFlyoutView.FlyoutBehavior)] = MapFlyoutBehavior,
 			[nameof(IFlyoutView.FlyoutWidth)] = MapFlyoutWidth,
 			[nameof(IFlyoutView.IsGestureEnabled)] = MapIsGestureEnabled,
-#if ANDROID || WINDOWS
+#if ANDROID || WINDOWS || LINUX
 			[nameof(IToolbarElement.Toolbar)] = MapToolbar,
 #endif
 		}.WithFrameworkMappingsSealed();

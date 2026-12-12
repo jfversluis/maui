@@ -4,6 +4,8 @@ using PlatformView = UIKit.UIMenu;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.MenuFlyoutSubItem;
+#elif LINUX
+using PlatformView = Gio.Menu;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

@@ -4,6 +4,8 @@ using PlatformView = Microsoft.Maui.Platform.MauiTextView;
 using PlatformView = AndroidX.AppCompat.Widget.AppCompatEditText;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.TextBox;
+#elif LINUX
+using PlatformView = Gtk.TextView;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

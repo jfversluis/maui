@@ -11,6 +11,11 @@ using System;
 using PlatformImage = Microsoft.UI.Xaml.Media.ImageSource;
 using PlatformImageView = Microsoft.UI.Xaml.Controls.Image;
 using PlatformView = Microsoft.UI.Xaml.Controls.Button;
+#elif LINUX
+using System;
+using PlatformImage = Gdk.Texture;
+using PlatformImageView = Gtk.Picture;
+using PlatformView = Gtk.Button;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformImage = System.Object;
 using PlatformImageView = System.Object;
@@ -68,6 +73,8 @@ namespace Microsoft.Maui.Handlers
 			PlatformView.ImageView;
 #elif WINDOWS
 			PlatformView.GetContent<PlatformImageView>() ?? throw new InvalidOperationException("ImageButton did not contain an Image element.");
+#elif LINUX
+			PlatformView.GetChild() as PlatformImageView ?? throw new InvalidOperationException("ImageButton did not contain a Picture element.");
 #else
 			PlatformView;
 #endif

@@ -2,6 +2,8 @@
 #if __IOS__ || MACCATALYST || MONOANDROID || WINDOWS
 #define PLATFORM
 using PlatformView = Microsoft.Maui.Platform.PlatformTouchGraphicsView;
+#elif LINUX
+using PlatformView = Gtk.DrawingArea;
 #else
 using PlatformView = System.Object;
 #endif
@@ -42,14 +44,14 @@ namespace Microsoft.Maui.Handlers
 
 		protected override void ConnectHandler(PlatformView platformView)
 		{
-#if PLATFORM
+#if PLATFORM && !LINUX
 			platformView.Connect(VirtualView);
 #endif
 			base.ConnectHandler(platformView);
 		}
 		protected override void DisconnectHandler(PlatformView platformView)
 		{
-#if PLATFORM
+#if PLATFORM && !LINUX
 			platformView.Disconnect();
 #endif
 			base.DisconnectHandler(platformView);

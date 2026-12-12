@@ -2,6 +2,8 @@
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Handlers;
 
 #if IOS || MACCATALYST
@@ -13,6 +15,9 @@ using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformImage = Microsoft.UI.Xaml.Media.ImageSource;
 using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
+#elif LINUX
+using PlatformImage = Gdk.Texture;
+using PlatformView = Gtk.Widget;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformImage = System.Object;
 using PlatformView = System.Object;
@@ -97,6 +102,8 @@ namespace Microsoft.Maui.Platform
 
 #if IOS || ANDROID || WINDOWS
 				await UpdatePlatformImageSourceAsync(handler, platformView, imageSource, keepPrevious, token);
+#elif LINUX
+				await UpdateLinuxImageSourceAsync(handler, imageSource, token);
 #else
 				if (imageSource?.Source is not { IsEmpty: false })
 				{
@@ -115,6 +122,52 @@ namespace Microsoft.Maui.Platform
 				SourceManager.CompleteLoad(null, token);
 			}
 		}
+
+#if LINUX
+		async Task UpdateLinuxImageSourceAsync(IElementHandler handler, IImageSourcePart? imageSource, CancellationToken token)
+		{
+			if (imageSource?.Source is not { IsEmpty: false } source)
+			{
+				Setter.SetImageSource(null);
+				imageSource?.UpdateIsLoading(false);
+				return;
+			}
+
+			if (handler.MauiContext is not { } mauiContext)
+				return;
+
+			imageSource.UpdateIsLoading(true);
+			try
+			{
+				var provider = mauiContext.Services.GetRequiredService<IImageSourceServiceProvider>();
+				var service = provider.GetRequiredImageSourceService(source);
+				var result = await service.GetTextureAsync(source, 1, token);
+
+				if (SourceManager.Token != token)
+				{
+					result?.Dispose();
+					return;
+				}
+
+				Setter.SetImageSource(result?.Value);
+				SourceManager.CompleteLoad(result, token);
+			}
+			catch (OperationCanceledException) when (token.IsCancellationRequested)
+			{
+			}
+			catch (Exception ex)
+			{
+				mauiContext.CreateLogger<ImageSourcePartLoader>()?.LogWarning(ex, "Unable to load the image source.");
+				if (SourceManager.Token == token)
+					Setter.SetImageSource(null);
+			}
+			finally
+			{
+				if (SourceManager.Token == token)
+					imageSource.UpdateIsLoading(false);
+			}
+		}
+#endif
 
 #if IOS || ANDROID || WINDOWS
 		async Task UpdatePlatformImageSourceAsync(IElementHandler handler, PlatformView platformView, IImageSourcePart? imageSource, bool keepPrevious, CancellationToken token)

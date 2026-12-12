@@ -4,6 +4,8 @@ using PlatformView = Microsoft.Maui.Platform.ContentView;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.RadioButton;
+#elif LINUX
+using PlatformView = Gtk.CheckButton;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif

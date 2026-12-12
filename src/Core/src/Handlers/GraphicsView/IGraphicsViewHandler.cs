@@ -1,5 +1,7 @@
-#if __IOS__ || MACCATALYST || MONOANDROID || WINDOWS
+﻿#if __IOS__ || MACCATALYST || MONOANDROID || WINDOWS
 using PlatformView = Microsoft.Maui.Platform.PlatformTouchGraphicsView;
+#elif LINUX
+using PlatformView = Gtk.DrawingArea;
 #else
 using PlatformView = System.Object;
 #endif

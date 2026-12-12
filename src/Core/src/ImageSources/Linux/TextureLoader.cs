@@ -1,0 +1,124 @@
+#nullable enable
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Microsoft.Maui
+{
+	internal static class TextureLoader
+	{
+		const int CairoAntialiasGray = 2;
+
+		internal static Gdk.Texture FromBytes(byte[] bytes)
+		{
+			using var glibBytes = GLib.Bytes.New(bytes.AsSpan());
+			return Gdk.Texture.NewFromBytes(glibBytes);
+		}
+
+		internal static async Task<Gdk.Texture?> FromStreamAsync(Stream stream, CancellationToken cancellationToken)
+		{
+			using var memory = new MemoryStream();
+			await stream.CopyToAsync(memory, cancellationToken);
+			return memory.Length == 0 ? null : FromBytes(memory.ToArray());
+		}
+
+		internal static string? ResolveFilePath(string file)
+		{
+			if (Path.IsPathRooted(file))
+				return File.Exists(file) ? file : null;
+
+			var baseDirectory = AppContext.BaseDirectory;
+			foreach (var candidate in new[] { Path.Combine(baseDirectory, file), Path.Combine(baseDirectory, Path.GetFileName(file)) })
+			{
+				if (File.Exists(candidate))
+					return candidate;
+			}
+
+			return null;
+		}
+
+		internal static Gdk.Texture? FromGlyph(string glyph, string? fontFamily, double size, Graphics.Color? color)
+		{
+			if (string.IsNullOrEmpty(glyph))
+				return null;
+
+			size = size > 0 ? size : 24;
+			var surfaceSize = Math.Max((int)(size * 1.4) + 4, 16);
+
+			using var surface = new Cairo.ImageSurface(Cairo.Format.Argb32, surfaceSize, surfaceSize);
+			using var context = new Cairo.Context(surface);
+
+			color ??= Graphics.Colors.Black;
+			Cairo.Internal.Context.SetSourceRgba(context.Handle, color.Red, color.Green, color.Blue, color.Alpha);
+
+			// The glyph is drawn into a transparent texture, so subpixel antialiasing from the
+			// system font settings would leave colored fringes.
+			var fontOptions = CairoNative.cairo_font_options_create();
+			try
+			{
+				// SAFETY: The options are owned here, and the using declaration keeps the context alive.
+				unsafe
+				{
+					CairoNative.cairo_font_options_set_antialias(fontOptions, CairoAntialiasGray);
+					CairoNative.cairo_set_font_options(context.Handle.DangerousGetHandle(), fontOptions);
+				}
+			}
+			finally
+			{
+				// SAFETY: Cairo copied the options, so the allocation is released exactly once.
+				unsafe { CairoNative.cairo_font_options_destroy(fontOptions); }
+			}
+
+			using var layout = PangoCairo.Functions.CreateLayout(context);
+			using var fontDescription = Pango.FontDescription.New();
+			if (!string.IsNullOrEmpty(fontFamily))
+				fontDescription.SetFamily(fontFamily);
+			fontDescription.SetAbsoluteSize(size * Pango.Constants.SCALE);
+			layout.SetFontDescription(fontDescription);
+			layout.SetText(glyph, -1);
+
+			layout.GetPixelSize(out var textWidth, out var textHeight);
+			Cairo.Internal.Context.MoveTo(context.Handle, (surfaceSize - textWidth) / 2.0, (surfaceSize - textHeight) / 2.0);
+			PangoCairo.Functions.ShowLayout(context, layout);
+			Cairo.Internal.Surface.Flush(surface.Handle);
+
+			var path = Path.Combine(Path.GetTempPath(), $"maui_glyph_{Guid.NewGuid():N}.png");
+			try
+			{
+				// SAFETY: The using declaration keeps the surface alive during this synchronous call.
+				var status = unsafe (CairoNative.cairo_surface_write_to_png(surface.Handle.DangerousGetHandle(), path));
+				if (status != 0)
+					throw new IOException($"Cairo could not write the glyph image (status {status}).");
+				return Gdk.Texture.NewFromFilename(path);
+			}
+			finally
+			{
+				File.Delete(path);
+			}
+		}
+
+		static class CairoNative
+		{
+			[DllImport("libcairo.so.2")]
+			internal static safe extern nint cairo_font_options_create();
+
+			/// <safety>Pass a live Cairo font options allocation.</safety>
+			[DllImport("libcairo.so.2")]
+			internal static unsafe extern void cairo_font_options_set_antialias(nint options, int antialias);
+
+			/// <safety>Release exactly one owned Cairo font options allocation.</safety>
+			[DllImport("libcairo.so.2")]
+			internal static unsafe extern void cairo_font_options_destroy(nint options);
+
+			/// <safety>The context and font options must remain live during the call.</safety>
+			[DllImport("libcairo.so.2")]
+			internal static unsafe extern void cairo_set_font_options(nint context, nint options);
+
+			/// <safety>Pass a live Cairo surface and a valid output file name.</safety>
+			[DllImport("libcairo.so.2")]
+			internal static unsafe extern int cairo_surface_write_to_png(nint surface, [MarshalAs(UnmanagedType.LPUTF8Str)] string filename);
+		}
+	}
+}

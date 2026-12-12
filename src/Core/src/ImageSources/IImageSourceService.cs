@@ -30,6 +30,11 @@ namespace Microsoft.Maui
 			IImageSource imageSource,
 			float scale = 1,
 			CancellationToken cancellationToken = default);
+#elif LINUX
+		Task<IImageSourceServiceResult<Gdk.Texture>?> GetTextureAsync(
+			IImageSource imageSource,
+			float scale = 1,
+			CancellationToken cancellationToken = default);
 #endif
 	}
 

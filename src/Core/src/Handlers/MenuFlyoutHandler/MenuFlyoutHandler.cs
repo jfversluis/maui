@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Text;
 #if WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.MenuFlyout;
+#elif LINUX
+using PlatformView = Gtk.PopoverMenu;
 #else
 using PlatformView = System.Object;
 #endif

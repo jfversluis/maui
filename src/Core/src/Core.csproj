@@ -71,6 +71,11 @@
     <PackageReference Include="Xamarin.AndroidX.Navigation.Runtime" />
     <PackageReference Include="Xamarin.AndroidX.Navigation.Common" />
   </ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('-linux'))">
+    <PackageReference Include="GirCore.Gtk-4.0" />
+    <PackageReference Include="GirCore.GdkPixbuf-2.0" />
+    <PackageReference Include="GirCore.WebKit-6.0" />
+  </ItemGroup>
   <ItemGroup Condition="$(TargetFramework.Contains('-ios')) or $(TargetFramework.Contains('-maccatalyst'))">
     <XcodeProject Include="..\AppleNative\PlatformInterop\MauiPlatformInterop.xcodeproj">
       <SchemeName>MauiPlatformInterop</SchemeName>

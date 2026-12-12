@@ -7,6 +7,8 @@ using PlatformView = UIKit.UIMenu;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Controls.MenuBarItem;
+#elif LINUX
+using PlatformView = Gio.Menu;
 #elif !PLATFORM || (!IOS && !ANDROID)
 using PlatformView = System.Object;
 #endif
@@ -18,10 +20,10 @@ namespace Microsoft.Maui.Handlers
 
 		public static IPropertyMapper<IMenuBarItem, IMenuBarItemHandler> Mapper = new PropertyMapper<IMenuBarItem, IMenuBarItemHandler>(ElementMapper)
 		{
-#if WINDOWS
+#if WINDOWS || LINUX
 			[nameof(IMenuBarItem.Text)] = MapText,
 #endif
-#if MACCATALYST || IOS || WINDOWS
+#if MACCATALYST || IOS || WINDOWS || LINUX
 			[nameof(IMenuBarItem.IsEnabled)] = MapIsEnabled,
 #endif
 		};

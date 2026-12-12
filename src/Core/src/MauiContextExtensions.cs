@@ -14,6 +14,9 @@ using NativeWindow = UIKit.UIWindow;
 #elif __ANDROID__
 using NativeApplication = Android.App.Application;
 using NativeWindow = Android.App.Activity;
+#elif LINUX
+using NativeApplication = Gtk.Application;
+using NativeWindow = Gtk.Window;
 #else
 using NativeApplication = System.Object;
 using NativeWindow = System.Object;
