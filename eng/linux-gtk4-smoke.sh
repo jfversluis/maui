@@ -57,6 +57,13 @@ desktop() {
   done
   test -n "$window"
   xdotool windowactivate --sync "$window"
+  expect_geometry() {
+    grep -qx "WIDTH=$1" "$evidence/resized-geometry.txt" && grep -qx "HEIGHT=$2" "$evidence/resized-geometry.txt" || {
+      echo "error: window did not resize to $1x$2" >&2
+      cat "$evidence/resized-geometry.txt" >&2
+      return 1
+    }
+  }
   xdotool getwindowgeometry --shell "$window" >"$evidence/initial-geometry.txt"
 
   if [ "$mode" = gallery ]; then
@@ -76,6 +83,7 @@ desktop() {
     xdotool windowsize --sync "$window" 900 650
     expect_visible layouts-resized 'Layout Demos'
     xdotool getwindowgeometry --shell "$window" >"$evidence/resized-geometry.txt"
+    expect_geometry 900 650
     xdotool key End
     xdotool key --delay 100 Up Up Up Up Up Up Up
     expect_visible navigation-before 'Nav Depth 1'
@@ -90,6 +98,7 @@ desktop() {
     xdotool windowsize --sync "$window" 800 600
     expect_visible resized '^Click count: 1$'
     xdotool getwindowgeometry --shell "$window" >"$evidence/resized-geometry.txt"
+    expect_geometry 800 600
   fi
 
   xdotool key --clearmodifiers alt+F4
