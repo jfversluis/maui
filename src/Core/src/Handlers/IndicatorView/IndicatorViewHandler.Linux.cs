@@ -24,8 +24,8 @@ namespace Microsoft.Maui.Handlers
 
 		protected override void DisconnectHandler(Gtk.Box platformView)
 		{
-			ClearIndicators();
-			RemoveLayoutOverride();
+			ClearIndicators(platformView);
+			RemoveLayoutOverride(platformView);
 			base.DisconnectHandler(platformView);
 		}
 
@@ -69,14 +69,14 @@ namespace Microsoft.Maui.Handlers
 			if (handler is not IndicatorViewHandler indicatorHandler)
 				return;
 
-			indicatorHandler.RemoveLayoutOverride();
+			indicatorHandler.RemoveLayoutOverride(indicatorHandler.PlatformView);
 
 			if ((indicator as ITemplatedIndicatorView)?.IndicatorsLayoutOverride is ILayout layout)
 			{
 				var mauiContext = handler.MauiContext
 					?? throw new InvalidOperationException("MauiContext is required to display an indicator template.");
 
-				indicatorHandler.ClearIndicators();
+				indicatorHandler.ClearIndicators(indicatorHandler.PlatformView);
 				var platformLayout = (Gtk.Widget)layout.ToPlatform(mauiContext);
 				platformLayout.Unparent();
 				indicatorHandler._layoutOverride = platformLayout;
@@ -111,28 +111,28 @@ namespace Microsoft.Maui.Handlers
 		ILayout? GetLayoutOverride() =>
 			_layoutOverride is null ? null : (VirtualView as ITemplatedIndicatorView)?.IndicatorsLayoutOverride;
 
-		void RemoveLayoutOverride()
+		void RemoveLayoutOverride(Gtk.Box platformView)
 		{
 			if (_layoutOverride is null)
 				return;
 
-			if (_layoutOverride.GetParent() == PlatformView)
-				PlatformView.Remove(_layoutOverride);
+			if (_layoutOverride.GetParent() == platformView)
+				platformView.Remove(_layoutOverride);
 
 			_layoutOverride = null;
 		}
 
-		void ClearIndicators()
+		void ClearIndicators(Gtk.Box platformView)
 		{
 			foreach (var indicator in _indicators)
-				PlatformView.Remove(indicator);
+				platformView.Remove(indicator);
 
 			_indicators.Clear();
 		}
 
 		void RebuildIndicators()
 		{
-			ClearIndicators();
+			ClearIndicators(PlatformView);
 
 			if (VirtualView is not IIndicatorView indicatorView)
 				return;
