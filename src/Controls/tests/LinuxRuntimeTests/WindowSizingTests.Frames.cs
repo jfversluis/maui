@@ -135,7 +135,8 @@ public partial class WindowSizingTests
 				Assert.True(events > 0);
 				Assert.Equal(view.Frame.Size, ((IAllocationProbe)view).Allocations.Last());
 			}
-			Assert.True(Page.Height < Window.Page!.Height, "Native navigation chrome must not be counted as page content.");
+			// The navigation bar is window chrome for a NavigationPage and part of the Shell widget, so compare with the window.
+			Assert.True(Page.Height < Window.Height, "Native navigation chrome must not be counted as page content.");
 			Assert.Equal(Grid.Width, Label.Width);
 			Assert.NotEmpty(Cards);
 			var mappedCards = Cards.Where(c => c.Handler?.PlatformView is Gtk.Widget w && w.GetMapped()).ToArray();

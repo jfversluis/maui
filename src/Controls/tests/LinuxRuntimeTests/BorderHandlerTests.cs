@@ -124,6 +124,8 @@ public class BorderHandlerTests(ITestOutputHelper output)
 		window.SetDefaultSize(300, 200);
 		((IView)border).Measure(28, 28);
 		border.Handler!.PlatformArrange(new Rect(0, 0, 28, 28));
+		// Only a MAUI layout panel positions and sizes its children, so size the widget the way an embedding GTK container would.
+		host.SetSizeRequest(28, 28);
 		window.Present();
 		try
 		{

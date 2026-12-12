@@ -50,6 +50,8 @@ public class ContentViewClippingTests(ITestOutputHelper output)
 		window.SetDefaultSize(300, 200);
 		((IView)content).Measure(100, 80);
 		content.Handler!.PlatformArrange(new Rect(0, 0, 100, 80));
+		// PlatformArrange only allocates views hosted by a LayoutPanel; size the Gtk.Fixed child explicitly.
+		host.SetSizeRequest(100, 80);
 		window.Present();
 
 		try

@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
@@ -20,7 +19,8 @@ public class GtkViewRenderingTests(ITestOutputHelper output)
 		Gtk.Module.Initialize();
 		Gtk.Functions.Init();
 		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
-		var content = new BoxView { Color = Colors.Red, WidthRequest = 600, HeightRequest = 120 };
+		// Fill content would stretch to the viewport height, as on the other platforms.
+		var content = new BoxView { Color = Colors.Red, WidthRequest = 600, HeightRequest = 120, VerticalOptions = LayoutOptions.Start };
 		var scrollView = new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = content };
 		scrollView.ToPlatform(new MauiContext(app.Services));
 		try
@@ -31,9 +31,10 @@ public class GtkViewRenderingTests(ITestOutputHelper output)
 			scrollView.Orientation = ScrollOrientation.Neither;
 			Assert.Equal(120, scrollView.Handler.GetDesiredSize(400, 1000).Height, 1);
 
-			// A vertical ScrollView still reports a small height so it doesn't inflate its parent.
+			// A vertical ScrollView reports its content height, limited by the available height.
 			scrollView.Orientation = ScrollOrientation.Vertical;
-			Assert.Equal(50, scrollView.Handler.GetDesiredSize(400, 1000).Height, 1);
+			Assert.Equal(120, scrollView.Handler.GetDesiredSize(400, 1000).Height, 1);
+			Assert.Equal(90, scrollView.Handler.GetDesiredSize(400, 90).Height, 1);
 		}
 		finally
 		{
@@ -72,6 +73,8 @@ public class GtkViewRenderingTests(ITestOutputHelper output)
 		window.SetDefaultSize(200, 150);
 		((IView)boxView).Measure(100, 80);
 		boxView.Handler!.PlatformArrange(new Rect(0, 0, 100, 80));
+		// Only a MAUI layout panel positions and sizes its children, so size the widget the way an embedding GTK container would.
+		widget.SetSizeRequest(100, 80);
 		window.Present();
 
 		try
@@ -179,29 +182,36 @@ public class GtkViewRenderingTests(ITestOutputHelper output)
 
 	static string ParsedCss(IElementHandler handler)
 	{
-		FieldInfo? field = null;
-		for (var type = handler.GetType(); type != null && field == null; type = type.BaseType)
-			field = type.GetField("_cssProviders", BindingFlags.Instance | BindingFlags.NonPublic);
-		var providers = (IDictionary)field!.GetValue(handler)!;
+		var states = typeof(WidgetCssExtensions).GetField("s_states", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+		var tryGetValue = states.GetType().GetMethod("TryGetValue")!;
 		var css = new List<string>();
-		foreach (var style in providers.Values)
-		{
-			var provider = (Gtk.CssProvider)style!.GetType().GetField("Item2")!.GetValue(style)!;
-			// SAFETY: The provider is held in the handler's provider dictionary throughout serialization.
-			var serialized = unsafe (gtk_css_provider_to_string(provider.Handle.DangerousGetHandle()));
-			try
-			{
-				// SAFETY: GTK returns a null-terminated UTF-8 allocation, released below.
-				css.Add(unsafe (Marshal.PtrToStringUTF8(serialized)) ?? string.Empty);
-			}
-			finally
-			{
-				// SAFETY: Release GTK's transfer-full GLib allocation exactly once.
-				unsafe { g_free(serialized); }
-				GC.KeepAlive(provider);
-			}
-		}
+		Collect((Gtk.Widget)handler.PlatformView!);
 		return string.Join("\n", css);
+
+		void Collect(Gtk.Widget widget)
+		{
+			var args = new object?[] { widget, null };
+			if ((bool)tryGetValue.Invoke(states, args)! &&
+				args[1]!.GetType().GetField("Provider")!.GetValue(args[1]) is Gtk.CssProvider provider)
+			{
+				// SAFETY: The provider is held in the widget's CSS state throughout serialization.
+				var serialized = unsafe (gtk_css_provider_to_string(provider.Handle.DangerousGetHandle()));
+				try
+				{
+					// SAFETY: GTK returns a null-terminated UTF-8 allocation, released below.
+					css.Add(unsafe (Marshal.PtrToStringUTF8(serialized)) ?? string.Empty);
+				}
+				finally
+				{
+					// SAFETY: Release GTK's transfer-full GLib allocation exactly once.
+					unsafe { g_free(serialized); }
+					GC.KeepAlive(provider);
+				}
+			}
+
+			for (var child = widget.GetFirstChild(); child is not null; child = child.GetNextSibling())
+				Collect(child);
+		}
 	}
 
 	/// <safety>Pass a live CSS provider; release the returned GLib allocation.</safety>

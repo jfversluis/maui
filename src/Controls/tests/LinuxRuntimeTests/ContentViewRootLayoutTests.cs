@@ -34,12 +34,14 @@ public class ContentViewRootLayoutTests(ITestOutputHelper output)
 		var stack = new VerticalStackLayout { Children = { absolute, probe } };
 		View root = layoutRoot ? stack : new ContentView { Content = stack };
 		var scroll = new ScrollView { Content = root };
+		var host = new Grid { Children = { scroll } };
 		var native = (Gtk.Widget)scroll.ToPlatform(context);
 		var nativeChild = (Gtk.Widget)child.Handler!.PlatformView!;
-		var views = new View[] { scroll, root, stack, absolute, child, probe, (View)probe.Content }.Distinct().ToArray();
-		var widgets = views.Select(view => (Gtk.Widget)view.Handler!.PlatformView!).ToArray();
+		var views = new View[] { host, scroll, root, stack, absolute, child, probe, (View)probe.Content }.Distinct().ToArray();
+		var widgets = views.Select(view => (Gtk.Widget)view.ToPlatform(context)).ToArray();
 		using var window = Gtk.Window.New();
-		window.SetChild(native);
+		// A ScrollView arranges its content from its own arrange pass, so host it in a MAUI root layout as a page would.
+		window.SetChild((Gtk.Widget)host.Handler!.PlatformView!);
 		window.SetDefaultSize(640, 480);
 		window.Present();
 		try
@@ -128,13 +130,15 @@ public class ContentViewRootLayoutTests(ITestOutputHelper output)
 		var wrapper = new ContentView { Content = border };
 		View root = layoutRoot ? new Grid { Children = { wrapper } } : wrapper;
 		var scroll = new ScrollView { Content = root, Orientation = orientation };
+		var host = new Grid { Children = { scroll } };
 		var native = (Gtk.ScrolledWindow)scroll.ToPlatform(context);
 		var viewport = Assert.IsType<Gtk.Viewport>(native.GetFirstChild());
 		var nativeChild = (Gtk.Widget)child.Handler!.PlatformView!;
-		var views = new View[] { scroll, root, wrapper, border, grid, child }.Distinct().ToArray();
-		var widgets = views.Select(view => (Gtk.Widget)view.Handler!.PlatformView!).ToArray();
+		var views = new View[] { host, scroll, root, wrapper, border, grid, child }.Distinct().ToArray();
+		var widgets = views.Select(view => (Gtk.Widget)view.ToPlatform(context)).ToArray();
 		using var window = Gtk.Window.New();
-		window.SetChild(native);
+		// A ScrollView arranges its content from its own arrange pass, so host it in a MAUI root layout as a page would.
+		window.SetChild((Gtk.Widget)host.Handler!.PlatformView!);
 		window.SetDefaultSize(640, 480);
 		window.Present();
 		try

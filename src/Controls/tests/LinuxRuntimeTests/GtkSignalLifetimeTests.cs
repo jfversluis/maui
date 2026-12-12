@@ -89,7 +89,8 @@ public class GtkSignalLifetimeTests
 				.OfType<Gtk.EventController>()
 				.Where(HasVisualStateSignals)
 				.ToArray();
-			Assert.Equal(3, ownedControllers.Length);
+			// Handlers own only the focus controller; PointerOver uses the cross-platform PointerGestureRecognizer.
+			Assert.IsType<Gtk.EventControllerFocus>(Assert.Single(ownedControllers));
 			box.Append(panel);
 			var layoutHandler = layout.Handler!;
 			try

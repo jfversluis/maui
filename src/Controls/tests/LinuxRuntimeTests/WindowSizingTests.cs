@@ -121,7 +121,7 @@ public partial class WindowSizingTests(ITestOutputHelper output)
 			var app = (SizingApp)Application;
 			var mauiWindow = app.Windows[0];
 			var window = (Gtk.Window)mauiWindow.Handler!.PlatformView!;
-			var container = (WindowRootViewContainer)window.GetChild()!;
+			var container = ((WindowHandler)mauiWindow.Handler!).RootContainer;
 			var steps = new Queue<Step>();
 
 			void Add(string name, Action apply, int width, int height, int? childHeight = null, int? childWidth = null) =>

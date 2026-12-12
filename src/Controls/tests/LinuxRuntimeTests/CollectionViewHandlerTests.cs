@@ -533,7 +533,8 @@ public class CollectionViewHandlerTests(ITestOutputHelper output)
 				.Cast<Gtk.EventController>()
 				.Where(controller => HasVisualStateSignals(controller))
 				.ToArray();
-			Assert.Equal(3, ownedControllers.Length);
+			// Handlers own only the focus controller; PointerOver uses the cross-platform PointerGestureRecognizer.
+			Assert.IsType<Gtk.EventControllerFocus>(Assert.Single(ownedControllers));
 
 			((IElementHandler)handler).DisconnectHandler();
 			((IElementHandler)layoutHandler).DisconnectHandler();

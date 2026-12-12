@@ -15,9 +15,12 @@ public sealed class ModalNavigationRuntimeTests
 		var context = new MauiContext(app.Services);
 		var rootPage = new ContentPage { Content = new Label { Text = "root" } };
 		var mauiWindow = new Window(rootPage);
-		var handler = mauiWindow.ToHandler(context);
-		var gtkWindow = Assert.IsType<Gtk.Window>(handler.PlatformView, exactMatch: false);
-		var container = Assert.IsType<WindowRootViewContainer>(gtkWindow.GetChild(), exactMatch: false);
+		var gtkWindow = Gtk.Window.New();
+		var windowContext = context.MakeWindowScope(gtkWindow, out var scope);
+		var handler = mauiWindow.ToHandler(windowContext);
+		Assert.Same(gtkWindow, handler.PlatformView);
+		var container = ((WindowHandler)handler).RootContainer;
+		Assert.Same(container, ((Gtk.Overlay)gtkWindow.GetChild()!).GetChild());
 		var modal = new ContentPage { Content = new Label { Text = "modal" } };
 
 		await rootPage.Navigation.PushModalAsync(modal, animated: false);
@@ -30,5 +33,6 @@ public sealed class ModalNavigationRuntimeTests
 		gtkWindow.SetChild(null);
 		gtkWindow.Close();
 		handler.DisconnectHandler();
+		scope.Dispose();
 	}
 }

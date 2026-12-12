@@ -53,6 +53,7 @@ public partial class WindowSizingTests
 		Window _window = null!;
 		Window _oldWindow = null!;
 		Gtk.Window _native = null!;
+		Gtk.Widget _root = null!;
 		ReentrantPage _page = null!;
 		ReentrantGrid _grid = null!;
 		int _step;
@@ -67,6 +68,7 @@ public partial class WindowSizingTests
 			_window = new(_page);
 			app.OpenWindow(_window);
 			_native = (Gtk.Window)_window.Handler!.PlatformView!;
+			_root = ((WindowHandler)_window.Handler!).RootContainer;
 			_clock.Restart();
 			GLib.Functions.TimeoutAdd(0, 50, Tick);
 		}
@@ -105,7 +107,7 @@ public partial class WindowSizingTests
 						_grid = new();
 						handler.SetVirtualView(_grid);
 					};
-					((LayoutPanel)_grid.Handler!.PlatformView!).LayoutDirty = true;
+					LayoutPanel.InvalidateLayout((Gtk.Widget)_grid.Handler!.PlatformView!);
 					break;
 				case 6:
 					_grid.OnNextMeasure = () =>
@@ -113,7 +115,7 @@ public partial class WindowSizingTests
 						_arrangementsAtDisconnect = _grid.Arrangements;
 						_grid.Handler!.DisconnectHandler();
 					};
-					((LayoutPanel)_grid.Handler!.PlatformView!).LayoutDirty = true;
+					LayoutPanel.InvalidateLayout((Gtk.Widget)_grid.Handler!.PlatformView!);
 					break;
 				case 7:
 					_native.SetDefaultSize(650, 470);
@@ -129,17 +131,17 @@ public partial class WindowSizingTests
 				if (_clock.ElapsedMilliseconds < 500)
 					return true;
 
-				var nativePage = _native.GetChild()!.GetFirstChild()!;
-				var ready = _window.Width == _native.GetChild()!.GetAllocatedWidth() &&
-					_window.Height == _native.GetChild()!.GetAllocatedHeight() &&
+				var nativePage = (Gtk.Widget)_page.Handler!.PlatformView!;
+				var ready = _window.Width == _root.GetAllocatedWidth() &&
+					_window.Height == _root.GetAllocatedHeight() &&
 					_page.Width == nativePage.GetAllocatedWidth() &&
 					_page.Height == nativePage.GetAllocatedHeight() &&
-					(_step < 6 ? _grid.Width == _page.Width && _grid.Height == _page.Height : _grid.Handler == null);
+					(_step < 6 ? _grid.Width == _page.Width && _grid.Height == _page.Height : _grid.Handler?.PlatformView == null);
 				if (!ready && _clock.Elapsed < TimeSpan.FromSeconds(5))
 					return true;
 				output.WriteLine($"allocation lifecycle {_step}: window {_window.Width}x{_window.Height}, page {_page.Frame}, grid {_grid.Frame}, measure {_grid.Measurements}, arrange {_grid.Arrangements}");
-				Assert.Equal(_native.GetChild()!.GetAllocatedWidth(), _window.Width);
-				Assert.Equal(_native.GetChild()!.GetAllocatedHeight(), _window.Height);
+				Assert.Equal(_root.GetAllocatedWidth(), _window.Width);
+				Assert.Equal(_root.GetAllocatedHeight(), _window.Height);
 				Assert.True(_window.Width > 0 && _window.Height > 0);
 				if (_step >= 1)
 					Assert.Equal(_retiredWindowSize, new Size(_oldWindow.Width, _oldWindow.Height));
@@ -157,7 +159,8 @@ public partial class WindowSizingTests
 				}
 				if (_step >= 6)
 				{
-					Assert.Null(_grid.Handler);
+					// IElementHandler.DisconnectHandler releases the platform view but leaves the element's Handler set.
+					Assert.Null(_grid.Handler?.PlatformView);
 					Assert.Equal(_arrangementsAtDisconnect, _grid.Arrangements);
 				}
 				if (++_step <= 7)
