@@ -41,6 +41,20 @@ installs these test dependencies.
 WebKit's process sandbox remains enabled. Restricted container environments
 must support its user-namespace sandbox; this backend does not disable it.
 
+Ubuntu 23.10 and later restrict unprivileged user namespaces with AppArmor, so
+any app that creates a WebKit view (BlazorWebView, the gallery) aborts with
+`bwrap: setting up uid map: Permission denied` unless its executable has an
+AppArmor profile that grants `userns`. For local runs and CI, grant it to the
+repository's `dotnet` host:
+
+```sh
+bash eng/linux-gtk4-apparmor.sh .dotnet/dotnet
+```
+
+Deployed apps need an equivalent profile for their own executable (or a
+packaging format that provides one). Do not set
+`WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS` or disable the system restriction.
+
 ## Gallery and templates
 
 Build the repository's build tasks before building the GTK gallery:

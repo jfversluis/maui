@@ -36,7 +36,7 @@ for class in \
   GtkLayoutPanelChildVisibilityTests GtkRootLayoutDriverTests GtkViewRenderingTests \
   GtkTransformTests GtkSignalLifetimeTests EntryTextTests PickerSelectionTests \
   ResourceFontRuntimeTests ResourceImageRuntimeTests StartupLayoutTests \
-  GtkBlazorWebViewLifetimeTests; do
+  GtkBlazorWebViewLifetimeTests BlazorWebViewSizingTests; do
   RUN_GTK_RUNTIME_TESTS=1 MAUI_GTK_RUNTIME_TESTS=1 \
     bash eng/linux-gtk4-display.sh "$dotnet" test \
     --project "$backend/tests/Linux.Gtk4.Tests/Linux.Gtk4.Tests.csproj" \

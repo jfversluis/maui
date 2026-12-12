@@ -105,8 +105,9 @@ public class BlazorWebViewHandler : ViewHandler<IBlazorWebView, Gtk.Box>
 			{
 				layoutPanel.SetChildBounds(view, rect.X, rect.Y, width, height);
 			}
-			else
+			else if (VirtualView is not Microsoft.Maui.Controls.Element { Parent: Microsoft.Maui.Controls.ContentPage })
 			{
+				// Direct page content is allocated by GTK; a size request would pin the window's minimum size.
 				view.SetSizeRequest(width, height);
 			}
 		}

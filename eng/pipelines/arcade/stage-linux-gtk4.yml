@@ -5,6 +5,7 @@ stages:
   jobs:
   - job: linux_gtk4
     displayName: GTK4 build, packages and native runtime
+    # WebKitGTK 6.0 is not available on the Ubuntu 22.04 image used by LinuxPool.
     pool:
       vmImage: ubuntu-24.04
     timeoutInMinutes: 120
@@ -22,14 +23,18 @@ stages:
       displayName: Install GTK4 and isolated display
     - bash: |
         set -euo pipefail
+        # GTK needs no mobile workloads; their test-signed manifests fail Linux NuGet signature checks.
         ./build.sh -restore -build -configuration Release \
           -projects "$PWD/Microsoft.Maui.BuildTasks.slnf" \
+          /p:SkipInitInternalTooling=true \
           /p:IncludeAndroidTargetFrameworks=false \
           /p:IncludeIosTargetFrameworks=false \
           /p:IncludeMacCatalystTargetFrameworks=false \
           /p:IncludeMacOSTargetFrameworks=false \
           /p:IncludeWindowsTargetFrameworks=false
       displayName: Provision pinned SDK and build tasks
+    - bash: bash eng/linux-gtk4-apparmor.sh .dotnet/dotnet
+      displayName: Allow WebKit sandbox user namespaces
     - bash: bash eng/linux-gtk4.sh Release
       displayName: Build, pack and exercise Linux GTK4
     - task: PublishTestResults@2
