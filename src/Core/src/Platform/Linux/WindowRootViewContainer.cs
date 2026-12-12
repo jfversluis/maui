@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Microsoft.Maui.Platform;
@@ -11,7 +12,7 @@ internal partial class WindowRootViewContainer
 	Gtk.Widget? _menuBar;
 	Gtk.Widget? _toolbar;
 	Gtk.Widget? _content;
-	readonly Stack<Gtk.Widget> _modalStack = new();
+	readonly List<ModalLayer> _modalLayers = new();
 
 	void Initialize()
 	{
@@ -22,7 +23,7 @@ internal partial class WindowRootViewContainer
 
 	internal Gtk.Widget? Content => _content;
 
-	internal int ModalCount => _modalStack.Count;
+	internal int ModalCount => _modalLayers.Count;
 
 	internal Gtk.Widget? Toolbar => _toolbar;
 
@@ -43,7 +44,77 @@ internal partial class WindowRootViewContainer
 		}
 	}
 
-	internal void SetToolbar(Gtk.Widget? toolbar)
+	internal void SetToolbar(Gtk.Widget? toolbar) => SetToolbar(toolbar, null);
+
+	/// <summary>
+	/// Sets the toolbar of the layer that hosts <paramref name="owner"/>: the window itself, or the
+	/// modal page it belongs to. An owner that is not attached yet belongs to the modal being pushed.
+	/// </summary>
+	internal void SetToolbar(Gtk.Widget? toolbar, Gtk.Widget? owner)
+	{
+		var layer = FindLayer(owner);
+		if (layer is null)
+		{
+			SetMainToolbar(toolbar);
+			return;
+		}
+
+		if (layer.Toolbar == toolbar)
+			return;
+
+		if (layer.Toolbar is not null && layer.Toolbar.GetParent() == layer.Host)
+			layer.Host.Remove(layer.Toolbar);
+
+		layer.Toolbar = toolbar;
+
+		if (toolbar is null)
+			return;
+
+		toolbar.Unparent();
+		toolbar.SetHexpand(true);
+		toolbar.SetVexpand(false);
+		layer.Host.Prepend(toolbar);
+	}
+
+	internal void RemoveToolbar(Gtk.Widget toolbar)
+	{
+		if (_toolbar == toolbar)
+		{
+			SetMainToolbar(null);
+			return;
+		}
+
+		foreach (var layer in _modalLayers)
+		{
+			if (layer.Toolbar == toolbar)
+			{
+				if (toolbar.GetParent() == layer.Host)
+					layer.Host.Remove(toolbar);
+
+				layer.Toolbar = null;
+				return;
+			}
+		}
+	}
+
+	ModalLayer? FindLayer(Gtk.Widget? owner)
+	{
+		if (owner is null || owner is Gtk.Window || _modalLayers.Count == 0)
+			return null;
+
+		for (var i = _modalLayers.Count - 1; i >= 0; i--)
+		{
+			if (owner == _modalLayers[i].Host || owner.IsAncestor(_modalLayers[i].Host))
+				return _modalLayers[i];
+		}
+
+		if (owner == _content || (_content is not null && owner.IsAncestor(_content)))
+			return null;
+
+		return owner.GetRoot() is null ? _modalLayers[^1] : null;
+	}
+
+	void SetMainToolbar(Gtk.Widget? toolbar)
 	{
 		if (_toolbar == toolbar)
 			return;
@@ -59,6 +130,7 @@ internal partial class WindowRootViewContainer
 		toolbar.Unparent();
 		toolbar.SetHexpand(true);
 		toolbar.SetVexpand(false);
+		toolbar.SetVisible(_modalLayers.Count == 0);
 		InsertChildAfter(toolbar, _menuBar);
 	}
 
@@ -78,33 +150,78 @@ internal partial class WindowRootViewContainer
 		content.Unparent();
 		content.SetHexpand(true);
 		content.SetVexpand(true);
-		content.SetVisible(_modalStack.Count == 0);
+		content.SetVisible(_modalLayers.Count == 0);
 		InsertChildAfter(content, _toolbar ?? _menuBar);
 	}
 
-	internal void PushModal(Gtk.Widget page)
+	/// <summary>
+	/// Pushes a modal layer that covers the window toolbar and content, then creates its page so
+	/// toolbars mapped while the page is created land in the new layer.
+	/// </summary>
+	internal Gtk.Widget PushModal(Func<Gtk.Widget> createPage)
 	{
-		var currentTop = _modalStack.Count > 0 ? _modalStack.Peek() : _content;
-		currentTop?.SetVisible(false);
+		var host = Gtk.Box.New(Gtk.Orientation.Vertical, 0);
+		host.SetHexpand(true);
+		host.SetVexpand(true);
 
-		_modalStack.Push(page);
+		var layer = new ModalLayer(host);
+		_modalLayers.Add(layer);
+
+		Gtk.Widget page;
+		try
+		{
+			page = createPage();
+		}
+		catch
+		{
+			_modalLayers.Remove(layer);
+			throw;
+		}
+
+		SetLayerVisible(_modalLayers.Count - 2, false);
+
 		page.Unparent();
 		page.SetHexpand(true);
 		page.SetVexpand(true);
-		Append(page);
+		host.Append(page);
+		layer.Page = page;
+		Append(host);
+
+		return page;
 	}
 
 	internal Gtk.Widget? PopModal()
 	{
-		if (_modalStack.Count == 0)
+		if (_modalLayers.Count == 0)
 			return null;
 
-		var modal = _modalStack.Pop();
-		Remove(modal);
+		var layer = _modalLayers[^1];
+		_modalLayers.RemoveAt(_modalLayers.Count - 1);
+		Remove(layer.Host);
 
-		var previousTop = _modalStack.Count > 0 ? _modalStack.Peek() : _content;
-		previousTop?.SetVisible(true);
+		SetLayerVisible(_modalLayers.Count - 1, true);
 
-		return modal;
+		return layer.Page;
+	}
+
+	void SetLayerVisible(int index, bool visible)
+	{
+		if (index >= 0)
+		{
+			_modalLayers[index].Host.SetVisible(visible);
+			return;
+		}
+
+		_toolbar?.SetVisible(visible);
+		_content?.SetVisible(visible);
+	}
+
+	sealed class ModalLayer(Gtk.Box host)
+	{
+		public Gtk.Box Host { get; } = host;
+
+		public Gtk.Widget? Toolbar { get; set; }
+
+		public Gtk.Widget? Page { get; set; }
 	}
 }

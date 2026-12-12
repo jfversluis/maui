@@ -166,7 +166,7 @@ namespace Microsoft.Maui.Handlers
 				return;
 
 			if (toolbarElement.Toolbar.ToHandler(handler.MauiContext).PlatformView is Gtk.Widget toolbar)
-				root.SetToolbar(toolbar);
+				root.SetToolbar(toolbar, handler.PlatformView as Gtk.Widget);
 		}
 	}
 }

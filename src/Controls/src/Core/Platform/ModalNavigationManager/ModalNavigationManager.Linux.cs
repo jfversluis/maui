@@ -15,6 +15,7 @@ namespace Microsoft.Maui.Controls.Platform
 			_platformModalPages.Remove(poppedPage);
 
 			Container?.PopModal();
+			poppedPage.Toolbar?.Handler?.DisconnectHandler();
 			poppedPage.DisconnectHandlers();
 
 			return Task.FromResult(poppedPage);
@@ -28,7 +29,13 @@ namespace Microsoft.Maui.Controls.Platform
 
 			_platformModalPages.Add(modal);
 
-			container.PushModal(modal.ToPlatform(WindowMauiContext));
+			// Like Windows, each modal owns a toolbar so a modal NavigationPage gets its own bar.
+			container.PushModal(() =>
+			{
+				modal.Toolbar ??= new Toolbar(modal);
+				_ = modal.Toolbar.ToPlatform(WindowMauiContext);
+				return modal.ToPlatform(WindowMauiContext);
+			});
 
 			return Task.CompletedTask;
 		}

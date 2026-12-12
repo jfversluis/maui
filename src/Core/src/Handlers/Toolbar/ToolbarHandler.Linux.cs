@@ -32,10 +32,9 @@ namespace Microsoft.Maui.Handlers
 			base.OnDisconnectHandler(platformView);
 
 			if (platformView is Gtk.HeaderBar headerBar
-				&& MauiContext?.GetOptionalPlatformWindow()?.GetRootContainer() is WindowRootViewContainer root
-				&& root.Toolbar == headerBar)
+				&& MauiContext?.GetOptionalPlatformWindow()?.GetRootContainer() is WindowRootViewContainer root)
 			{
-				root.SetToolbar(null);
+				root.RemoveToolbar(headerBar);
 			}
 		}
 	}
