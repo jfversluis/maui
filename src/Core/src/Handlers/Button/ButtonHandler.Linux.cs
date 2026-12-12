@@ -22,9 +22,13 @@ namespace Microsoft.Maui.Handlers
 		void OnClicked(Gtk.Button sender, EventArgs args)
 		{
 			// GTK reports a completed click; raise the full press sequence like the other platforms.
-			VirtualView?.Pressed();
-			VirtualView?.Clicked();
-			VirtualView?.Released();
+			// Clicked can disconnect this handler (e.g. by popping the page), so keep the view.
+			if (((IElementHandler)this).VirtualView is not IButton button)
+				return;
+
+			button.Pressed();
+			button.Clicked();
+			button.Released();
 		}
 
 		public static void MapStrokeColor(IButtonHandler handler, IButtonStroke buttonStroke) =>
