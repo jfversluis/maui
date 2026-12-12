@@ -34,7 +34,10 @@ public partial class LayoutPanel : Gtk.Fixed, GObject.GTypeProvider
 	static void ClassInit(nint nativeClass, nint classData)
 	{
 		// SAFETY: GObject supplies writable class storage with an ObjectClass prefix.
-		unsafe { ((GObject.Internal.ObjectClassUnmanaged*)nativeClass)->Constructed = &Constructed; }
+		unsafe
+		{
+			((GObject.Internal.ObjectClassUnmanaged*)nativeClass)->Constructed = &Constructed;
+		}
 	}
 
 	[UnmanagedCallersOnly]
@@ -49,6 +52,9 @@ public partial class LayoutPanel : Gtk.Fixed, GObject.GTypeProvider
 		var parent = GObject.Internal.TypeClass.Peek(GObject.Internal.Functions.TypeParent(s_type));
 		// SAFETY: The parent class is permanently registered and GObject supplied
 		// a live instance. Chain to its constructed vfunc exactly once.
-		unsafe { ((GObject.Internal.ObjectClassUnmanaged*)parent.DangerousGetHandle())->Constructed(instance); }
+		unsafe
+		{
+			((GObject.Internal.ObjectClassUnmanaged*)parent.DangerousGetHandle())->Constructed(instance);
+		}
 	}
 }

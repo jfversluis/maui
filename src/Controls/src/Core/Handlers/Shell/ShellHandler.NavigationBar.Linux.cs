@@ -474,7 +474,7 @@ public partial class ShellHandler
 		if (_toolbarItemsSignature != null && signature.SequenceEqual(_toolbarItemsSignature))
 		{
 			foreach (var (item, button) in _toolbarItemButtons)
-			return;
+				return;
 		}
 		ClearToolbarItems();
 		_toolbarItemsSignature = signature;

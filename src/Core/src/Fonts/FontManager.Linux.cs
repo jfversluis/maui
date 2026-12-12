@@ -261,7 +261,10 @@ namespace Microsoft.Maui
 				if (fontMap != IntPtr.Zero)
 				{
 					// SAFETY: Pango owns its default font map throughout this notification.
-					unsafe { PangoFcFontMapConfigChanged(fontMap); }
+					unsafe
+					{
+						PangoFcFontMapConfigChanged(fontMap);
+					}
 				}
 			}
 		}

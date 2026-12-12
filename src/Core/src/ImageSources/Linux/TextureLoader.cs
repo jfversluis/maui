@@ -68,7 +68,10 @@ namespace Microsoft.Maui
 			finally
 			{
 				// SAFETY: Cairo copied the options, so the allocation is released exactly once.
-				unsafe { CairoNative.cairo_font_options_destroy(fontOptions); }
+				unsafe
+				{
+					CairoNative.cairo_font_options_destroy(fontOptions);
+				}
 			}
 
 			using var layout = PangoCairo.Functions.CreateLayout(context);

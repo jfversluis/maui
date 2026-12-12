@@ -102,21 +102,22 @@ public class GtkRootLayoutDriverTests
 		}
 	}
 
-	sealed class RecordingView : ContentView, ICrossPlatformLayout
+	// The driver lays out through IView.Measure/Arrange, which reach these overrides without a handler.
+	sealed class RecordingView : ContentView
 	{
 		public int Measures { get; set; }
 		public int Arranges { get; set; }
 		public bool ThrowOnMeasure { get; set; }
 
-		Size ICrossPlatformLayout.CrossPlatformMeasure(double width, double height)
+		protected override Size MeasureOverride(double widthConstraint, double heightConstraint)
 		{
 			Measures++;
 			if (ThrowOnMeasure)
 				throw new InvalidOperationException("Expected test layout exception");
-			return new Size(width, height);
+			return new Size(widthConstraint, heightConstraint);
 		}
 
-		Size ICrossPlatformLayout.CrossPlatformArrange(Rect bounds)
+		protected override Size ArrangeOverride(Rect bounds)
 		{
 			Arranges++;
 			return bounds.Size;

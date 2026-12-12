@@ -408,7 +408,10 @@ public class ShellNavigationBarRuntimeTests
 			var label = TabLabel(index);
 			GdkRgba rgba;
 			// SAFETY: The label remains owned by the test's live Shell widget tree.
-			unsafe { gtk_widget_get_color(label.Handle.DangerousGetHandle(), out rgba); }
+			unsafe
+			{
+				gtk_widget_get_color(label.Handle.DangerousGetHandle(), out rgba);
+			}
 			GC.KeepAlive(label);
 			return ((byte)Math.Round(rgba.Red * 255), (byte)Math.Round(rgba.Green * 255), (byte)Math.Round(rgba.Blue * 255));
 		}

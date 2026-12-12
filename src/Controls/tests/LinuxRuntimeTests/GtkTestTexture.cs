@@ -14,7 +14,10 @@ internal static class GtkTestTexture
 
 		// SAFETY: The checked buffer covers all rows at the requested stride.
 		// The marshaller pins it and KeepAlive retains the native texture across the call.
-		unsafe { gdk_texture_download(texture.Handle.DangerousGetHandle(), data, stride); }
+		unsafe
+		{
+			gdk_texture_download(texture.Handle.DangerousGetHandle(), data, stride);
+		}
 		GC.KeepAlive(texture);
 	}
 

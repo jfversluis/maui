@@ -58,14 +58,20 @@ internal static class WebViewJavaScriptExtensions
 		catch
 		{
 			// SAFETY: Submission failed before the callback could take ownership.
-			unsafe { state.Free(); }
+			unsafe
+			{
+				state.Free();
+			}
 			throw;
 		}
 		finally
 		{
 			// WebKit copies the script before returning.
 			// SAFETY: Release the UTF-8 allocation once, after WebKit has copied it.
-			unsafe { Marshal.FreeCoTaskMem(scriptUtf8); }
+			unsafe
+			{
+				Marshal.FreeCoTaskMem(scriptUtf8);
+			}
 			GC.KeepAlive(webView);
 		}
 
@@ -86,7 +92,10 @@ internal static class WebViewJavaScriptExtensions
 		var state = unsafe (GCHandle.FromIntPtr(userData));
 		var completion = (TaskCompletionSource<string?>)state.Target!;
 		// SAFETY: The callback owns the handle and releases it exactly once.
-		unsafe { state.Free(); }
+		unsafe
+		{
+			state.Free();
+		}
 
 		try
 		{
@@ -112,13 +121,19 @@ internal static class WebViewJavaScriptExtensions
 				finally
 				{
 					// SAFETY: jsc_value_to_string returned this GLib-owned allocation.
-					unsafe { g_free(text); }
+					unsafe
+					{
+						g_free(text);
+					}
 				}
 			}
 			finally
 			{
 				// SAFETY: Release the one transfer-full reference returned by finish.
-				unsafe { g_object_unref(value); }
+				unsafe
+				{
+					g_object_unref(value);
+				}
 			}
 		}
 		catch (Exception ex)
@@ -136,7 +151,10 @@ internal static class WebViewJavaScriptExtensions
 		// SAFETY: The failure result supplied a live GError with the documented ABI;
 		// read its message before releasing the transfer-full error exactly once.
 		var message = unsafe (Marshal.PtrToStringUTF8(((GError*)error)->Message)) ?? "WebKit JavaScript evaluation failed.";
-		unsafe { g_error_free(error); }
+		unsafe
+		{
+			g_error_free(error);
+		}
 		return message;
 	}
 

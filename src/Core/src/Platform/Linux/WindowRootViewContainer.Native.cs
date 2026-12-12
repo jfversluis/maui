@@ -32,7 +32,10 @@ internal partial class WindowRootViewContainer : Gtk.Box, GObject.GTypeProvider
 	static void ClassInit(nint nativeClass, nint classData)
 	{
 		// SAFETY: GObject supplies writable class storage with an ObjectClass prefix.
-		unsafe { ((GObject.Internal.ObjectClassUnmanaged*)nativeClass)->Constructed = &Constructed; }
+		unsafe
+		{
+			((GObject.Internal.ObjectClassUnmanaged*)nativeClass)->Constructed = &Constructed;
+		}
 	}
 
 	[UnmanagedCallersOnly]
@@ -47,6 +50,9 @@ internal partial class WindowRootViewContainer : Gtk.Box, GObject.GTypeProvider
 		var parent = GObject.Internal.TypeClass.Peek(GObject.Internal.Functions.TypeParent(s_type));
 		// SAFETY: The permanently registered parent owns a constructed vfunc;
 		// invoke it once with the live instance provided by GObject.
-		unsafe { ((GObject.Internal.ObjectClassUnmanaged*)parent.DangerousGetHandle())->Constructed(instance); }
+		unsafe
+		{
+			((GObject.Internal.ObjectClassUnmanaged*)parent.DangerousGetHandle())->Constructed(instance);
+		}
 	}
 }
