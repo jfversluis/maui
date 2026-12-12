@@ -69,4 +69,6 @@
   -->
   <Import Project="WinUI.targets" Condition=" '$(TargetPlatformIdentifier)' == 'windows' and '$(MicrosoftWindowsAppSDKPackageDir)' != '' " />
 
+  <Import Project="Linux.targets" Condition=" '$(TargetPlatformIdentifier)' == 'linux' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') " />
+
 </Project>

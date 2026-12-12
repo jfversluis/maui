@@ -81,15 +81,23 @@ installed:
 
 * `maui`: everything
 * `maui-mobile`: iOS & Android
-* `maui-desktop`: Mac Catalyst & Windows
+* `maui-desktop`: Mac Catalyst, Windows & Linux
 * `maui-core`: required by all platforms
 * `maui-android`
 * `maui-maccatalyst`
 * `maui-macos`
 * `maui-windows`
+* `maui-linux`
 
 `maui-android` simply extends the `android` workload, adding the
 Android-specific platform implementation for MAUI.
+
+`maui-linux` has no platform workload to extend. The .NET SDK does not
+know the `linux` target platform identifier yet, so the MAUI SDK pack
+declares it in `Microsoft.Maui.Sdk.Linux.targets`, which makes
+`net*-linux` target frameworks build for projects that set `UseMaui`,
+`UseMauiCore` or `UseMauiEssentials`. See
+[docs/design/LinuxTargetFramework.md](../../docs/design/LinuxTargetFramework.md).
 
 These ids will not map exactly to the Visual Studio Installer's
 concept of a "workload". Consider the following diagram for what .NET

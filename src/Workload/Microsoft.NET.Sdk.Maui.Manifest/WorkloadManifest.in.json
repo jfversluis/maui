@@ -19,7 +19,8 @@
       "description": ".NET MAUI SDK for Desktop",
       "extends": [ 
         "maui-maccatalyst",
-        "maui-windows"
+        "maui-windows",
+        "maui-linux"
       ]
     },
     "maui-core": {
@@ -75,6 +76,10 @@
       "packs": [
           "Microsoft.Maui.Graphics.Windows"
       ]
+    },
+    "maui-linux": {
+      "description": ".NET MAUI SDK for Linux (GTK 4)",
+      "extends": [ "maui-blazor" ]
     }
   },
   "packs": {

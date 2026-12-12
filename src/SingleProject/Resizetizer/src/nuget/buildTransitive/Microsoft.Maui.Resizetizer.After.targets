@@ -82,6 +82,7 @@
         <_ResizetizerPlatformIsmacOS Condition="'$(_ResizetizerPlatformIdentifier)' == 'macos'">True</_ResizetizerPlatformIsmacOS>
         <_ResizetizerPlatformIstvOS Condition="'$(_ResizetizerPlatformIdentifier)' == 'tvos'">True</_ResizetizerPlatformIstvOS>
         <_ResizetizerPlatformIsWindows Condition="$(_ResizetizerPlatformIdentifier.Contains('windows')) == 'True'">True</_ResizetizerPlatformIsWindows>
+        <_ResizetizerPlatformIsLinux Condition="'$(_ResizetizerPlatformIdentifier)' == 'linux'">True</_ResizetizerPlatformIsLinux>
 
         <_ResizetizerIntermediateOutputPath Condition=" '$(_ResizetizerIntermediateOutputPath)' == '' " >$(IntermediateOutputPath)</_ResizetizerIntermediateOutputPath>
 
@@ -143,6 +144,19 @@
 
     <PropertyGroup Condition="'$(_ResizetizerIsAndroidApp)' == 'True' Or '$(_ResizetizerIsiOSApp)' == 'True' Or '$(_ResizetizerIsWPFApp)' == 'True' Or '$(_ResizetizerIsWindowsAppSdk)' == 'True'">
         <_ResizetizerIsCompatibleApp>True</_ResizetizerIsCompatibleApp>
+    </PropertyGroup>
+
+    <!--
+      Linux (GTK 4) has no platform build pipeline that consumes resources, so processed images,
+      fonts and assets are copied to the output and publish directories through the same
+      after-processing hooks that external backends use.
+    -->
+    <PropertyGroup Condition="'$(_ResizetizerPlatformIsLinux)' == 'True' And '$(TargetFrameworkIdentifier)' == '.NETCoreApp' And ('$(OutputType)' == 'Exe' Or '$(OutputType)' == 'WinExe')">
+        <_ResizetizerIsLinuxApp>True</_ResizetizerIsLinuxApp>
+        <ResizetizerPlatformType Condition="'$(ResizetizerPlatformType)' == ''">linux</ResizetizerPlatformType>
+        <ResizetizerAfterImageProcessingTargets>$(ResizetizerAfterImageProcessingTargets);_ResizetizerLinuxCopyProcessedImages</ResizetizerAfterImageProcessingTargets>
+        <ResizetizerAfterFontProcessingTargets>$(ResizetizerAfterFontProcessingTargets);_ResizetizerLinuxCopyProcessedFonts</ResizetizerAfterFontProcessingTargets>
+        <ResizetizerAfterAssetProcessingTargets>$(ResizetizerAfterAssetProcessingTargets);_ResizetizerLinuxCopyProcessedAssets</ResizetizerAfterAssetProcessingTargets>
     </PropertyGroup>
 
     <!-- External backends opt in by setting ResizetizerPlatformType in their targets. -->
@@ -271,6 +285,43 @@
             FileClassification;
         </ProcessMauiFontsBeforeTargets>
     </PropertyGroup>
+
+    <!-- Linux -->
+    <Target Name="_ResizetizerLinuxPrepareProcessedItems"
+        Condition="'$(_ResizetizerIsLinuxApp)' == 'True' And '$(DisableResizetizer)' != 'true'"
+        DependsOnTargets="ProcessMauiAssets;ProcessMauiFonts;ResizetizeImages"
+        BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems;ComputeFilesToPublish" />
+
+    <Target Name="_ResizetizerLinuxCopyProcessedImages">
+        <ItemGroup>
+            <ContentWithTargetPath Include="@(MauiProcessedImage)">
+                <TargetPath>%(MauiProcessedImage.Filename)%(MauiProcessedImage.Extension)</TargetPath>
+                <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </ContentWithTargetPath>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="_ResizetizerLinuxCopyProcessedFonts">
+        <ItemGroup>
+            <ContentWithTargetPath Include="@(MauiProcessedFont)">
+                <TargetPath>%(MauiProcessedFont.Filename)%(MauiProcessedFont.Extension)</TargetPath>
+                <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </ContentWithTargetPath>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="_ResizetizerLinuxCopyProcessedAssets">
+        <ItemGroup>
+            <ContentWithTargetPath Include="@(MauiProcessedAsset)">
+                <TargetPath Condition="'%(MauiProcessedAsset.Link)' != ''">%(MauiProcessedAsset.Link)</TargetPath>
+                <TargetPath Condition="'%(MauiProcessedAsset.Link)' == ''">%(MauiProcessedAsset.RecursiveDir)%(MauiProcessedAsset.Filename)%(MauiProcessedAsset.Extension)</TargetPath>
+                <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            </ContentWithTargetPath>
+        </ItemGroup>
+    </Target>
 
     <!-- Finds absolute paths to any MauiImage in this project -->
     <!-- App head projects will invoke this target on their project references to collect images -->
