@@ -7,7 +7,7 @@ namespace Microsoft.Maui.Controls.Platform
 	internal partial class ModalNavigationManager
 	{
 		WindowRootViewContainer? Container =>
-			(_window.Handler?.PlatformView as Gtk.Window)?.GetChild() as WindowRootViewContainer;
+			(_window.Handler?.PlatformView as Gtk.Window)?.GetRootContainer();
 
 		Task<Page> PopModalPlatformCoreAsync(bool animated)
 		{
