@@ -535,7 +535,10 @@ internal sealed class CollectionViewController
 	void UpdateSpecialView(CollectionView collectionView, SpecialRow row)
 	{
 		var (content, template) = GetSpecialRowContent(collectionView, row);
-		object? source = content is View ? content : template != null ? (template, content) : null;
+		// Like iOS, a selector is not asked to choose a template for a missing Header/Footer/EmptyView value.
+		object? source = content is View ? content
+			: template != null && (content != null || template is not DataTemplateSelector) ? (template, content)
+			: null;
 
 		_specialViews.TryGetValue(row, out var current);
 		if (current != null && current.Owner == collectionView && Equals(current.Source, source))

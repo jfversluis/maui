@@ -232,6 +232,59 @@ public class CollectionViewHandlerTests(ITestOutputHelper output)
 	}
 
 	[GtkRuntimeFact]
+	public void EmptyViewTemplateSelector_IsNotAskedToSelectForNullEmptyView()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var selector = new RecordingSelector();
+		var collection = new CollectionView
+		{
+			EmptyViewTemplate = selector,
+			ItemsSource = Array.Empty<string>(),
+		};
+		var handler = new CollectionViewHandler();
+		handler.SetMauiContext(new MauiContext(app.Services));
+		using var window = Gtk.Window.New();
+		try
+		{
+			handler.SetVirtualView(collection);
+			window.SetDefaultSize(400, 300);
+			window.SetChild(handler.PlatformView);
+			window.Present();
+			WaitUntil(() => handler.PlatformView.GetAllocatedHeight() > 0);
+			while (GLib.MainContext.Default().Pending())
+				GLib.MainContext.Default().Iteration(false);
+			Assert.DoesNotContain(null, selector.Items);
+
+			collection.EmptyView = "Xamarin";
+			WaitUntil(() => selector.Label?.Handler?.PlatformView is Gtk.Widget widget && widget.GetParent() != null,
+				() => $"Expected the selected EmptyView template to be shown; selector items: {string.Join(", ", selector.Items)}.");
+			Assert.Equal(["Xamarin"], selector.Items);
+		}
+		finally
+		{
+			window.SetChild(null);
+			if (collection.Handler != null)
+				((IElementHandler)handler).DisconnectHandler();
+			window.Destroy();
+		}
+	}
+
+	sealed class RecordingSelector : DataTemplateSelector
+	{
+		public List<object?> Items { get; } = [];
+
+		public Label? Label { get; set; }
+
+		protected override DataTemplate OnSelectTemplate(object item, BindableObject container)
+		{
+			Items.Add(item);
+			return new DataTemplate(() => Label = new Label { Text = "No items to display." });
+		}
+	}
+
+	[GtkRuntimeFact]
 	public void HeaderAndFooterViews_ReusedWhenGtkRebindsRows()
 	{
 		Gtk.Module.Initialize();
