@@ -68,6 +68,18 @@ parameters:
     demands:
       - ImageOverride -equals 1ESPT-Ubuntu22.04
     os: linux
+# The Linux validation stage needs Ubuntu 24.04 (WebKitGTK 6.0) with the packages in
+# eng/scripts/linux/install-prerequisites.sh preinstalled. Enable it once that 1ES image exists.
+- name: runLinuxValidation
+  type: boolean
+  default: false
+- name: LinuxGtkPool
+  type: object
+  default:
+    name: MAUI-DNCENG
+    demands:
+      - ImageOverride -equals 1ESPT-Ubuntu24.04-Gtk4
+    os: linux
 
 resources:
   repositories:
@@ -173,6 +185,15 @@ extends:
             skipXcode: false
             base64Encode: true
             outputVariableName: dotnetbuilds-internal-container-read-token-base64
+
+    # The shipped net12.0-linux assets and the maui-linux workload are packed by the Pack stage.
+    # This stage installs them and runs the GTK runtime and smoke tests; it publishes nothing.
+    - ${{ if eq(parameters.runLinuxValidation, true) }}:
+      - template: /eng/pipelines/arcade/stage-linux.yml@self
+        parameters:
+          pool: ${{ parameters.LinuxGtkPool }}
+          installPrerequisites: false
+          is1ESPipeline: true
 
     - ${{ if or(in(variables['Build.SourceBranch'], 'refs/heads/main', 'refs/heads/net11'), and(startsWith(variables['Build.SourceBranch'], 'refs/heads/net'), endsWith(variables['Build.SourceBranch'], '.0')), startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')) }}:
       - template: /eng/pipelines/arcade/stage-api-scan.yml@self

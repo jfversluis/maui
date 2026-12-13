@@ -1,13 +1,36 @@
+# Builds and packs net12.0-linux, installs the maui-linux workload from the
+# packages and runs the GTK runtime tests and smoke tests on an Ubuntu 24.04 agent.
+# The agent needs the packages in eng/scripts/linux/install-prerequisites.sh.
+# 1ES images must have them preinstalled; hosted agents install them in the job.
+# The job cannot run in a container: WebKitGTK's sandbox needs unprivileged
+# user namespaces, which the default container seccomp profile blocks.
+parameters:
+- name: pool
+  type: object
+  default:
+    vmImage: ubuntu-24.04
+- name: installPrerequisites
+  type: boolean
+  default: true
+- name: is1ESPipeline
+  type: boolean
+  default: false
+- name: dependsOn
+  type: object
+  default: []
+- name: condition
+  type: string
+  default: succeeded()
+
 stages:
 - stage: Linux
   displayName: Linux
-  dependsOn: []
+  dependsOn: ${{ parameters.dependsOn }}
+  condition: ${{ parameters.condition }}
   jobs:
   - job: linux_net
     displayName: net12.0-linux packages, workload and runtime
-    # WebKitGTK 6.0 is not available on the Ubuntu 22.04 image used by LinuxPool.
-    pool:
-      vmImage: ubuntu-24.04
+    pool: ${{ parameters.pool }}
     timeoutInMinutes: 150
     workspace:
       clean: all
@@ -15,12 +38,12 @@ stages:
     - checkout: self
       clean: true
       persistCredentials: false
-    - bash: |
-        set -euo pipefail
-        sudo apt-get update
-        sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev xvfb dbus-x11 \
-          openbox wmctrl xdotool imagemagick tesseract-ocr fonts-noto-color-emoji python3
-      displayName: Install GTK4, WebKitGTK and isolated display
+    - ${{ if eq(parameters.installPrerequisites, true) }}:
+      - bash: bash eng/scripts/linux/install-prerequisites.sh
+        displayName: Install GTK4, WebKitGTK and isolated display
+    - ${{ else }}:
+      - bash: bash eng/scripts/linux/install-prerequisites.sh --check
+        displayName: Check the agent image has GTK4, WebKitGTK and isolated display
     - bash: |
         set -euo pipefail
         # Android stays enabled so provisioning installs the android workload:
@@ -45,13 +68,22 @@ stages:
         failTaskOnFailedTests: true
         failTaskOnMissingResultsFile: true
         failTaskOnFailureToPublishResults: true
-    - task: PublishPipelineArtifact@1
-      condition: always()
-      inputs:
-        targetPath: artifacts/TestResults/Linux
-        artifact: Linux
-    - task: PublishPipelineArtifact@1
-      condition: succeeded()
-      inputs:
-        targetPath: artifacts/packages/Release/Shipping
-        artifact: LinuxPackages
+    - template: /eng/common/core-templates/steps/publish-pipeline-artifacts.yml@self
+      parameters:
+        is1ESPipeline: ${{ parameters.is1ESPipeline }}
+        args:
+          targetPath: artifacts/TestResults/Linux
+          artifactName: Linux-$(System.JobAttempt)
+          displayName: Publish Linux test results and screenshots
+          condition: always()
+          isProduction: false
+    # Validation output only: the shipped net12.0-linux assets come from the Pack stage.
+    - template: /eng/common/core-templates/steps/publish-pipeline-artifacts.yml@self
+      parameters:
+        is1ESPipeline: ${{ parameters.is1ESPipeline }}
+        args:
+          targetPath: artifacts/packages/Release/Shipping
+          artifactName: LinuxPackages-$(System.JobAttempt)
+          displayName: Publish Linux validation packages
+          condition: succeeded()
+          isProduction: false

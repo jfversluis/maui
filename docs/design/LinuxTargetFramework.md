@@ -72,8 +72,9 @@ Graphics and BlazorWebView have `net12.0-linux` assets that reference the
 - `eng/Microsoft.Maui.Packages-linux.slnf` packs the Linux package set without
   the Apple and Windows TFMs. Full packs include `net12.0-linux` assets because
   `IncludeLinuxTargetFrameworks` defaults to true.
-- Not yet done: the Visual Studio workload (`vs-workload`) skips `maui-linux`,
-  and `ci-official` output has not been inspected for Linux assets.
+- Not yet done: the Visual Studio workload (`vs-workload`) skips `maui-linux`.
+  A local macOS Release pack includes `lib/net12.0-linux1.0` in Core, Controls,
+  Essentials, Graphics and BlazorWebView; the Windows pack has not been inspected.
 
 ## 4. Templates and samples
 
@@ -99,6 +100,22 @@ Graphics and BlazorWebView have `net12.0-linux` assets that reference the
 - `webkit-apparmor.sh` grants the unprivileged user namespace that WebKit's
   sandbox needs on Ubuntu 24.04. Run locally with
   `sudo eng/scripts/linux/webkit-apparmor.sh && eng/scripts/linux/ci.sh Release`.
+- `eng/scripts/linux/install-prerequisites.sh` holds the package list
+  (`--print`, `--check`, or install). Public CI (`ci.yml`) uses the hosted
+  `ubuntu-24.04` image and installs the packages in the job.
+- `ci-official.yml` includes the same stage only when `runLinuxValidation` is
+  true (default false). 1ES forbids installing packages during the job, so the
+  stage runs `--check` on the `LinuxGtkPool` image `1ESPT-Ubuntu24.04-Gtk4`.
+  That image does not exist yet; MAUI infra has to create it from
+  `install-prerequisites.sh`. The stage does not use a container job, because
+  the default seccomp profile blocks the user namespace that the WebKit
+  sandbox needs. The shipped Linux assets come from the existing Pack stage,
+  since `IncludeLinuxTargetFrameworks` is true on every host, including Windows.
+- Signing and governance: GirCore is a NuGet dependency and is not embedded in
+  MAUI packages, so it needs no `FileSignInfo` entry, and component governance
+  detects it from restore. Before shipping, someone needs to confirm the
+  provenance of the original labs backend: its labs third-party notice names
+  `nickreynolds/MauiGtk`.
 - The shared `DeviceTests` and integration-test `RunOn*` categories do not have a
   Linux head yet. Only ARM64 has been run locally; AMD64 CI is unverified.
 
@@ -131,6 +148,6 @@ work before support can be claimed.
 |---|---|---|
 | M1: Decisions | TPI name and ownership; GirCore servicing; supported distros and architectures | Open |
 | M2: TFM bring-up | Workload-declared TPI; `net12.0-linux` assets; `[ElementHandler]` handlers | Done on branch |
-| M3: Workload and packs | `maui-linux` workload; Linux pack set; CI stage | Done on branch, except `ci-official`, `vs-workload` and AMD64 |
+| M3: Workload and packs | `maui-linux` workload; Linux pack set; CI stage | Done on branch; `ci-official` stage waits for the 1ES image; `vs-workload` open |
 | M4: Templates and gallery | Templates and Controls.Sample on Linux; File > New smoke in CI | Done on branch; DeviceTests and integration tests open |
 | M5: Support bar | Accessibility, Wayland, AOT, parity matrix, docs | Open |
