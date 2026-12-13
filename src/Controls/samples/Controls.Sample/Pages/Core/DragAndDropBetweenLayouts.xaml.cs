@@ -36,7 +36,7 @@ namespace Maui.Controls.Sample.Pages
 
 		private void OnDragStarting(object? sender, DragStartingEventArgs e)
 		{
-			var boxView = (View)((Element)sender!).Parent!;
+			var boxView = (View)sender!;
 			DragStartingTitle.IsVisible = true;
 			DragStartingPositionLabel.Text = $"- Self X:{(int)e.GetPosition(boxView)!.Value.X}, Y:{(int)e.GetPosition(boxView)!.Value.Y}";
 			DragStartingScreenPositionLabel.Text = $"- Screen X:{(int)e.GetPosition(null)!.Value.X}, Y:{(int)e.GetPosition(null)!.Value.Y}";
@@ -65,7 +65,7 @@ namespace Maui.Controls.Sample.Pages
 
 		private void OnDragOver(object? sender, DragEventArgs e)
 		{
-			var sl = (StackLayout)((Element)sender!).Parent!;
+			var sl = (StackLayout)sender!;
 
 			if (!e.Data.Properties.ContainsKey("Source"))
 				return;
@@ -86,7 +86,7 @@ namespace Maui.Controls.Sample.Pages
 
 		private void OnDragLeave(object? sender, DragEventArgs e)
 		{
-			var sl = (StackLayout)((Element)sender!).Parent!;
+			var sl = (StackLayout)sender!;
 
 			if (!e.Data.Properties.ContainsKey("Source"))
 				return;
@@ -107,7 +107,7 @@ namespace Maui.Controls.Sample.Pages
 
 		private void OnDrop(object? sender, DropEventArgs e)
 		{
-			var sl = ((Element)sender!).Parent as StackLayout;
+			var sl = sender as StackLayout;
 
 			if (!e.Data.Properties.ContainsKey("Source"))
 				return;
