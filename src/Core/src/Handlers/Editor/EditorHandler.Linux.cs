@@ -6,6 +6,7 @@ namespace Microsoft.Maui.Handlers
 	{
 		Gtk.EventControllerFocus? _focusController;
 		bool _updatingText;
+		bool _pendingClear;
 
 		protected override Gtk.TextView CreatePlatformView()
 		{
@@ -42,6 +43,30 @@ namespace Microsoft.Maui.Handlers
 				return;
 
 			var text = GetText(sender);
+
+			// Gtk.TextBuffer.SetText deletes the old text before inserting the new text, so
+			// a cleared buffer may be followed by an insert in the same call. Report it only
+			// if the buffer is still empty once the current operation is done.
+			if (text.Length == 0 && !string.IsNullOrEmpty(editor.Text))
+			{
+				if (!_pendingClear)
+				{
+					_pendingClear = true;
+					GLib.Functions.IdleAdd(GLib.Constants.PRIORITY_HIGH, () =>
+					{
+						if (_pendingClear)
+						{
+							_pendingClear = false;
+							if (PlatformView is { } platformView && VirtualView is { } view)
+								view.UpdateText(GetText(platformView.GetBuffer()));
+						}
+						return false;
+					});
+				}
+				return;
+			}
+
+			_pendingClear = false;
 			if (editor.MaxLength >= 0 && text.Length > editor.MaxLength)
 			{
 				SetBufferText(sender, text[..editor.MaxLength]);
@@ -59,7 +84,12 @@ namespace Microsoft.Maui.Handlers
 				return;
 
 			var buffer = platformView.GetBuffer();
-			var text = editor.Text ?? string.Empty;
+			var text = editor.Text.TrimToMaxLength(editor.MaxLength) ?? string.Empty;
+
+			// The text is clipped to the max length, which is reported back like typed text is.
+			if (editor.Text is { } current && current != text)
+				editor.UpdateText(text);
+
 			if (GetText(buffer) != text)
 				editorHandler.SetBufferText(buffer, text);
 		}
