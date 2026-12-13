@@ -71,9 +71,8 @@ namespace Microsoft.Maui.Handlers
 
 		public static partial void MapDate(IDatePickerHandler handler, IDatePicker datePicker)
 		{
-			var date = datePicker.Date ?? DateTime.Today;
 			var format = string.IsNullOrEmpty(datePicker.Format) ? "d" : datePicker.Format;
-			(handler as DatePickerHandler)?.Button?.SetLabel(date.ToString(format));
+			(handler as DatePickerHandler)?.Button?.SetLabel(datePicker.Date?.ToString(format) ?? string.Empty);
 		}
 
 		public static partial void MapMinimumDate(IDatePickerHandler handler, IDatePicker datePicker) =>

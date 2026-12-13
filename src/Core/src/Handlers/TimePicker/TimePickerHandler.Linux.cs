@@ -75,9 +75,9 @@ namespace Microsoft.Maui.Handlers
 
 		public static void MapTime(ITimePickerHandler handler, ITimePicker view)
 		{
-			var time = DateTime.Today.Add(view.Time ?? TimeSpan.Zero);
 			var format = string.IsNullOrEmpty(view.Format) ? "t" : view.Format;
-			(handler as TimePickerHandler)?.Button?.SetLabel(time.ToString(format));
+			var text = view.Time is { } time ? DateTime.Today.Add(time).ToString(format) : string.Empty;
+			(handler as TimePickerHandler)?.Button?.SetLabel(text);
 		}
 
 		public static void MapCharacterSpacing(ITimePickerHandler handler, ITimePicker view) =>
