@@ -309,15 +309,15 @@ namespace Microsoft.Maui.Controls.Platform
 
 		void AddSwipe(View view, SwipeGestureRecognizer recognizer)
 		{
-			var gesture = Gtk.GestureSwipe.New();
-			gesture.OnSwipe += (_, args) =>
+			// Like the other platforms, a swipe is the total translation exceeding Threshold, independent of release velocity.
+			ISwipeGestureController controller = recognizer;
+			var gesture = Gtk.GestureDrag.New();
+			gesture.OnDragBegin += (_, _) => controller.SendSwipe(view, 0, 0);
+			gesture.OnDragUpdate += (_, args) => controller.SendSwipe(view, args.OffsetX, args.OffsetY);
+			gesture.OnDragEnd += (_, args) =>
 			{
-				var direction = Math.Abs(args.VelocityX) > Math.Abs(args.VelocityY)
-					? args.VelocityX > 0 ? SwipeDirection.Right : SwipeDirection.Left
-					: args.VelocityY > 0 ? SwipeDirection.Down : SwipeDirection.Up;
-
-				if (recognizer.Direction.HasFlag(direction))
-					recognizer.SendSwiped(view, direction);
+				controller.SendSwipe(view, args.OffsetX, args.OffsetY);
+				controller.DetectSwipe(view, recognizer.Direction);
 			};
 			Add(gesture);
 		}

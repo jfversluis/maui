@@ -8,7 +8,7 @@ namespace Microsoft.Maui.Controls.LinuxRuntimeTests;
 public class GestureRuntimeTests
 {
 	[GtkRuntimeFact]
-	public void RealPointerInput_DrivesTapLongPressAndDragAndDrop()
+	public void RealPointerInput_DrivesTapLongPressDragAndDropAndSwipe()
 	{
 		var app = new GestureTestHost();
 		app.Run([]);
@@ -97,18 +97,23 @@ public class GestureRuntimeTests
 
 				var (sx, sy) = PointIn(gtkWindow, app.Source, 40, 40);
 				var (dx, dy) = PointIn(gtkWindow, app.Target, 40, 40);
-				await Xdo("mousemove", "--window", xid, $"{sx}", $"{sy}");
-				await Xdo("mousedown", "1");
-				for (var i = 1; i <= 20; i++)
-				{
-					await Xdo("mousemove", "--window", xid, $"{sx + (dx - sx) * i / 20}", $"{sy + (dy - sy) * i / 20}");
-					await Task.Delay(30);
-				}
-				await Task.Delay(200);
-				await Xdo("mouseup", "1");
+				await DragSlowly(xid, (sx, sy), (dx, dy));
 				await WaitFor(() => dropped is not null && dropCompleted, "drop");
 				Assert.Equal("payload", await dropped!.GetTextAsync());
 				Assert.Same(app.Source, dropped.Properties["Source"]);
+
+				var swipes = new List<SwipeDirection>();
+				var swipe = new SwipeGestureRecognizer { Direction = SwipeDirection.Left | SwipeDirection.Right };
+				swipe.Swiped += (_, e) => swipes.Add(e.Direction);
+				app.Header.GestureRecognizers.Add(swipe);
+
+				// A slow drag (pausing before release) is still a swipe once it passes Threshold.
+				await DragSlowly(xid, PointIn(gtkWindow, app.Header, 20, 30), PointIn(gtkWindow, app.Header, 170, 30));
+				await WaitFor(() => swipes.Count == 1, "swipe");
+				Assert.Equal(SwipeDirection.Right, swipes[0]);
+				await DragSlowly(xid, PointIn(gtkWindow, app.Header, 100, 30), PointIn(gtkWindow, app.Header, 60, 30));
+				await Task.Delay(300);
+				Assert.Single(swipes);
 				Completed = true;
 			}
 			catch (Exception ex)
@@ -130,6 +135,19 @@ public class GestureRuntimeTests
 			Assert.True(((Gtk.Widget)view.Handler!.PlatformView!).ComputePoint(window, point, out var result));
 			window.GetSurfaceTransform(out var offsetX, out var offsetY);
 			return ((int)Math.Round(result.X + offsetX), (int)Math.Round(result.Y + offsetY));
+		}
+
+		static async Task DragSlowly(string xid, (int X, int Y) from, (int X, int Y) to)
+		{
+			await Xdo("mousemove", "--window", xid, $"{from.X}", $"{from.Y}");
+			await Xdo("mousedown", "1");
+			for (var i = 1; i <= 20; i++)
+			{
+				await Xdo("mousemove", "--window", xid, $"{from.X + (to.X - from.X) * i / 20}", $"{from.Y + (to.Y - from.Y) * i / 20}");
+				await Task.Delay(30);
+			}
+			await Task.Delay(200);
+			await Xdo("mouseup", "1");
 		}
 
 		static async Task<string> FindWindow(string title)
