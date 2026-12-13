@@ -32,6 +32,8 @@ namespace Microsoft.Maui.DeviceTests
 			await ValidateHasColor(graphicsView, expected);
 		}
 
+#if !LINUX
+		// Linux has no public PlatformImageLoadingService; CairoImageLoadingService is internal to Graphics.
 		[Theory(DisplayName = "Can draw image loaded in background thread")]
 		[InlineData("red_raw.png", 0xFFFF0000)]
 		[InlineData("green_raw.png", 0xFF00FF00)]
@@ -81,6 +83,7 @@ namespace Microsoft.Maui.DeviceTests
 			await ValidateHasColor(graphicsView, expected);
 		}
 #endif
+#endif
 	}
 
 	public class TestDrawable : IDrawable
@@ -116,9 +119,13 @@ namespace Microsoft.Maui.DeviceTests
 
 			if (Stream is not null)
 			{
+#if LINUX
+				throw new System.NotSupportedException("Linux has no public PlatformImageLoadingService.");
+#else
 				var loading = new PlatformImageLoadingService();
 				Image = loading.FromStream(Stream);
 				Stream = null;
+#endif
 			}
 
 			if (Image is not null)

@@ -309,7 +309,11 @@ namespace Microsoft.Maui.DeviceTests
 
 			var platformText = await GetValueAsync(label, (handler) =>
 			{
+#if LINUX
+				return handler.PlatformView.GetText();
+#else
 				return handler.PlatformView.Text;
+#endif
 			});
 
 			Assert.NotNull(platformText);

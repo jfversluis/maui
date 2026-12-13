@@ -93,6 +93,9 @@
   <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
     <Compile Remove="**\*.Windows.cs" />
   </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.Contains('-linux'))">
+    <Compile Remove="**\*.Linux.cs" />
+  </ItemGroup>
 
   <Import Project="$(MauiSrcDirectory)Maui.InTree.props" Condition=" '$(UseMaui)' != 'true' " />
 

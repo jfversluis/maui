@@ -16,6 +16,8 @@ using UIKit;
 using PlatformImageType = UIKit.UIImage;
 #elif WINDOWS
 using PlatformImageType = Microsoft.UI.Xaml.Controls.Image;
+#elif LINUX
+using PlatformImageType = Gdk.Texture;
 #endif
 
 namespace Microsoft.Maui.DeviceTests
@@ -38,6 +40,9 @@ namespace Microsoft.Maui.DeviceTests
 #elif WINDOWS
 		const string ImageEventAppResourceMemberName = "Source";
 		const string ImageEventCustomMemberName = "Source";
+#elif LINUX
+		const string ImageEventAppResourceMemberName = "Paintable";
+		const string ImageEventCustomMemberName = "Paintable";
 #endif
 
 		[Theory(
@@ -407,7 +412,12 @@ namespace Microsoft.Maui.DeviceTests
 
 				Assert.Single(handler.ImageEvents);
 				Assert.Equal(ImageEventAppResourceMemberName, handler.ImageEvents[0].Member);
+#if LINUX
+				// GTK hands back the concrete texture subclass (e.g. Gdk.MemoryTexture).
+				var platformImage = Assert.IsAssignableFrom<PlatformImageType>(handler.ImageEvents[0].Value);
+#else
 				var platformImage = Assert.IsType<PlatformImageType>(handler.ImageEvents[0].Value);
+#endif
 
 #if ANDROID
 				Assert.Equal(GetDrawableId("red"), platformImage);
@@ -449,7 +459,12 @@ namespace Microsoft.Maui.DeviceTests
 
 				Assert.Single(handler.ImageEvents);
 				Assert.Equal(ImageEventAppResourceMemberName, handler.ImageEvents[0].Member);
+#if LINUX
+				// GTK hands back the concrete texture subclass (e.g. Gdk.MemoryTexture).
+				var platformImage = Assert.IsAssignableFrom<PlatformImageType>(handler.ImageEvents[0].Value);
+#else
 				var platformImage = Assert.IsType<PlatformImageType>(handler.ImageEvents[0].Value);
+#endif
 
 #if ANDROID
 				Assert.Equal(GetDrawableId("blue"), platformImage);

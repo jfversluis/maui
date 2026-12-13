@@ -116,6 +116,8 @@ namespace Microsoft.Maui.DeviceTests
 				return handler.ToPlatform()?.TooltipText;
 #elif WINDOWS
 				return Microsoft.UI.Xaml.Controls.ToolTipService.GetToolTip(handler.ToPlatform()) as string;
+#elif LINUX
+				return handler.ToPlatform()?.GetTooltipText();
 #else
 				return null;
 #endif

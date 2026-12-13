@@ -9,6 +9,8 @@ using PlatformImage = Android.Graphics.Bitmap;
 using PlatformImage = UIKit.UIImage;
 #elif WINDOWS
 using PlatformImage = Microsoft.Graphics.Canvas.CanvasBitmap;
+#elif LINUX
+using PlatformImage = Gdk.Texture;
 #endif
 
 namespace Microsoft.Maui.DeviceTests.Stubs
@@ -64,6 +66,8 @@ namespace Microsoft.Maui.DeviceTests.Stubs
 			var device = Microsoft.Graphics.Canvas.CanvasDevice.GetSharedDevice();
 			var cb = await Microsoft.Graphics.Canvas.CanvasBitmap.LoadAsync(device, randomMs);
 			return cb;
+#elif LINUX
+			throw new NotSupportedException("WebView capture is not implemented for the Linux GTK backend.");
 #endif
 		}
 	}

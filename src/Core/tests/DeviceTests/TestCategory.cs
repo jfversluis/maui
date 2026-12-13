@@ -4,7 +4,7 @@
 	{
 		// Because we run the ios/catalyst one category at a time, we only want to compile in
 		// Categories that iOS/Catalyst are actually using
-#if ANDROID || WINDOWS
+#if ANDROID || WINDOWS || LINUX
 		public const string MauiContext = "MauiContext";
 		public const string Application = "Application";
 		public const string BoxView = "BoxView";

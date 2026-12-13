@@ -6,6 +6,8 @@ using PlatformView = UIKit.UIWindow;
 using PlatformView = Android.App.Activity;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.Window;
+#elif LINUX
+using PlatformView = Gtk.Window;
 #else
 using PlatformView = System.Object;
 #endif
@@ -24,6 +26,11 @@ namespace Microsoft.Maui.DeviceTests.Stubs
 		{
 		}
 
+#if LINUX
+		// TestWindow has no Linux alias, so PlatformWindow is typed as object there.
+		protected override PlatformView CreatePlatformElement() => (PlatformView)TestWindow.PlatformWindow;
+#else
 		protected override PlatformView CreatePlatformElement() => TestWindow.PlatformWindow;
+#endif
 	}
 }

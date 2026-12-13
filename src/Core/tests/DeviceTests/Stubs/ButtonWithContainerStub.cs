@@ -19,6 +19,8 @@ namespace Microsoft.Maui.DeviceTests.Stubs
 			base.SetVirtualView(view);
 #if ANDROID
 			ContainerView = new WrapperView(Context);
+#elif LINUX
+			throw new NotSupportedException("Linux has no WrapperView; ViewHandler<TVirtualView, TPlatformView>.SetupContainer is a no-op there.");
 #else
 			ContainerView = new WrapperView();
 #endif

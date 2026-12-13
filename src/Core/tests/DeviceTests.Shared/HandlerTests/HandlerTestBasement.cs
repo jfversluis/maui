@@ -298,6 +298,8 @@ namespace Microsoft.Maui.DeviceTests
 				var plaformView = CreateHandler(view, handlerType).ToPlatform();
 #if WINDOWS
 				await plaformView.AssertColorAtPointAsync(color.ToWindowsColor(), x, y, MauiContext);
+#elif LINUX
+				await plaformView.AssertColorAtPointAsync(color, x, y, MauiContext);
 #else
 				await plaformView.AssertColorAtPointAsync(color.ToPlatform(), x, y, MauiContext);
 #endif

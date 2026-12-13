@@ -32,6 +32,8 @@ namespace Microsoft.Maui.DeviceTests
 		[Fact("WebBrowser autoplays HTML5 Video"
 #if ANDROID || IOS || MACCATALYST || WINDOWS
 			, Skip = "Capturing a screenshot/image of a WebView does not also capture the video canvas contents required for this test."
+#elif LINUX
+			, Skip = "WebViewStub.Capture is not implemented on Linux, so there is no image to check for the video colour."
 #endif
 			)]
 		public async Task WebViewPlaysHtml5Video()
@@ -87,6 +89,9 @@ namespace Microsoft.Maui.DeviceTests
 
 						try
 						{
+#if LINUX
+							throw new NotSupportedException("WebViewStub.Capture is not implemented on Linux.");
+#else
 							// Capture a screenshot from the webview
 							var img = await webView.Capture();
 
@@ -101,6 +106,7 @@ namespace Microsoft.Maui.DeviceTests
 
 							// If the assertion passes, the test succeeded
 							return;
+#endif
 						}
 						catch (Exception ex)
 						{

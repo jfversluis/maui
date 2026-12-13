@@ -7,13 +7,20 @@ using PlatformView = UIKit.UIView;
 using PlatformView = Android.Views.View;
 #elif WINDOWS
 using PlatformView = Microsoft.UI.Xaml.FrameworkElement;
+#elif LINUX
+using PlatformView = Gtk.Widget;
 #elif !PLATFORM
 using PlatformView = System.Object;
 #endif
 
 namespace Microsoft.Maui.DeviceTests.Stubs
 {
+#if LINUX
+	// GirCore wrappers can't be subclassed without registering a native GType, so use a plain box.
+	public class StubBaseHandler : ViewHandler<StubBase, Gtk.Box>
+#else
 	public class StubBaseHandler : ViewHandler<StubBase, StubPlatformView>
+#endif
 	{
 		public static IPropertyMapper<StubBase, StubBaseHandler> StubMapper =
 			new PropertyMapper<StubBase, StubBaseHandler>(ViewMapper)
@@ -43,6 +50,11 @@ namespace Microsoft.Maui.DeviceTests.Stubs
 		public PropertyMapper<StubBase, StubBaseHandler>? PropertyMapper =>
 			_mapper as PropertyMapper<StubBase, StubBaseHandler>;
 
+#if LINUX
+		protected override Gtk.Box CreatePlatformView() =>
+			Gtk.Box.New(Gtk.Orientation.Vertical, 0);
+	}
+#else
 		protected override StubPlatformView CreatePlatformView() =>
 			new StubPlatformView(MauiContext!);
 	}
@@ -59,4 +71,5 @@ namespace Microsoft.Maui.DeviceTests.Stubs
 
 		public IMauiContext MauiContext { get; }
 	}
+#endif
 }
