@@ -2153,6 +2153,8 @@ override Microsoft.Maui.Handlers.ProgressBarHandler.CreatePlatformView() -> Gtk.
 override Microsoft.Maui.Handlers.RadioButtonHandler.ConnectHandler(Gtk.CheckButton! platformView) -> void
 override Microsoft.Maui.Handlers.RadioButtonHandler.CreatePlatformView() -> Gtk.CheckButton!
 override Microsoft.Maui.Handlers.RadioButtonHandler.DisconnectHandler(Gtk.CheckButton! platformView) -> void
+override Microsoft.Maui.Handlers.RadioButtonHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
+override Microsoft.Maui.Handlers.RadioButtonHandler.PlatformArrange(Microsoft.Maui.Graphics.Rect rect) -> void
 override Microsoft.Maui.Handlers.RefreshViewHandler.ConnectHandler(Gtk.Box! platformView) -> void
 override Microsoft.Maui.Handlers.RefreshViewHandler.CreatePlatformView() -> Gtk.Box!
 override Microsoft.Maui.Handlers.RefreshViewHandler.DisconnectHandler(Gtk.Box! platformView) -> void

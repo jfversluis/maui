@@ -1,4 +1,5 @@
 using System;
+using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Platform;
 
 namespace Microsoft.Maui.Handlers
@@ -8,6 +9,9 @@ namespace Microsoft.Maui.Handlers
 		// GTK only draws a radio indicator for grouped check buttons. Group exclusivity is
 		// managed by Controls, so each button joins its own private group.
 		Gtk.CheckButton? _groupAnchor;
+
+		// Hosts view content (for example a control template root), which GTK cannot lay out itself.
+		LayoutPanel? _contentHost;
 
 		protected override Gtk.CheckButton CreatePlatformView()
 		{
@@ -28,7 +32,35 @@ namespace Microsoft.Maui.Handlers
 		protected override void DisconnectHandler(Gtk.CheckButton platformView)
 		{
 			platformView.OnToggled -= OnToggled;
+			ClearContentHost();
 			base.DisconnectHandler(platformView);
+		}
+
+		public override Size GetDesiredSize(double widthConstraint, double heightConstraint)
+		{
+			if (_contentHost is { CrossPlatformLayout: not null } host)
+				return host.CrossPlatformMeasure(widthConstraint, heightConstraint);
+
+			return base.GetDesiredSize(widthConstraint, heightConstraint);
+		}
+
+		public override void PlatformArrange(Rect rect)
+		{
+			base.PlatformArrange(rect);
+
+			if (_contentHost is { CrossPlatformLayout: not null } host)
+				host.CrossPlatformArrange(new Rect(0, 0, rect.Width, rect.Height));
+		}
+
+		void ClearContentHost()
+		{
+			if (_contentHost is not { } host)
+				return;
+
+			host.CrossPlatformLayout = null;
+			while (host.GetFirstChild() is Gtk.Widget child)
+				host.RemoveChild(child);
+			_contentHost = null;
 		}
 
 		void OnToggled(Gtk.CheckButton sender, EventArgs args)
@@ -53,11 +85,43 @@ namespace Microsoft.Maui.Handlers
 
 			if (radioButton.PresentedContent is IView view && handler.MauiContext is { } context)
 			{
-				platformView.SetChild(view.ToPlatform(context));
+				var content = view.ToPlatform(context);
+
+				if (handler is RadioButtonHandler radioButtonHandler)
+				{
+					var host = radioButtonHandler._contentHost ??= LayoutPanel.NewWithProperties([]);
+					host.CrossPlatformLayout = radioButton;
+
+					for (var child = host.GetFirstChild(); child is not null;)
+					{
+						var next = child.GetNextSibling();
+						if (child != content)
+							host.RemoveChild(child);
+						child = next;
+					}
+
+					if (content.GetParent() != host)
+					{
+						if (content.GetParent() is LayoutPanel previousPanel)
+							previousPanel.RemoveChild(content);
+						else
+							content.Unparent();
+
+						host.AddChild(content);
+					}
+
+					if (platformView.GetChild() != host)
+						platformView.SetChild(host);
+
+					LayoutPanel.InvalidateLayout(host);
+					return;
+				}
+
+				platformView.SetChild(content);
 				return;
 			}
 
-			platformView.SetChild(null);
+			ClearContent(handler);
 			platformView.SetLabel(radioButton.Content?.ToString() ?? string.Empty);
 		}
 
@@ -79,6 +143,21 @@ namespace Microsoft.Maui.Handlers
 				radioButton.StrokeThickness >= 0
 					? $"border-width: {WidgetCssExtensions.CssPx(radioButton.StrokeThickness)}; border-style: solid;"
 					: null);
+
+		internal static void ClearContent(IRadioButtonHandler handler)
+		{
+			(handler as RadioButtonHandler)?.ClearContentHost();
+			handler.PlatformView?.SetChild(null);
+		}
+
+		internal static void SetIndicatorVisible(Gtk.CheckButton platformView, bool visible)
+		{
+			for (var child = platformView.GetFirstChild(); child is not null; child = child.GetNextSibling())
+			{
+				if (child.GetCssName() is "radio" or "check")
+					child.SetVisible(visible);
+			}
+		}
 
 		public static void MapCornerRadius(IRadioButtonHandler handler, IRadioButton radioButton)
 		{

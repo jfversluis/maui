@@ -10,14 +10,31 @@ namespace Microsoft.Maui.Controls
 
 		public static void MapContent(IRadioButtonHandler handler, RadioButton radioButton)
 		{
-			RadioButtonHandler.MapContent(handler, radioButton);
+			var templated = radioButton.ResolveControlTemplate() is not null;
+			var platformRadioButton = handler.PlatformView as Gtk.CheckButton;
 
-			if (radioButton.ResolveControlTemplate() is null &&
-				radioButton.TextTransform is TextTransform.Lowercase or TextTransform.Uppercase &&
-				radioButton.Content is not View &&
-				handler.PlatformView is Gtk.CheckButton platformRadioButton)
+			// Like the other platforms, View content needs a ControlTemplate; without one the
+			// content's string representation is shown.
+			if (!templated && radioButton.Content is View && platformRadioButton is not null)
 			{
-				platformRadioButton.SetLabel(TextTransformUtilities.GetTransformedText(radioButton.Content?.ToString(), radioButton.TextTransform));
+				RadioButtonHandler.ClearContent(handler);
+				platformRadioButton.SetLabel(radioButton.ContentAsString() ?? string.Empty);
+			}
+			else
+			{
+				RadioButtonHandler.MapContent(handler, radioButton);
+			}
+
+			if (platformRadioButton is null)
+				return;
+
+			// The control template draws its own check mark.
+			RadioButtonHandler.SetIndicatorVisible(platformRadioButton, !templated);
+
+			if (!templated &&
+				radioButton.TextTransform is TextTransform.Lowercase or TextTransform.Uppercase)
+			{
+				platformRadioButton.SetLabel(TextTransformUtilities.GetTransformedText(radioButton.ContentAsString(), radioButton.TextTransform));
 			}
 		}
 	}
