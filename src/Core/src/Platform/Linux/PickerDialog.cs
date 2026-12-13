@@ -41,17 +41,40 @@ internal sealed class PickerDialog
 		cancel.OnClicked += (_, _) => window.Close();
 		var ok = Gtk.Button.NewWithLabel("OK");
 		ok.AddCssClass("suggested-action");
-		ok.OnClicked += (_, _) =>
+		void Accept()
 		{
 			onAccepted();
 			window.Close();
-		};
+		}
+		ok.OnClicked += (_, _) => Accept();
 		buttons.Append(cancel);
 		buttons.Append(ok);
 		box.Append(buttons);
 
 		window.SetChild(box);
 		window.SetDefaultWidget(ok);
+		// Like native GTK dialogs, Escape cancels and Enter accepts. Capture phase, so a
+		// focused spin button or calendar does not consume the key first; Enter on a
+		// focused button still activates that button.
+		var keyController = Gtk.EventControllerKey.New();
+		keyController.SetPropagationPhase(Gtk.PropagationPhase.Capture);
+		keyController.OnKeyPressed += (_, args) =>
+		{
+			if (args.Keyval == Gdk.Constants.KEY_Escape)
+			{
+				window.Close();
+				return true;
+			}
+
+			if ((args.Keyval == Gdk.Constants.KEY_Return || args.Keyval == Gdk.Constants.KEY_KP_Enter) && window.GetFocus() is not Gtk.Button)
+			{
+				Accept();
+				return true;
+			}
+
+			return false;
+		};
+		window.AddController(keyController);
 		window.OnCloseRequest += (_, _) =>
 		{
 			dialog.RaiseClosed();

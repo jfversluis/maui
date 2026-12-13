@@ -56,6 +56,9 @@ namespace Microsoft.Maui.Handlers
 			_dialog = PickerDialog.Show(PlatformView, "Select Time", row,
 				() =>
 				{
+					// Commit text typed into a spin button that still has focus.
+					hours.Update();
+					minutes.Update();
 					if (VirtualView is { } picker)
 						picker.Time = new TimeSpan(hours.GetValueAsInt(), minutes.GetValueAsInt(), 0);
 				},
