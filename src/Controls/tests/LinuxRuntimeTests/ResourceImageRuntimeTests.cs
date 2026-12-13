@@ -29,6 +29,19 @@ public sealed class ResourceImageRuntimeTests
 		Assert.Equal(16, result.Value.GetWidth());
 	}
 
+	[GtkRuntimeFact]
+	public async Task FileImageSource_ResolvesResourceNameCaseInsensitively()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+
+		var service = new FileImageSourceService();
+		using var result = await service.GetTextureAsync(new FileImageSource { File = "Red.png" });
+
+		Assert.NotNull(result);
+		Assert.Equal(16, result.Value.GetWidth());
+	}
+
 	static void AssertTexture(string name, bool red)
 	{
 		var path = Path.Combine(AppContext.BaseDirectory, name);

@@ -53,7 +53,18 @@ namespace Microsoft.Maui
 			if (File.Exists(candidate))
 				return candidate;
 
-			candidate = Path.Combine(baseDirectory, Path.GetFileName(file));
+			var fileName = Path.GetFileName(file);
+			candidate = Path.Combine(baseDirectory, fileName);
+			if (File.Exists(candidate))
+				return candidate;
+
+			// Image resources are packaged with lowercase names, so "Fruits.jpg" must find
+			// "fruits.jpg" on case-sensitive file systems too, as it does on the other platforms.
+			var lowerFileName = fileName.ToLowerInvariant();
+			if (lowerFileName == fileName)
+				return null;
+
+			candidate = Path.Combine(baseDirectory, lowerFileName);
 			return File.Exists(candidate) ? candidate : null;
 		}
 
