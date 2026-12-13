@@ -98,8 +98,17 @@ Graphics and BlazorWebView have `net12.0-linux` assets that reference the
      and `maui-blazor` apps restored from the local packages under Xvfb, checking
      them with OCR and window geometry.
 - `webkit-apparmor.sh` grants the unprivileged user namespace that WebKit's
-  sandbox needs on Ubuntu 24.04. Run locally with
-  `sudo eng/scripts/linux/webkit-apparmor.sh && eng/scripts/linux/ci.sh Release`.
+  sandbox needs on Ubuntu 24.04, to one executable per profile. Run locally with
+  `eng/scripts/linux/webkit-apparmor.sh .dotnet/dotnet && eng/scripts/linux/ci.sh Release`
+  (the script uses `sudo` itself).
+  Ubuntu 23.10+ sets
+  `kernel.apparmor_restrict_unprivileged_userns=1`, so an app that hosts a
+  WebView or BlazorWebView needs an equivalent profile for the binary that
+  actually starts it: `dotnet` for `dotnet App.dll`, or the app's apphost.
+  Otherwise bwrap fails with `setting up uid map: Permission denied`, WebKit
+  reports `Failed to fully launch dbus-proxy`, and the process aborts.
+  Grant it with `eng/scripts/linux/webkit-apparmor.sh /path/to/App`.
+  Do not disable the WebKit sandbox to work around this.
 - `eng/scripts/linux/install-prerequisites.sh` holds the package list
   (`--print`, `--check`, or install). Public CI (`ci.yml`) uses the hosted
   `ubuntu-24.04` image and installs the packages in the job.
