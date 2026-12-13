@@ -7,6 +7,10 @@ namespace Microsoft.Maui.Controls.Platform
 {
 	class GesturePlatformManager : IGesturePlatformManager
 	{
+		// GTK transfers only the text payload; MAUI's DataPackage (with its Properties)
+		// is shared in-process with the drop target, as on the other platforms.
+		static DataPackage? s_dragData;
+
 		readonly List<Gtk.EventController> _controllers = new();
 		readonly IViewHandler _handler;
 		INotifyCollectionChanged? _gestureRecognizers;
@@ -85,6 +89,15 @@ namespace Microsoft.Maui.Controls.Platform
 					case PinchGestureRecognizer pinch:
 						AddPinch(_view, pinch);
 						break;
+					case DragGestureRecognizer drag:
+						AddDrag(_view, drag);
+						break;
+					case DropGestureRecognizer drop:
+						AddDrop(_view, drop);
+						break;
+					case LongPressGestureRecognizer longPress:
+						AddLongPress(_view, longPress);
+						break;
 				}
 			}
 		}
@@ -106,12 +119,149 @@ namespace Microsoft.Maui.Controls.Platform
 				if (!recognizer.Buttons.HasFlag(ToButtonsMask(gesture.GetCurrentButton())))
 					return;
 
+				var widget = gesture.GetWidget();
 				var x = args.X;
 				var y = args.Y;
-				recognizer.SendTapped(view, _ => new Point(x, y));
+				recognizer.SendTapped(view, relativeTo => GetPosition(widget, x, y, relativeTo));
 			};
 			Add(gesture);
 		}
+
+		void AddLongPress(View view, LongPressGestureRecognizer recognizer)
+		{
+			var gesture = Gtk.GestureDrag.New();
+			gesture.SetButton(Gdk.Constants.BUTTON_PRIMARY);
+			uint timer = 0;
+			var recognized = false;
+			double startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+			Point? Position(IElement? relativeTo) =>
+				GetPosition(gesture.GetWidget(), startX + offsetX, startY + offsetY, relativeTo);
+
+			void StopTimer()
+			{
+				if (timer != 0)
+					GLib.Functions.SourceRemove(timer);
+				timer = 0;
+			}
+
+			void Finish(GestureStatus status)
+			{
+				StopTimer();
+				if (recognized)
+					recognizer.SendLongPressing(view, status, Position);
+				recognized = false;
+			}
+
+			gesture.OnDragBegin += (_, args) =>
+			{
+				Finish(GestureStatus.Canceled);
+				startX = args.StartX;
+				startY = args.StartY;
+				offsetX = offsetY = 0;
+				timer = GLib.Functions.TimeoutAdd(GLib.Constants.PRIORITY_DEFAULT, (uint)Math.Max(0, recognizer.MinimumPressDuration), () =>
+				{
+					timer = 0;
+					if (!view.IsEnabled)
+						return false;
+
+					recognized = true;
+					// Claiming the sequence cancels competing gestures, so a tap does not also fire on release.
+					gesture.SetState(Gtk.EventSequenceState.Claimed);
+					recognizer.SendLongPressing(view, GestureStatus.Started, Position);
+					recognizer.SendLongPressed(view, Position);
+					return false;
+				});
+			};
+			gesture.OnDragUpdate += (_, args) =>
+			{
+				offsetX = args.OffsetX;
+				offsetY = args.OffsetY;
+				if (Math.Sqrt(offsetX * offsetX + offsetY * offsetY) > recognizer.AllowableMovement)
+					Finish(GestureStatus.Canceled);
+				else if (recognized)
+					recognizer.SendLongPressing(view, GestureStatus.Running, Position);
+			};
+			gesture.OnDragEnd += (_, _) => Finish(GestureStatus.Completed);
+			gesture.OnCancel += (_, _) => Finish(GestureStatus.Canceled);
+			Add(gesture);
+		}
+
+		void AddDrag(View view, DragGestureRecognizer recognizer)
+		{
+			var source = Gtk.DragSource.New();
+			source.SetActions(Gdk.DragAction.Copy | Gdk.DragAction.Move);
+			source.OnPrepare += (_, args) =>
+			{
+				var widget = source.GetWidget();
+				if (!recognizer.CanDrag || widget is null)
+					return null;
+
+				var x = args.X;
+				var y = args.Y;
+				var dragArgs = recognizer.SendDragStarting(view, relativeTo => GetPosition(widget, x, y, relativeTo), new PlatformDragStartingEventArgs());
+				if (dragArgs.Cancel)
+					return null;
+
+				s_dragData = dragArgs.Data;
+				source.SetIcon(Gtk.WidgetPaintable.New(widget), (int)x, (int)y);
+				return Gdk.ContentProvider.NewForValue(new GObject.Value(dragArgs.Data.Text ?? string.Empty));
+			};
+			source.OnDragEnd += (_, _) =>
+			{
+				s_dragData = null;
+				recognizer.SendDropCompleted(new DropCompletedEventArgs(new PlatformDropCompletedEventArgs()));
+			};
+			Add(source);
+		}
+
+		void AddDrop(View view, DropGestureRecognizer recognizer)
+		{
+			var target = Gtk.DropTarget.New(GObject.Type.String, Gdk.DragAction.Copy | Gdk.DragAction.Move);
+			double lastX = 0, lastY = 0;
+
+			DragEventArgs CreateDragArgs(double x, double y)
+			{
+				var widget = target.GetWidget();
+				return new DragEventArgs(s_dragData ?? new DataPackage(), relativeTo => GetPosition(widget, x, y, relativeTo), new PlatformDragEventArgs());
+			}
+
+			Gdk.DragAction DragOver(double x, double y)
+			{
+				lastX = x;
+				lastY = y;
+				if (!recognizer.AllowDrop)
+					return 0;
+
+				var dragArgs = CreateDragArgs(x, y);
+				recognizer.SendDragOver(dragArgs);
+				return ToDragAction(dragArgs.AcceptedOperation);
+			}
+
+			target.OnEnter += (_, args) => DragOver(args.X, args.Y);
+			target.OnMotion += (_, args) => DragOver(args.X, args.Y);
+			target.OnLeave += (_, _) =>
+			{
+				if (recognizer.AllowDrop)
+					recognizer.SendDragLeave(CreateDragArgs(lastX, lastY));
+			};
+			target.OnDrop += (sender, args) =>
+			{
+				if (!recognizer.AllowDrop)
+					return false;
+
+				var package = s_dragData ?? new DataPackage { Text = args.Value.GetString() };
+				var widget = target.GetWidget();
+				var x = args.X;
+				var y = args.Y;
+				_ = recognizer.SendDrop(new DropEventArgs(package.View, relativeTo => GetPosition(widget, x, y, relativeTo), new PlatformDropEventArgs()));
+				return true;
+			};
+			Add(target);
+		}
+
+		static Gdk.DragAction ToDragAction(DataPackageOperation operation) =>
+			operation == DataPackageOperation.None ? 0 : Gdk.DragAction.Copy;
 
 		void AddPan(View view, PanGestureRecognizer recognizer)
 		{
@@ -131,13 +281,13 @@ namespace Microsoft.Maui.Controls.Platform
 			var motion = Gtk.EventControllerMotion.New();
 			motion.OnEnter += (_, args) =>
 			{
-				var position = new Point(args.X, args.Y);
-				recognizer.SendPointerEntered(view, _ => position);
+				var widget = motion.GetWidget();
+				recognizer.SendPointerEntered(view, relativeTo => GetPosition(widget, args.X, args.Y, relativeTo));
 			};
 			motion.OnMotion += (_, args) =>
 			{
-				var position = new Point(args.X, args.Y);
-				recognizer.SendPointerMoved(view, _ => position);
+				var widget = motion.GetWidget();
+				recognizer.SendPointerMoved(view, relativeTo => GetPosition(widget, args.X, args.Y, relativeTo));
 			};
 			motion.OnLeave += (_, _) => recognizer.SendPointerExited(view, _ => null);
 			Add(motion);
@@ -146,13 +296,13 @@ namespace Microsoft.Maui.Controls.Platform
 			click.SetButton(0);
 			click.OnPressed += (_, args) =>
 			{
-				var position = new Point(args.X, args.Y);
-				recognizer.SendPointerPressed(view, _ => position, null, ToButtonsMask(click.GetCurrentButton()));
+				var widget = click.GetWidget();
+				recognizer.SendPointerPressed(view, relativeTo => GetPosition(widget, args.X, args.Y, relativeTo), null, ToButtonsMask(click.GetCurrentButton()));
 			};
 			click.OnReleased += (_, args) =>
 			{
-				var position = new Point(args.X, args.Y);
-				recognizer.SendPointerReleased(view, _ => position, null, ToButtonsMask(click.GetCurrentButton()));
+				var widget = click.GetWidget();
+				recognizer.SendPointerReleased(view, relativeTo => GetPosition(widget, args.X, args.Y, relativeTo), null, ToButtonsMask(click.GetCurrentButton()));
 			};
 			Add(click);
 		}
@@ -200,6 +350,33 @@ namespace Microsoft.Maui.Controls.Platform
 				return new Point(0.5, 0.5);
 
 			return new Point(x / view.Width, y / view.Height);
+		}
+
+		/// <summary>
+		/// Translates a point in <paramref name="source"/> coordinates to <paramref name="relativeTo"/>,
+		/// or to the window content when <paramref name="relativeTo"/> is <see langword="null"/>.
+		/// </summary>
+		internal static Point? GetPosition(Gtk.Widget? source, double x, double y, IElement? relativeTo)
+		{
+			if (source is null)
+				return null;
+
+			var target = relativeTo is null
+				? (source.GetRoot() as Gtk.Window)?.GetChild() ?? source.GetRoot() as Gtk.Widget
+				: (relativeTo.Handler as IViewHandler)?.ContainerView as Gtk.Widget ?? relativeTo.Handler?.PlatformView as Gtk.Widget;
+
+			if (target is null)
+				return null;
+
+			if (target == source)
+				return new Point(x, y);
+
+			var point = Graphene.Point.Alloc();
+			point.Init((float)x, (float)y);
+			if (!source.ComputePoint(target, point, out var result))
+				return null;
+
+			return new Point(result.X, result.Y);
 		}
 
 		static ButtonsMask ToButtonsMask(uint button) =>

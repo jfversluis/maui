@@ -1,0 +1,198 @@
+using System.Diagnostics;
+using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Hosting;
+
+namespace Microsoft.Maui.Controls.LinuxRuntimeTests;
+
+[Collection("GTK runtime")]
+public class GestureRuntimeTests
+{
+	[GtkRuntimeFact]
+	public void RealPointerInput_DrivesTapLongPressAndDragAndDrop()
+	{
+		var app = new GestureTestHost();
+		app.Run([]);
+		Assert.Null(app.Failure);
+		Assert.True(app.Completed);
+	}
+
+	sealed class GestureTestHost : RuntimeTestApplication
+	{
+		public Exception? Failure { get; set; }
+		public bool Completed { get; set; }
+		protected override string ApplicationId => $"com.maui.tests.gestures.p{Environment.ProcessId}";
+		protected override MauiAppBuilder CreateMauiAppBuilder() => MauiApp.CreateBuilder().UseMauiApp<TestApplication>();
+
+		protected override void OnStarted()
+		{
+			GLib.Functions.TimeoutAdd(GLib.Constants.PRIORITY_DEFAULT, 500, () =>
+			{
+				RunAssertions();
+				return false;
+			});
+		}
+
+		async void RunAssertions()
+		{
+			var previousContext = SynchronizationContext.Current;
+			SynchronizationContext.SetSynchronizationContext(new GtkTestSynchronizationContext());
+			var app = (TestApplication)Application;
+			var window = app.Windows[0];
+			var gtkWindow = (Gtk.Window)window.Handler!.PlatformView!;
+			try
+			{
+				var xid = await FindWindow(window.Title!);
+
+				Point? inWindow = null, inTarget = null, inHeader = null;
+				var taps = 0;
+				var tap = new TapGestureRecognizer();
+				tap.Tapped += (_, e) =>
+				{
+					taps++;
+					inWindow = e.GetPosition(null);
+					inTarget = e.GetPosition(app.Target);
+					inHeader = e.GetPosition(app.Header);
+				};
+				var longPresses = 0;
+				var states = new List<GestureStatus>();
+				var longPress = new LongPressGestureRecognizer { MinimumPressDuration = 300 };
+				longPress.LongPressed += (_, _) => longPresses++;
+				longPress.LongPressing += (_, e) => states.Add(e.Status);
+				app.Target.GestureRecognizers.Add(tap);
+				app.Target.GestureRecognizers.Add(longPress);
+
+				var (tx, ty) = PointIn(gtkWindow, app.Target, 30, 20);
+				await Xdo("mousemove", "--window", xid, $"{tx}", $"{ty}");
+				await Xdo("click", "1");
+				await WaitFor(() => taps == 1, "tap");
+				Assert.Equal(0, longPresses);
+				Assert.Equal(30, inTarget!.Value.X, 1);
+				Assert.Equal(20, inTarget.Value.Y, 1);
+				Assert.Equal(30, inHeader!.Value.X, 1);
+				Assert.Equal(20 + app.Header.Height, inHeader.Value.Y, 1);
+				Assert.True(inWindow!.Value.Y > inTarget.Value.Y, $"Window position {inWindow} should include the header above the target.");
+
+				await Xdo("mousedown", "1");
+				await WaitFor(() => longPresses == 1, "long press");
+				await Xdo("mouseup", "1");
+				await WaitFor(() => states.Contains(GestureStatus.Completed), "long press completion");
+				await Task.Delay(300);
+				Assert.Equal(1, taps);
+				Assert.Equal(GestureStatus.Started, states[0]);
+
+				DataPackageView? dropped = null;
+				var dropCompleted = false;
+				var drag = new DragGestureRecognizer();
+				drag.DragStarting += (_, e) =>
+				{
+					e.Data.Text = "payload";
+					e.Data.Properties["Source"] = app.Source;
+				};
+				drag.DropCompleted += (_, _) => dropCompleted = true;
+				var drop = new DropGestureRecognizer();
+				drop.Drop += (_, e) => dropped = e.Data;
+				app.Source.GestureRecognizers.Add(drag);
+				app.Target.GestureRecognizers.Remove(longPress);
+				app.Target.GestureRecognizers.Add(drop);
+
+				var (sx, sy) = PointIn(gtkWindow, app.Source, 40, 40);
+				var (dx, dy) = PointIn(gtkWindow, app.Target, 40, 40);
+				await Xdo("mousemove", "--window", xid, $"{sx}", $"{sy}");
+				await Xdo("mousedown", "1");
+				for (var i = 1; i <= 20; i++)
+				{
+					await Xdo("mousemove", "--window", xid, $"{sx + (dx - sx) * i / 20}", $"{sy + (dy - sy) * i / 20}");
+					await Task.Delay(30);
+				}
+				await Task.Delay(200);
+				await Xdo("mouseup", "1");
+				await WaitFor(() => dropped is not null && dropCompleted, "drop");
+				Assert.Equal("payload", await dropped!.GetTextAsync());
+				Assert.Same(app.Source, dropped.Properties["Source"]);
+				Completed = true;
+			}
+			catch (Exception ex)
+			{
+				Failure = ex;
+				Console.WriteLine(ex);
+			}
+			finally
+			{
+				SynchronizationContext.SetSynchronizationContext(previousContext);
+				gtkWindow.Close();
+			}
+		}
+
+		static (int X, int Y) PointIn(Gtk.Window window, View view, double x, double y)
+		{
+			var point = Graphene.Point.Alloc();
+			point.Init((float)x, (float)y);
+			Assert.True(((Gtk.Widget)view.Handler!.PlatformView!).ComputePoint(window, point, out var result));
+			window.GetSurfaceTransform(out var offsetX, out var offsetY);
+			return ((int)Math.Round(result.X + offsetX), (int)Math.Round(result.Y + offsetY));
+		}
+
+		static async Task<string> FindWindow(string title)
+		{
+			var deadline = DateTime.UtcNow.AddSeconds(5);
+			while (true)
+			{
+				var (exitCode, output) = await RunXdotool("search", "--onlyvisible", "--name", title);
+				if (exitCode == 0 && output.Length > 0)
+					return output.Split('\n')[0];
+				Assert.True(DateTime.UtcNow < deadline, $"The '{title}' window was never mapped.");
+				await Task.Delay(50);
+			}
+		}
+
+		static async Task Xdo(params string[] args)
+		{
+			var (exitCode, output) = await RunXdotool(args);
+			Assert.True(exitCode == 0, $"xdotool {string.Join(' ', args)} failed: {output}");
+		}
+
+		// Real pointer input through the X server, as a user would send it.
+		static async Task<(int ExitCode, string Output)> RunXdotool(params string[] args)
+		{
+			using var xdotool = Process.Start(new ProcessStartInfo("xdotool", args)
+			{
+				RedirectStandardOutput = true,
+				RedirectStandardError = true,
+			})!;
+			using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+			var output = await xdotool.StandardOutput.ReadToEndAsync(timeout.Token);
+			var error = await xdotool.StandardError.ReadToEndAsync(timeout.Token);
+			await xdotool.WaitForExitAsync(timeout.Token);
+			return (xdotool.ExitCode, (output + error).Trim());
+		}
+
+		static async Task WaitFor(Func<bool> condition, string what)
+		{
+			var deadline = DateTime.UtcNow.AddSeconds(5);
+			while (!condition())
+			{
+				Assert.True(DateTime.UtcNow < deadline, $"The {what} was not recognized.");
+				await Task.Delay(16);
+			}
+		}
+	}
+
+	public sealed class TestApplication : Application
+	{
+		public Label Header { get; } = new() { Text = "header", HeightRequest = 60 };
+		public BoxView Target { get; } = new() { Color = Colors.Red, WidthRequest = 200, HeightRequest = 100, HorizontalOptions = LayoutOptions.Start };
+		public BoxView Source { get; } = new() { Color = Colors.Blue, WidthRequest = 100, HeightRequest = 100, HorizontalOptions = LayoutOptions.Start };
+
+		protected override Window CreateWindow(IActivationState? activationState) =>
+			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source } })
+			{
+				Title = $"Gestures p{Environment.ProcessId}",
+			};
+	}
+
+	sealed class GtkTestSynchronizationContext : SynchronizationContext
+	{
+		public override void Post(SendOrPostCallback callback, object? state) =>
+			GLib.Functions.IdleAdd(0, () => { callback(state); return false; });
+	}
+}
