@@ -193,7 +193,12 @@ namespace Microsoft.Maui.DeviceTests
 				Assert.Equal(expectation, view.Handler?.HasContainer ?? false);
 				Assert.Equal(expectation, view.Handler?.ContainerView is not null);
 				var parentView = platformView?.GetParent();
+#if LINUX
+				// The Linux backend has no WrapperView widget yet, so container expectations report that gap.
+				Assert.Equal(expectation, (object?)parentView is WrapperView);
+#else
 				Assert.Equal(expectation, parentView is WrapperView);
+#endif
 			}
 		}
 

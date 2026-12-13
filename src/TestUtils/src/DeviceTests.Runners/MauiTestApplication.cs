@@ -25,7 +25,7 @@ class MauiTestApplication : Application
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
 		var page = new ContentPage();
-#if WINDOWS || IOS || MACCATALYST
+#if WINDOWS || IOS || MACCATALYST || LINUX
 		int started = 0;
 		page.Loaded += async (_, _) =>
 		{

@@ -29,6 +29,8 @@ namespace Microsoft.Maui.TestUtils.DeviceTests.Runners.SourceGen
 			else if (TargetFramework.IndexOf("-ios", StringComparison.OrdinalIgnoreCase) >= 0 ||
 				TargetFramework.IndexOf("-maccatalyst", StringComparison.OrdinalIgnoreCase) >= 0)
 				AddSource("TestRunner.Apple.sg.cs", GenerateAppleSource());
+			else if (TargetFramework.IndexOf("-linux", StringComparison.OrdinalIgnoreCase) >= 0)
+				AddSource("TestRunner.Linux.sg.cs", GenerateLinuxSource());
 		}
 
 		void AddSource(string filename, string source) =>
@@ -91,6 +93,33 @@ namespace Microsoft.Maui.TestUtils.DeviceTests.Runners.SourceGen
 				{
 					protected override global::Microsoft.Maui.Hosting.MauiApp CreateMauiApp() =>
 						global::{{RootNamespace}}.MauiProgram.CreateMauiApp();
+				}
+			}
+			#endif
+			""";
+
+		// The test platform options must not reach GApplication's option parser, and the runner reads them from
+		// Environment.GetCommandLineArgs(). A null application ID keeps concurrent test processes independent
+		// instead of forwarding activation to the first one over D-Bus.
+		string GenerateLinuxSource() => $$"""
+			#nullable enable
+			#if !SKIP_RUNNER_ENTRYPOINT_GENERATION
+			namespace {{RootNamespace}}
+			{
+				partial class Program : global::Microsoft.Maui.MauiGtkApplication
+				{
+					protected override string? ApplicationId => null;
+
+					protected override global::Microsoft.Maui.Hosting.MauiApp CreateMauiApp() =>
+						global::{{RootNamespace}}.MauiProgram.CreateMauiApp();
+
+					#if !SKIP_RUNNER_PROGRAM_GENERATION
+					static int Main(global::System.String[] args)
+					{
+						global::System.Environment.SetEnvironmentVariable("headlessrunner", "true");
+						return new Program().Run(global::System.Array.Empty<global::System.String>());
+					}
+					#endif
 				}
 			}
 			#endif

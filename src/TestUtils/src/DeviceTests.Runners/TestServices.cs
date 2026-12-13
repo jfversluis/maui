@@ -16,7 +16,7 @@ namespace Microsoft.Maui.TestUtils.DeviceTests.Runners
 				{
 #if __ANDROID__
 					s_services = MauiTestInstrumentation.Current?.Services ?? IPlatformApplication.Current?.Services;
-#elif __IOS__ || MACCATALYST || WINDOWS
+#elif __IOS__ || MACCATALYST || WINDOWS || LINUX
 					s_services = IPlatformApplication.Current?.Services;
 #endif
 				}
