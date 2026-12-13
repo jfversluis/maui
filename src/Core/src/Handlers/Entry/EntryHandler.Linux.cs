@@ -107,8 +107,14 @@ namespace Microsoft.Maui.Handlers
 			MapText(handler, entry);
 		}
 
-		public static void MapPlaceholder(IEntryHandler handler, IEntry entry) =>
-			handler.PlatformView?.SetPlaceholderText(entry.Placeholder ?? string.Empty);
+		public static void MapPlaceholder(IEntryHandler handler, IEntry entry)
+		{
+			if (handler.PlatformView is not { } platformView)
+				return;
+			platformView.SetPlaceholderText(entry.Placeholder ?? string.Empty);
+			// GTK creates the placeholder label lazily, after any PlaceholderColor was mapped.
+			platformView.RefreshDescendantCss();
+		}
 
 		public static void MapPlaceholderColor(IEntryHandler handler, IEntry entry) =>
 			handler.PlatformView?.UpdateSelectorCss("* > text > placeholder",

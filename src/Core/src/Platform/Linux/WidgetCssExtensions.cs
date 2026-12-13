@@ -17,6 +17,8 @@ internal static class WidgetCssExtensions
 	{
 		public readonly OrderedDictionary<(string Selector, string Property), string> Rules = new();
 		public Gtk.CssProvider? Provider;
+		public Gtk.CssProvider? DescendantProvider;
+		public readonly List<WeakReference<Gtk.Widget>> Descendants = [];
 	}
 
 	static readonly ConditionalWeakTable<Gtk.Widget, CssState> s_states = new();
@@ -30,8 +32,13 @@ internal static class WidgetCssExtensions
 
 	/// <summary>
 	/// Replaces the CSS declarations owned by <paramref name="property"/> for a descendant
-	/// <paramref name="selector"/> of the widget, such as <c>slider</c>.
+	/// <paramref name="selector"/> of the widget, such as <c>* &gt; trough &gt; slider</c>.
 	/// </summary>
+	/// <remarks>
+	/// A per-widget provider styles only its own widget, so rules for descendant nodes are
+	/// also installed on the internal child widgets up to the selector's depth. Call
+	/// <see cref="RefreshDescendantCss"/> after the native widget creates children lazily.
+	/// </remarks>
 	internal static void UpdateSelectorCss(this Gtk.Widget widget, string selector, string? css, [CallerMemberName] string property = "")
 	{
 		if (!s_states.TryGetValue(widget, out var state))
@@ -49,6 +56,8 @@ internal static class WidgetCssExtensions
 
 		if (state.Rules.Count == 0)
 		{
+			RemoveDescendantProvider(state);
+			state.DescendantProvider?.Dispose();
 			if (state.Provider is not null)
 			{
 #pragma warning disable CS0618 // GTK 4.10 deprecated style contexts but still requires them for per-widget providers.
@@ -74,6 +83,80 @@ internal static class WidgetCssExtensions
 		{
 			state.Provider.LoadFromString(stylesheet);
 		}
+
+		ApplyDescendantRules(widget, state);
+	}
+
+	/// <summary>Reapplies descendant rules after the widget has created or replaced internal children.</summary>
+	internal static void RefreshDescendantCss(this Gtk.Widget widget)
+	{
+		if (s_states.TryGetValue(widget, out var state))
+			ApplyDescendantRules(widget, state);
+	}
+
+	static void ApplyDescendantRules(Gtk.Widget widget, CssState state)
+	{
+		RemoveDescendantProvider(state);
+
+		var depth = 0;
+		var rules = new List<string>();
+		foreach (var rule in state.Rules)
+		{
+			if (rule.Key.Selector == "*")
+				continue;
+			rules.Add($"{rule.Key.Selector} {{ {rule.Value} }}");
+			depth = Math.Max(depth, GetSelectorDepth(rule.Key.Selector));
+		}
+
+		if (rules.Count == 0)
+		{
+			state.DescendantProvider?.Dispose();
+			state.DescendantProvider = null;
+			return;
+		}
+
+		state.DescendantProvider ??= Gtk.CssProvider.New();
+		state.DescendantProvider.LoadFromString(string.Join("\n", rules));
+		AddDescendantProvider(widget, state, depth);
+	}
+
+	// "* > trough > slider" targets grandchildren; "header" targets direct children.
+	static int GetSelectorDepth(string selector)
+	{
+		var parts = selector.Split('>', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+		return parts.Length > 0 && parts[0] == "*" ? parts.Length - 1 : parts.Length;
+	}
+
+	static void AddDescendantProvider(Gtk.Widget parent, CssState state, int depth)
+	{
+		if (depth <= 0)
+			return;
+
+		for (var child = parent.GetFirstChild(); child is not null; child = child.GetNextSibling())
+		{
+#pragma warning disable CS0618 // GTK 4.10 deprecated style contexts but still requires them for per-widget providers.
+			child.GetStyleContext().AddProvider(state.DescendantProvider!, Gtk.Constants.STYLE_PROVIDER_PRIORITY_APPLICATION);
+#pragma warning restore CS0618
+			state.Descendants.Add(new WeakReference<Gtk.Widget>(child));
+			AddDescendantProvider(child, state, depth - 1);
+		}
+	}
+
+	static void RemoveDescendantProvider(CssState state)
+	{
+		if (state.DescendantProvider is not null)
+		{
+			foreach (var reference in state.Descendants)
+			{
+				if (reference.TryGetTarget(out var child))
+				{
+#pragma warning disable CS0618 // GTK 4.10 deprecated style contexts but still requires them for per-widget providers.
+					child.GetStyleContext().RemoveProvider(state.DescendantProvider);
+#pragma warning restore CS0618
+				}
+			}
+		}
+		state.Descendants.Clear();
 	}
 
 	internal static string GetCss(this Gtk.Widget widget) =>
@@ -87,6 +170,8 @@ internal static class WidgetCssExtensions
 		if (!s_states.TryGetValue(widget, out var state))
 			return;
 
+		RemoveDescendantProvider(state);
+		state.DescendantProvider?.Dispose();
 		if (state.Provider is not null)
 		{
 #pragma warning disable CS0618 // GTK 4.10 deprecated style contexts but still requires them for per-widget providers.

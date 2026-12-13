@@ -43,11 +43,11 @@ namespace Microsoft.Maui.Handlers
 
 		public static void MapMinimumTrackColor(IViewHandler handler, ISlider slider) =>
 			(handler.PlatformView as Gtk.Widget)?.UpdateSelectorCss("* > trough > highlight",
-				slider.MinimumTrackColor is { } color ? $"background-color: {color.ToCssColor()}; background-image: none;" : null);
+				slider.MinimumTrackColor is { } color ? $"background-color: {color.ToCssColor()}; background-image: none; border-color: {color.ToCssColor()};" : null);
 
 		public static void MapMaximumTrackColor(IViewHandler handler, ISlider slider) =>
 			(handler.PlatformView as Gtk.Widget)?.UpdateSelectorCss("* > trough",
-				slider.MaximumTrackColor is { } color ? $"background-color: {color.ToCssColor()}; background-image: none;" : null);
+				slider.MaximumTrackColor is { } color ? $"background-color: {color.ToCssColor()}; background-image: none; border-color: {color.ToCssColor()};" : null);
 
 		public static void MapThumbColor(IViewHandler handler, ISlider slider) =>
 			(handler.PlatformView as Gtk.Widget)?.UpdateSelectorCss("* > trough > slider",

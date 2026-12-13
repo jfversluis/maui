@@ -60,8 +60,14 @@ namespace Microsoft.Maui.Handlers
 				searchBarHandler.SetText(platformView, text);
 		}
 
-		public static void MapPlaceholder(IViewHandler handler, ISearchBar searchBar) =>
-			(handler.PlatformView as Gtk.SearchEntry)?.SetPlaceholderText(searchBar.Placeholder ?? string.Empty);
+		public static void MapPlaceholder(IViewHandler handler, ISearchBar searchBar)
+		{
+			if (handler.PlatformView is not Gtk.SearchEntry platformView)
+				return;
+			platformView.SetPlaceholderText(searchBar.Placeholder ?? string.Empty);
+			// GTK creates the placeholder label lazily, after any PlaceholderColor was mapped.
+			platformView.RefreshDescendantCss();
+		}
 
 		public static void MapPlaceholderColor(IViewHandler handler, ISearchBar searchBar) =>
 			(handler.PlatformView as Gtk.Widget)?.UpdateSelectorCss("* > text > placeholder",
