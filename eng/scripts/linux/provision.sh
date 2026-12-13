@@ -3,7 +3,7 @@
 #
 # The workloads are installed the way the other Linux CI jobs install them
 # (eng/pipelines/arcade/setup-test-env.yml): by building src/DotNet/DotNet.csproj
-# directly. './build.sh -restore' treats warnings as errors, and NuGet on Linux
+# directly, then building the build tasks with BuildTaskOnlyBuild. './build.sh -restore' treats warnings as errors, and NuGet on Linux
 # reports the test-signed preview Android manifest as NU3018/NU3042.
 #
 # usage: provision.sh [configuration]
@@ -28,6 +28,9 @@ excluded=(
 DOTNET_MULTILEVEL_LOOKUP=0 .dotnet/dotnet build src/DotNet/DotNet.csproj \
 	-p:InstallDotNet=false -nodeReuse:false -bl:artifacts/log/provision-workloads.binlog
 
-./build.sh -restore -build -configuration "$configuration" \
-	-projects "$root/Microsoft.Maui.BuildTasks.slnf" \
-	/p:SkipInitInternalTooling=true "${excluded[@]}"
+# Reused MSBuild nodes started before the workloads were installed keep a stale workload
+# resolver (NETSDK1139), so they are shut down first, as setup-test-env.yml does.
+.dotnet/dotnet build-server shutdown
+
+.dotnet/dotnet build "$root/Microsoft.Maui.BuildTasks.slnf" -c "$configuration" \
+	-p:BuildTaskOnlyBuild=true -bl:artifacts/log/provision-buildtasks.binlog
