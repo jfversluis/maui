@@ -116,8 +116,26 @@ Graphics and BlazorWebView have `net12.0-linux` assets that reference the
   detects it from restore. Before shipping, someone needs to confirm the
   provenance of the original labs backend: its labs third-party notice names
   `nickreynolds/MauiGtk`.
-- The shared `DeviceTests` and integration-test `RunOn*` categories do not have a
-  Linux head yet. Only ARM64 has been run locally; AMD64 CI is unverified.
+- `Core.DeviceTests` builds for `net12.0-linux` and runs with `dotnet test` under
+  Xvfb and D-Bus through the GTK runner in `DeviceTests.Runners`. The latest
+  full local ARM64 run had 1765 tests: 1370 passed, 358 failed and 37 skipped.
+  Most failures are in five categories:
+  - `ContainerView`/`WrapperView` tests (95): Linux applies clip and shadow
+    without a wrapper view.
+  - Native bounding box for an explicit Width/Height (84): Linux leaves the size
+    to MAUI layout, and these tests host the native view outside it.
+  - Keyboard input purpose (52): GTK has no distinct text or chat purposes.
+  - Font family and size (32).
+  - Image, Border and Stroke (17 each).
+  The rest are in Shapes/GraphicsView, SearchBar spellcheck and prediction,
+  Editor placeholder, and picker auto-scaling. The font, image, shape and
+  placeholder failures have not been investigated yet. The Controls, Essentials
+  and BlazorWebView device-test projects and the integration-test `RunOn*`
+  categories still have no Linux head.
+- A fork CI run built, packed, tested and smoke-tested `linux-x64` end to end.
+  Local validation runs on ARM64 (Ubuntu 24.04).
+- A manual Wayland smoke test ran a template app under headless Weston. GTK
+  needs a session D-Bus there (`dbus-run-session`). CI covers X11 only.
 
 ## 6. Known gaps
 
@@ -139,8 +157,8 @@ Essentials and BlazorWebView:
 - `SemanticScreenReader.Announce` needs a window.
 - BlazorWebView `ProcessTerminated` is not raised.
 
-Accessibility (AT-SPI), Wayland-specific testing, HiDPI and Native AOT also need
-work before support can be claimed.
+Accessibility (AT-SPI), Wayland in CI, HiDPI and Native AOT also need work
+before support can be claimed.
 
 ## 7. Milestones
 
@@ -149,5 +167,5 @@ work before support can be claimed.
 | M1: Decisions | TPI name and ownership; GirCore servicing; supported distros and architectures | Open |
 | M2: TFM bring-up | Workload-declared TPI; `net12.0-linux` assets; `[ElementHandler]` handlers | Done on branch |
 | M3: Workload and packs | `maui-linux` workload; Linux pack set; CI stage | Done on branch; `ci-official` stage waits for the 1ES image; `vs-workload` open |
-| M4: Templates and gallery | Templates and Controls.Sample on Linux; File > New smoke in CI | Done on branch; DeviceTests and integration tests open |
+| M4: Templates and gallery | Templates and Controls.Sample on Linux; File > New smoke in CI | Done on branch; Core.DeviceTests run on Linux with known failures; other device-test heads and integration tests open |
 | M5: Support bar | Accessibility, Wayland, AOT, parity matrix, docs | Open |
