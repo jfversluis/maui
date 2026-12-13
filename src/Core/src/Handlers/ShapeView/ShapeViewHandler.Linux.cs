@@ -7,6 +7,8 @@ namespace Microsoft.Maui.Handlers
 	{
 		ShapeDrawable? _drawable;
 
+		internal ShapeDrawable? Drawable => _drawable;
+
 		protected override Gtk.DrawingArea CreatePlatformView()
 		{
 			var area = Gtk.DrawingArea.New();
@@ -26,7 +28,12 @@ namespace Microsoft.Maui.Handlers
 		public static void MapShape(IShapeViewHandler handler, IShapeView shapeView)
 		{
 			if (handler is ShapeViewHandler shapeViewHandler)
-				shapeViewHandler._drawable = new ShapeDrawable(shapeView);
+			{
+				if (shapeViewHandler._drawable is null)
+					shapeViewHandler._drawable = new ShapeDrawable(shapeView);
+				else
+					shapeViewHandler._drawable.UpdateShapeView(shapeView);
+			}
 
 			handler.PlatformView?.QueueDraw();
 		}

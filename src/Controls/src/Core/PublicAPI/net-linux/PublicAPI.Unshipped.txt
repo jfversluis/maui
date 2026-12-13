@@ -5493,6 +5493,10 @@ override Microsoft.Maui.Controls.Handlers.Compatibility.TableViewRenderer.Create
 override Microsoft.Maui.Controls.Handlers.Compatibility.TableViewRenderer.DisconnectHandler(Gtk.ScrolledWindow! platformView) -> void
 override Microsoft.Maui.Controls.Handlers.Compatibility.TableViewRenderer.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 ~override Microsoft.Maui.Controls.Handlers.Items.CarouselViewHandler.ConnectHandler(Gtk.Widget platformView) -> void
+~override Microsoft.Maui.Controls.Handlers.PolygonHandler.ConnectHandler(Gtk.DrawingArea platformView) -> void
+~override Microsoft.Maui.Controls.Handlers.PolygonHandler.DisconnectHandler(Gtk.DrawingArea platformView) -> void
+~override Microsoft.Maui.Controls.Handlers.PolylineHandler.ConnectHandler(Gtk.DrawingArea platformView) -> void
+~override Microsoft.Maui.Controls.Handlers.PolylineHandler.DisconnectHandler(Gtk.DrawingArea platformView) -> void
 ~override Microsoft.Maui.Controls.Handlers.Items.CarouselViewHandler.CreatePlatformView() -> Gtk.Widget
 ~override Microsoft.Maui.Controls.Handlers.Items.CarouselViewHandler.DisconnectHandler(Gtk.Widget platformView) -> void
 override Microsoft.Maui.Controls.Handlers.Items.CarouselViewHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
