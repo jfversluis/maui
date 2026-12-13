@@ -29,6 +29,7 @@ namespace Microsoft.Maui.Handlers
 		protected override void DisconnectHandler(Gtk.TextView platformView)
 		{
 			platformView.GetBuffer().OnChanged -= OnBufferChanged;
+			_pendingClear = false;
 			if (_focusController is not null)
 			{
 				_focusController.OnLeave -= OnFocusLeave;
@@ -59,7 +60,7 @@ namespace Microsoft.Maui.Handlers
 						if (_pendingClear)
 						{
 							_pendingClear = false;
-							if (PlatformView is { } platformView && VirtualView is { } view)
+							if (((IPlatformViewHandler)this).PlatformView is Gtk.TextView platformView && ((IElementHandler)this).VirtualView is IEditor view)
 								view.UpdateText(GetText(platformView.GetBuffer()));
 						}
 						return false;
@@ -108,7 +109,7 @@ namespace Microsoft.Maui.Handlers
 		// Gtk.TextView has no placeholder, so overlay a label that ignores input at the text origin.
 		void UpdatePlaceholder(IEditor editor)
 		{
-			if (PlatformView is not { } platformView)
+			if (((IPlatformViewHandler)this).PlatformView is not Gtk.TextView platformView)
 				return;
 
 			if (_placeholder is null)
@@ -149,8 +150,8 @@ namespace Microsoft.Maui.Handlers
 
 		void UpdatePlaceholderVisibility()
 		{
-			if (_placeholder is not null && PlatformView is { } platformView)
-				_placeholder.SetVisible(!string.IsNullOrEmpty(VirtualView?.Placeholder) && platformView.GetBuffer().GetCharCount() == 0);
+			if (_placeholder is not null && ((IPlatformViewHandler)this).PlatformView is Gtk.TextView platformView)
+				_placeholder.SetVisible(!string.IsNullOrEmpty((((IElementHandler)this).VirtualView as IEditor)?.Placeholder) && platformView.GetBuffer().GetCharCount() == 0);
 		}
 
 		public static void MapCharacterSpacing(IViewHandler handler, IEditor editor) =>
