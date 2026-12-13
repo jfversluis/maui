@@ -116,9 +116,10 @@ namespace Microsoft.AspNetCore.Components.WebView.Maui
 				}
 				else
 				{
-					// The native context must outlive managed teardown, so it is released afterwards.
+					// The native context must outlive managed teardown, so it is released afterwards,
+					// on the GTK main loop: WebKit objects must not be unreferenced from other threads.
 					disposalTask
-						.ContinueWith(_ => webContext?.Dispose(), TaskScheduler.Default)
+						.ContinueWith(_ => ReleaseOnMainLoop(webContext), TaskScheduler.Default)
 						.FireAndForget(_logger);
 				}
 
@@ -195,6 +196,18 @@ namespace Microsoft.AspNetCore.Components.WebView.Maui
 			response.SetContentType(headers.TryGetValue("Content-Type", out var contentType) ? contentType : "application/octet-stream");
 			response.SetStatus((uint)statusCode, statusMessage);
 			request.FinishWithResponse(response);
+		}
+
+		static void ReleaseOnMainLoop(WebKit.WebContext? webContext)
+		{
+			if (webContext is null)
+				return;
+
+			GLib.Functions.IdleAdd(GLib.Constants.PRIORITY_DEFAULT, () =>
+			{
+				webContext.Dispose();
+				return false;
+			});
 		}
 
 		internal static string RemoveQueryAndFragment(string uri)
