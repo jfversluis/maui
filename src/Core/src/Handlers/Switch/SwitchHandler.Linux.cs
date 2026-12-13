@@ -4,7 +4,14 @@ namespace Microsoft.Maui.Handlers
 {
 	public partial class SwitchHandler : ViewHandler<ISwitch, Gtk.Switch>
 	{
-		protected override Gtk.Switch CreatePlatformView() => Gtk.Switch.New();
+		protected override Gtk.Switch CreatePlatformView()
+		{
+			var platformView = Gtk.Switch.New();
+			// GTK stretches the track across the whole allocation; keep its natural size like the other platforms.
+			platformView.SetHalign(Gtk.Align.Start);
+			platformView.SetValign(Gtk.Align.Center);
+			return platformView;
+		}
 
 		protected override void ConnectHandler(Gtk.Switch platformView)
 		{
