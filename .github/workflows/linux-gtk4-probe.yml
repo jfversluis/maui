@@ -1,0 +1,67 @@
+name: linux-gtk4-probe
+on:
+  push:
+    branches: [linux-gtk4-ci-probe]
+  workflow_dispatch:
+jobs:
+  linux-x64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost && df -h /
+      - run: bash eng/scripts/linux/install-prerequisites.sh
+      - run: bash eng/scripts/linux/install-prerequisites.sh --check
+      - name: Provision SDK, workloads and build tasks
+        run: |
+          ./build.sh -restore -build -configuration Release \
+            -projects "$PWD/Microsoft.Maui.BuildTasks.slnf" \
+            /p:SkipInitInternalTooling=true \
+            /p:IncludeIosTargetFrameworks=false /p:IncludeMacCatalystTargetFrameworks=false \
+            /p:IncludeMacOSTargetFrameworks=false /p:IncludeWindowsTargetFrameworks=false
+      - run: bash eng/scripts/linux/webkit-apparmor.sh .dotnet/dotnet
+      - run: bash eng/scripts/linux/ci.sh Release
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64-results
+          path: |
+            artifacts/TestResults/Linux
+            artifacts/log
+          if-no-files-found: warn
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Provision SDK, workloads and build tasks
+        run: .\build.cmd -restore -build -configuration Release -projects "$PWD\Microsoft.Maui.BuildTasks.slnf" /p:SkipInitInternalTooling=true
+      - name: Pack Core, Controls, Essentials, Graphics and BlazorWebView
+        run: |
+          foreach ($p in 'src/Core/src/Core.csproj','src/Controls/src/Core/Controls.Core.csproj','src/Essentials/src/Essentials.csproj','src/Graphics/src/Graphics/Graphics.csproj','src/BlazorWebView/src/Maui/Microsoft.AspNetCore.Components.WebView.Maui.csproj') {
+            .\.dotnet\dotnet pack $p -c Release /p:IncludeIosTargetFrameworks=false /p:IncludeMacCatalystTargetFrameworks=false /p:IncludeMacOSTargetFrameworks=false /p:IncludeAndroidTargetFrameworks=false
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Check net12.0-linux assets
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $fail = 0
+          Get-ChildItem artifacts/packages/Release/Shipping/*.nupkg | Where-Object { $_.Name -notmatch 'symbols' } | ForEach-Object {
+            $entries = [IO.Compression.ZipFile]::OpenRead($_.FullName).Entries.FullName
+            $linux = $entries | Where-Object { $_ -like 'lib/net12.0-linux*/*.dll' }
+            $win = $entries | Where-Object { $_ -like 'lib/net12.0-windows*/*.dll' }
+            "{0}: linux={1} windows={2}" -f $_.Name, ($linux -join ','), ($win -join ',')
+            if (-not $linux) { $fail = 1 }
+          }
+          exit $fail
+      - name: Build Controls.Sample for Windows
+        run: .\.dotnet\dotnet build src/Controls/samples/Controls.Sample/Maui.Controls.Sample.csproj -c Debug -f net12.0-windows10.0.19041.0 -bl:artifacts/log/sample-windows.binlog
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-results
+          path: |
+            artifacts/packages/Release/Shipping/*.nupkg
+            artifacts/log
+          if-no-files-found: warn
