@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Platform;
 
 namespace Microsoft.Maui.Handlers
@@ -53,9 +56,52 @@ namespace Microsoft.Maui.Handlers
 			(handler.PlatformView as Gtk.Widget)?.UpdateSelectorCss("* > trough > slider",
 				slider.ThumbColor is { } color ? $"background-color: {color.ToCssColor()}; background-image: none;" : null);
 
-		public static void MapThumbImageSource(IViewHandler handler, ISlider slider)
+		public static void MapThumbImageSource(IViewHandler handler, ISlider slider) =>
+			MapThumbImageSourceAsync(handler, slider).FireAndForget(handler);
+
+		internal static async Task MapThumbImageSourceAsync(IViewHandler handler, ISlider slider)
 		{
-			// GTK draws the slider thumb from CSS; image thumbs are not supported on Linux yet.
+			if (handler.PlatformView is not Gtk.Scale scale)
+				return;
+
+			var source = slider.ThumbImageSource;
+			if (source is null || handler.MauiContext is not { } mauiContext)
+			{
+				UpdateThumbImage(scale, null);
+				return;
+			}
+
+			var provider = mauiContext.Services.GetRequiredService<IImageSourceServiceProvider>();
+			using var result = await provider.GetRequiredImageSourceService(source).GetTextureAsync(source);
+
+			// Another update replaced the source while this one was loading.
+			if (!ReferenceEquals(source, slider.ThumbImageSource))
+				return;
+
+			UpdateThumbImage(scale, result?.Value);
+			// The thumb size changes the scale's height after the initial layout.
+			slider.InvalidateMeasure();
+		}
+
+		static void UpdateThumbImage(Gtk.Scale scale, Gdk.Texture? texture)
+		{
+			string? thumbCss = null;
+			string? scaleCss = null;
+			using var png = texture?.SaveToPngBytes();
+			if (texture is not null && png?.GetSize() is > 0 and var size)
+			{
+				var data = System.Convert.ToBase64String(png.GetRegionSpan<byte>(0, size));
+				var width = texture.GetWidth();
+				var height = texture.GetHeight();
+				// GTK draws the thumb as a CSS node, so the image becomes its background. The thumb
+				// overflows the thin trough, so the scale's padding reserves room for its height.
+				thumbCss = string.Create(CultureInfo.InvariantCulture,
+					$"background-color: transparent; background-image: url(\"data:image/png;base64,{data}\"); background-size: {width}px {height}px; background-position: center; background-repeat: no-repeat; min-width: {width}px; min-height: {height}px; margin: -{height / 2}px 0; border: none; border-radius: 0; box-shadow: none; outline: none;");
+				scaleCss = string.Create(CultureInfo.InvariantCulture, $"padding-top: {height / 2}px; padding-bottom: {height / 2}px;");
+			}
+
+			scale.UpdateSelectorCss("* > trough > slider", thumbCss);
+			scale.UpdateCss(scaleCss);
 		}
 
 		static void UpdateRange(IViewHandler handler, ISlider slider)
