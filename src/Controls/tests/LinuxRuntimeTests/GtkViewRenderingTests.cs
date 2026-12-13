@@ -132,6 +132,83 @@ public class GtkViewRenderingTests(ITestOutputHelper output)
 	}
 
 	[GtkRuntimeFact]
+	public void RunningActivityIndicator_KeepsBackgroundUnrotated_WhileIconSpins()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		const int width = 240, height = 40;
+		var indicator = new ActivityIndicator { IsRunning = true, BackgroundColor = Colors.Yellow, Color = Colors.Black };
+		var widget = (Gtk.Widget)indicator.ToPlatform(new MauiContext(app.Services));
+		using var root = Gtk.Fixed.New();
+		root.Put(widget, 0, 0);
+		using var window = Gtk.Window.New();
+		window.SetChild(root);
+		window.SetDefaultSize(width, height);
+		((IView)indicator).Measure(width, height);
+		indicator.Handler!.PlatformArrange(new Rect(0, 0, width, height));
+		// Only a MAUI layout panel positions and sizes its children, so size the widget the way an embedding GTK container would.
+		widget.SetSizeRequest(width, height);
+		window.Present();
+
+		try
+		{
+			using var paintable = Gtk.WidgetPaintable.New(root);
+			var bounds = Graphene.Rect.Alloc();
+			bounds.Init(0, 0, width, height);
+			var frames = new HashSet<string>();
+			var rotatedFrames = 0;
+			var samples = 0;
+			var timer = Stopwatch.StartNew();
+			while (timer.Elapsed < TimeSpan.FromSeconds(1.5))
+			{
+				GtkTestMainLoop.Iterate();
+				using var snapshot = Gtk.Snapshot.New();
+				paintable.Snapshot(snapshot, width, height);
+				var node = snapshot.ToNode();
+				var renderer = root.GetNative()?.GetRenderer();
+				if (node is null || renderer is null)
+					continue;
+				using var texture = renderer.RenderTexture(node, bounds);
+				if (texture.GetWidth() != width || texture.GetHeight() != height)
+					continue;
+				var pixels = new byte[width * height * 4];
+				GtkTestTexture.Download(texture, pixels, (nuint)(width * 4));
+				if (!IsYellow(pixels, width, 2, 2) || !IsYellow(pixels, width, width - 3, height - 3) ||
+					!IsYellow(pixels, width, 2, height - 3) || !IsYellow(pixels, width, width - 3, 2))
+				{
+					if (rotatedFrames++ == 0)
+						SaveArtifact(texture, "activityindicator-rotated-background.png");
+				}
+				var iconRows = Enumerable.Range(height / 2 - 8, 16)
+					.Select(y => Convert.ToHexString(pixels, (y * width + width / 2 - 8) * 4, 16 * 4));
+				frames.Add(string.Concat(iconRows));
+				samples++;
+				Thread.Sleep(20);
+			}
+
+			output.WriteLine($"samples={samples}, distinct icon frames={frames.Count}, rotated background frames={rotatedFrames}");
+			Assert.True(samples >= 10, $"Only {samples} frames were rendered.");
+			Assert.Equal(0, rotatedFrames);
+			Assert.True(frames.Count > 1, "The running ActivityIndicator icon did not animate.");
+		}
+		finally
+		{
+			window.SetChild(null);
+			window.Destroy();
+			indicator.Handler?.DisconnectHandler();
+			root.Remove(widget);
+			widget.Dispose();
+		}
+
+		static bool IsYellow(byte[] pixels, int width, int x, int y)
+		{
+			var offset = (y * width + x) * 4;
+			return pixels[offset] < 40 && pixels[offset + 1] > 215 && pixels[offset + 2] > 215 && pixels[offset + 3] > 240;
+		}
+	}
+
+	[GtkRuntimeFact]
 	public void LetterSpacingAndBorderWidth_ParseInCultureWithCommaDecimalsAndUnicodeMinus()
 	{
 		Gtk.Module.Initialize();
