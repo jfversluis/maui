@@ -40,8 +40,10 @@ public class GtkLayoutPanelChildVisibilityTests
 		}
 	}
 
-	[GtkRuntimeFact]
-	public void UnarrangedChild_IsAllocatedAtLeastItsMinimumSize()
+	[GtkRuntimeTheory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void Child_IsAllocatedAtLeastItsMinimumSize(bool arrangedBelowMinimum)
 	{
 		Gtk.Module.Initialize();
 
@@ -56,6 +58,8 @@ public class GtkLayoutPanelChildVisibilityTests
 		try
 		{
 			panel.AddChild(child);
+			if (arrangedBelowMinimum)
+				panel.SetChildBounds(child, 0, 0, 5, 3);
 			panel.QueueAllocate();
 			var frames = 0;
 			// Stay below the frames after which the panel reveals children it never arranged.
