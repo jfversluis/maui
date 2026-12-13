@@ -113,6 +113,20 @@ namespace Microsoft.Maui.Controls.Platform
 				dialog.SetDefaultSize(400, -1);
 				dialog.AddCssClass("dialog");
 
+				// Like native GTK dialogs, Escape dismisses with the cancel result.
+				var keyController = Gtk.EventControllerKey.New();
+				// Capture phase, so a focused prompt entry doesn't consume the key first.
+				keyController.SetPropagationPhase(Gtk.PropagationPhase.Capture);
+				keyController.OnKeyPressed += (_, args) =>
+				{
+					if (args.Keyval != Gdk.Constants.KEY_Escape)
+						return false;
+
+					dialog.Close();
+					return true;
+				};
+				dialog.AddController(keyController);
+
 				var content = Gtk.Box.New(Gtk.Orientation.Vertical, 12);
 				content.SetMarginTop(20);
 				content.SetMarginBottom(20);
