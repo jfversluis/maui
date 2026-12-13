@@ -25,6 +25,8 @@ namespace Microsoft.Maui.Handlers
 #if __ANDROID__ || __IOS__ || MACCATALYST
 			// Android/iOS do not respect both properties independently, so we handle Visibility explicitly
 			[nameof(IActivityIndicator.Visibility)] = MapIsRunning,
+#elif LINUX
+			[nameof(IActivityIndicator.Visibility)] = MapVisibilityAndIsRunning,
 #endif
 #if WINDOWS
 			[nameof(IActivityIndicator.Width)] = MapWidth,
