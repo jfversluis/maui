@@ -44,17 +44,7 @@ stages:
     - ${{ else }}:
       - bash: bash eng/scripts/linux/install-prerequisites.sh --check
         displayName: Check the agent image has GTK4, WebKitGTK and isolated display
-    - bash: |
-        set -euo pipefail
-        # Android stays enabled so provisioning installs the android workload:
-        # the MAUI templates also target Android, so 'dotnet new maui' needs it to restore.
-        ./build.sh -restore -build -configuration Release \
-          -projects "$PWD/Microsoft.Maui.BuildTasks.slnf" \
-          /p:SkipInitInternalTooling=true \
-          /p:IncludeIosTargetFrameworks=false \
-          /p:IncludeMacCatalystTargetFrameworks=false \
-          /p:IncludeMacOSTargetFrameworks=false \
-          /p:IncludeWindowsTargetFrameworks=false
+    - bash: bash eng/scripts/linux/provision.sh Release
       displayName: Provision pinned SDK, workloads and build tasks
     - bash: bash eng/scripts/linux/webkit-apparmor.sh .dotnet/dotnet
       displayName: Allow WebKit sandbox user namespaces
