@@ -136,34 +136,62 @@ namespace Microsoft.Maui.Platform
 			if (handler.MauiContext is not { } mauiContext)
 				return;
 
+			var events = imageSource as IImageSourcePartEvents;
+			events?.LoadingStarted();
+
+			// Reporting the start runs app code, which may have changed the source; that started its own load.
+			if (SourceManager.Token != token || source != imageSource.Source)
+				return;
+
 			imageSource.UpdateIsLoading(true);
+
+			// CompleteLoad ends the current load, so whether this load is still current is tracked here.
+			var isCurrent = true;
 			try
 			{
 				var provider = mauiContext.Services.GetRequiredService<IImageSourceServiceProvider>();
 				var service = provider.GetRequiredImageSourceService(source);
 				var result = await service.GetTextureAsync(source, 1, token);
 
-				if (SourceManager.Token != token)
+				if (SourceManager.Token != token || source != imageSource.Source)
 				{
+					isCurrent = false;
 					result?.Dispose();
+					events?.LoadingCompleted(false);
 					return;
 				}
 
 				Setter.SetImageSource(result?.Value);
 				SourceManager.CompleteLoad(result, token);
+				imageSource.UpdateIsLoading(false);
+				isCurrent = false;
+				events?.LoadingCompleted(true);
 			}
 			catch (OperationCanceledException) when (token.IsCancellationRequested)
 			{
+				isCurrent = false;
+				events?.LoadingCompleted(false);
 			}
 			catch (Exception ex)
 			{
 				mauiContext.CreateLogger<ImageSourcePartLoader>()?.LogWarning(ex, "Unable to load the image source.");
-				if (SourceManager.Token == token)
+				isCurrent = SourceManager.Token == token && source == imageSource.Source;
+				if (isCurrent)
+				{
 					Setter.SetImageSource(null);
+					SourceManager.CompleteLoad(null, token);
+					imageSource.UpdateIsLoading(false);
+					isCurrent = false;
+					events?.LoadingFailed(ex);
+				}
+				else
+				{
+					events?.LoadingCompleted(false);
+				}
 			}
 			finally
 			{
-				if (SourceManager.Token == token)
+				if (isCurrent)
 					imageSource.UpdateIsLoading(false);
 			}
 		}
