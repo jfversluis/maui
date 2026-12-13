@@ -255,6 +255,14 @@ public class ShellNavigationBarRuntimeTests
 				await WaitUntil(() => bar.OverflowVisible, "toolbar-secondary");
 				save.Text = "Store";
 				await WaitUntil(() => bar.PrimaryItems.Count == 1 && bar.PrimaryItems[0].GetLabel() == "Store", "toolbar-item-text");
+				save.BadgeText = "3";
+				await WaitUntil(() => NavBar.Badge(bar.PrimaryItems[0]) is { } badge && badge.GetVisible() && badge.GetText() == "3", "toolbar-badge");
+				Assert.True(NavBar.Badge(bar.PrimaryItems[0])!.ComputeBounds(bar.PrimaryItems[0], out var badgeBounds) && badgeBounds.GetWidth() >= 8,
+					"The badge is not laid out on its toolbar button.");
+				save.BadgeText = "";
+				await WaitUntil(() => NavBar.Badge(bar.PrimaryItems[0]) is { } dot && dot.GetVisible() && dot.GetText() == "", "toolbar-badge-dot");
+				save.BadgeText = null;
+				await WaitUntil(() => NavBar.Badge(bar.PrimaryItems[0]) is { } hidden && !hidden.GetVisible(), "toolbar-badge-hidden");
 				itemsPage.ToolbarItems.Clear();
 				await WaitUntil(() => bar.PrimaryItems.Count == 0 && !bar.OverflowVisible, "toolbar-cleared");
 				await section.Navigation.PopAsync(false);
@@ -366,6 +374,16 @@ public class ShellNavigationBarRuntimeTests
 		{
 			widget.GetColor(out var color);
 			return (color.Red, color.Blue);
+		}
+
+		public static Gtk.Label? Badge(Gtk.Button button)
+		{
+			for (var child = (button.GetChild() as Gtk.Overlay)?.GetFirstChild(); child != null; child = child.GetNextSibling())
+			{
+				if (child is Gtk.Label label && label.HasCssClass("maui-toolbar-badge"))
+					return label;
+			}
+			return null;
 		}
 
 		public List<Gtk.Button> PrimaryItems

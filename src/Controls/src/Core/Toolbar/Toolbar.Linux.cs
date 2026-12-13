@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.Controls.Platform;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 
@@ -20,7 +21,7 @@ namespace Microsoft.Maui.Controls
 		Gtk.Box? _overflowBox;
 		Gtk.Widget? _defaultTitleWidget;
 		Gtk.Widget? _titleViewWidget;
-		readonly List<Gtk.Button> _itemButtons = new();
+		readonly List<(ToolbarItem Item, Gtk.Button Button)> _itemButtons = new();
 		CancellationTokenSource? _iconsCts;
 
 		partial void OnHandlerChanging(IElementHandler oldHandler, IElementHandler newHandler)
@@ -171,7 +172,7 @@ namespace Microsoft.Maui.Controls
 			var css = GetIconColorCss();
 			_backButton?.UpdateCss(css, "ToolbarIconColor");
 			_overflowButton?.UpdateCss(css, "ToolbarIconColor");
-			foreach (var button in _itemButtons)
+			foreach (var (_, button) in _itemButtons)
 				button.UpdateCss(css, "ToolbarIconColor");
 		}
 
@@ -242,8 +243,9 @@ namespace Microsoft.Maui.Controls
 				}
 				else
 				{
+					ToolbarItemBadge.Update(button, item);
 					_itemsBox.Append(button);
-					_itemButtons.Add(button);
+					_itemButtons.Add((item, button));
 				}
 			}
 
@@ -327,6 +329,16 @@ namespace Microsoft.Maui.Controls
 			if (e.PropertyName == nameof(ToolbarItem.IsVisible) && sender is ToolbarItem visibilityItem)
 			{
 				RefreshToolbarItemVisibility(visibilityItem);
+				return;
+			}
+
+			if (e.PropertyName is nameof(ToolbarItem.BadgeText) or nameof(ToolbarItem.BadgeColor) or nameof(ToolbarItem.BadgeTextColor))
+			{
+				foreach (var (item, button) in _itemButtons)
+				{
+					if (ReferenceEquals(item, sender))
+						ToolbarItemBadge.Update(button, item);
+				}
 				return;
 			}
 

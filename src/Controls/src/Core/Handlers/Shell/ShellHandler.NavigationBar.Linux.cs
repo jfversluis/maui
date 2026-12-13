@@ -8,6 +8,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows.Input;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Platform;
 using Microsoft.Maui.Platform;
 
 namespace Microsoft.Maui.Controls.Handlers;
@@ -474,7 +475,8 @@ public partial class ShellHandler
 		if (_toolbarItemsSignature != null && signature.SequenceEqual(_toolbarItemsSignature))
 		{
 			foreach (var (item, button) in _toolbarItemButtons)
-				return;
+				ToolbarItemBadge.Update(button, item);
+			return;
 		}
 		ClearToolbarItems();
 		_toolbarItemsSignature = signature;
@@ -493,6 +495,7 @@ public partial class ShellHandler
 			}
 			else
 			{
+				ToolbarItemBadge.Update(button, item);
 				_toolbarItemsBox.Append(button);
 			}
 			_toolbarItemButtons.Add((item, button));
