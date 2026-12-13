@@ -108,9 +108,9 @@ namespace Microsoft.Maui.Platform
 			var semantics = view.Semantics;
 			if (semantics is null)
 			{
-				platformView.ResetProperty(Gtk.AccessibleProperty.Description);
+				platformView.SetAccessibleText(Gtk.AccessibleProperty.Description, null);
 				if (GtkRuntime.SupportsAccessibleHelpText)
-					platformView.ResetProperty(Gtk.AccessibleProperty.HelpText);
+					platformView.SetAccessibleText(Gtk.AccessibleProperty.HelpText, null);
 				platformView.SetHeading(false);
 				return;
 			}

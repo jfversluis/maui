@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -7,13 +8,21 @@ internal static partial class AccessibilityExtensions
 {
 	static readonly ConditionalWeakTable<Gtk.Widget, OriginalAccessibleRole> s_originalRoles = new();
 
+	// GTK has no public getter for accessible properties, so the applied text is
+	// recorded to let callers read back what was handed to the accessibility tree.
+	static readonly ConditionalWeakTable<Gtk.Widget, Dictionary<Gtk.AccessibleProperty, string>> s_accessibleText = new();
+
 	internal static void SetAccessibleText(this Gtk.Widget widget, Gtk.AccessibleProperty property, string? value)
 	{
 		if (string.IsNullOrWhiteSpace(value))
 		{
 			widget.ResetProperty(property);
+			if (s_accessibleText.TryGetValue(widget, out var applied))
+				applied.Remove(property);
 			return;
 		}
+
+		s_accessibleText.GetOrCreateValue(widget)[property] = value;
 
 		using var nativeValue = new GObject.Value(value);
 		var properties = property;
@@ -28,6 +37,9 @@ internal static partial class AccessibilityExtensions
 				nativeValue.Handle.DangerousGetHandle());
 		}
 	}
+
+	internal static string? GetAccessibleText(this Gtk.Widget widget, Gtk.AccessibleProperty property) =>
+		s_accessibleText.TryGetValue(widget, out var applied) && applied.TryGetValue(property, out var value) ? value : null;
 
 	internal static void SetHeading(this Gtk.Widget widget, bool isHeading)
 	{
