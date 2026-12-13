@@ -168,7 +168,22 @@ public partial class LayoutPanel
 					transform = null;
 				}
 
-				child.Allocate(Math.Max(1, (int)bounds.Width), Math.Max(1, (int)bounds.Height), -1, transform);
+				var childWidth = (int)bounds.Width;
+				var childHeight = (int)bounds.Height;
+				if ((childWidth <= 0 || childHeight <= 0) && s_heldOpacity.TryGetValue(child, out _))
+				{
+					// Not arranged yet, so the child is transparent. GTK rejects allocations below a
+					// widget's CSS minimum and logs negative inner sizes, so use the minimum instead.
+					child.Measure(Gtk.Orientation.Horizontal, -1, out int minW, out _, out _, out _);
+					child.Measure(Gtk.Orientation.Vertical, -1, out int minH, out _, out _, out _);
+					childWidth = Math.Max(childWidth, minW);
+					childHeight = Math.Max(childHeight, minH);
+				}
+
+				childWidth = Math.Max(1, childWidth);
+				childHeight = Math.Max(1, childHeight);
+
+				child.Allocate(childWidth, childHeight, -1, transform);
 			}
 			else
 			{

@@ -41,6 +41,51 @@ public class GtkLayoutPanelChildVisibilityTests
 	}
 
 	[GtkRuntimeFact]
+	public void UnarrangedChild_IsAllocatedAtLeastItsMinimumSize()
+	{
+		Gtk.Module.Initialize();
+
+		using var window = Gtk.Window.New();
+		using var panel = LayoutPanel.NewWithProperties([]);
+		var child = Gtk.Entry.New();
+		window.SetDefaultSize(320, 240);
+		window.SetChild(panel);
+		window.Present();
+		Pump();
+
+		try
+		{
+			panel.AddChild(child);
+			panel.QueueAllocate();
+			var frames = 0;
+			// Stay below the frames after which the panel reveals children it never arranged.
+			panel.AddTickCallback((_, _) => ++frames < 2);
+			var deadline = DateTime.UtcNow.AddSeconds(5);
+			while (frames < 2 && DateTime.UtcNow < deadline)
+			{
+				Pump();
+				Thread.Sleep(10);
+			}
+
+			Assert.True(frames >= 2, "The panel was not laid out.");
+			Assert.True(child.ComputeBounds(panel, out var allocation));
+
+			// Allocating below the CSS minimum makes GTK log negative sizes for the inner text.
+			child.Measure(Gtk.Orientation.Horizontal, -1, out var minWidth, out _, out _, out _);
+			child.Measure(Gtk.Orientation.Vertical, -1, out var minHeight, out _, out _, out _);
+			Assert.True(minWidth > 1);
+			Assert.True(allocation.GetWidth() >= minWidth, $"width {allocation.GetWidth()} < minimum {minWidth}");
+			Assert.True(allocation.GetHeight() >= minHeight, $"height {allocation.GetHeight()} < minimum {minHeight}");
+			Assert.True(child.GetWidth() >= 0 && child.GetHeight() >= 0, $"content {child.GetWidth()}x{child.GetHeight()}");
+		}
+		finally
+		{
+			panel.RemoveChild(child);
+			window.Destroy();
+		}
+	}
+
+	[GtkRuntimeFact]
 	public void OpacitySetWhileUnarranged_IsAppliedWhenArranged()
 	{
 		Gtk.Module.Initialize();
