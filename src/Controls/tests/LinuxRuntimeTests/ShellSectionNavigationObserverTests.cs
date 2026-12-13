@@ -2,7 +2,7 @@ using Microsoft.Maui.Controls;
 
 namespace Microsoft.Maui.Controls.LinuxRuntimeTests;
 
-[Collection("Shell navigation")]
+[Collection("GTK runtime")]
 public class ShellSectionNavigationObserverTests
 {
 	[Fact]

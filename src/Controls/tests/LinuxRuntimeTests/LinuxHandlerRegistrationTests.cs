@@ -7,7 +7,7 @@ using MauiBlazorWebView = Microsoft.AspNetCore.Components.WebView.Maui.BlazorWeb
 
 namespace Microsoft.Maui.Controls.LinuxRuntimeTests;
 
-[Collection("MAUI app builder")]
+[Collection("GTK runtime")]
 public sealed class LinuxHandlerRegistrationTests
 {
 	[Theory]

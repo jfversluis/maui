@@ -36,6 +36,47 @@ internal static class GtkTestMainLoop
 		return new ContextOwnership();
 	}
 
+	/// <summary>
+	/// Makes the current thread own GLib's default main context until the scope is disposed,
+	/// without dispatching anything when the scope ends.
+	/// </summary>
+	/// <remarks>
+	/// The .NET finalizer briefly owns the default context while GirCore releases a wrapped GObject
+	/// inline through <c>g_main_context_invoke</c>, so acquisition retries until that release ends.
+	/// </remarks>
+	public static IDisposable AcquireDefaultContext()
+	{
+		var deadline = Environment.TickCount64 + 10_000;
+		// SAFETY: Null selects GLib's process-owned default context.
+		while (!unsafe (g_main_context_acquire(0)))
+		{
+			if (Environment.TickCount64 > deadline)
+				throw new InvalidOperationException("Another thread kept the GLib default main context for 10 seconds.");
+
+			Thread.Sleep(1);
+		}
+
+		return new ContextAcquisition();
+	}
+
+	sealed class ContextAcquisition : IDisposable
+	{
+		bool _disposed;
+
+		public void Dispose()
+		{
+			if (_disposed)
+				return;
+
+			_disposed = true;
+			// SAFETY: This thread acquired the default context in AcquireDefaultContext.
+			unsafe
+			{
+				g_main_context_release(0);
+			}
+		}
+	}
+
 	sealed class ContextOwnership : IDisposable
 	{
 		bool _disposed;

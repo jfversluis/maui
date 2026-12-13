@@ -12,6 +12,11 @@ internal static class GtkTestTexture
 			(nuint)data.Length < checked(stride * (nuint)texture.GetHeight()))
 			throw new ArgumentException("The pixel buffer must cover every texture row.", nameof(data));
 
+		// GL textures download through g_main_context_invoke on the default context and spin until it
+		// runs. GLib only runs it inline for the context owner, so own the context for the download
+		// instead of spinning forever when this thread is not driving a main loop.
+		using var ownership = GtkTestMainLoop.AcquireDefaultContext();
+
 		// SAFETY: The checked buffer covers all rows at the requested stride.
 		// The marshaller pins it and KeepAlive retains the native texture across the call.
 		unsafe

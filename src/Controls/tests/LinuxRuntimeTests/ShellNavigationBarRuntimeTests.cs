@@ -5,7 +5,7 @@ using Microsoft.Maui.Hosting;
 
 namespace Microsoft.Maui.Controls.LinuxRuntimeTests;
 
-[Collection("Shell navigation")]
+[Collection("GTK runtime")]
 public class ShellNavigationBarRuntimeTests
 {
 	[GtkRuntimeFact]
