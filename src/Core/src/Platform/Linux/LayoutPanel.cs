@@ -172,9 +172,9 @@ public partial class LayoutPanel
 				// internal children negative sizes and fail measure assertions. Like GTK's own
 				// containers, never allocate below the minimum (unarranged children are transparent).
 				child.Measure(Gtk.Orientation.Horizontal, -1, out int minW, out _, out _, out _);
-				var childWidth = Math.Max(Math.Max(1, minW), (int)bounds.Width);
+				var childWidth = Math.Max(minW, (int)bounds.Width);
 				child.Measure(Gtk.Orientation.Vertical, childWidth, out int minH, out _, out _, out _);
-				var childHeight = Math.Max(Math.Max(1, minH), (int)bounds.Height);
+				var childHeight = Math.Max(minH, (int)bounds.Height);
 
 				child.Allocate(childWidth, childHeight, -1, transform);
 			}

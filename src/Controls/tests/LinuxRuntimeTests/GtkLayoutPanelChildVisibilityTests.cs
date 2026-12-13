@@ -90,6 +90,45 @@ public class GtkLayoutPanelChildVisibilityTests
 	}
 
 	[GtkRuntimeFact]
+	public void ChildArrangedWithZeroHeight_IsNotDrawnAsAOnePixelLine()
+	{
+		Gtk.Module.Initialize();
+
+		using var window = Gtk.Window.New();
+		using var panel = LayoutPanel.NewWithProperties([]);
+		// Like an unsized BoxView, which every platform measures and arranges at zero height.
+		var child = Gtk.DrawingArea.New();
+		window.SetDefaultSize(320, 240);
+		window.SetChild(panel);
+		window.Present();
+		Pump();
+
+		try
+		{
+			panel.AddChild(child);
+			panel.SetChildBounds(child, 0, 20, 300, 0);
+			panel.QueueAllocate();
+			var frames = 0;
+			panel.AddTickCallback((_, _) => ++frames < 2);
+			var deadline = DateTime.UtcNow.AddSeconds(5);
+			while (frames < 2 && DateTime.UtcNow < deadline)
+			{
+				Pump();
+				Thread.Sleep(10);
+			}
+
+			Assert.True(frames >= 2, "The panel was not laid out.");
+			Assert.Equal(300, child.GetWidth());
+			Assert.Equal(0, child.GetHeight());
+		}
+		finally
+		{
+			panel.RemoveChild(child);
+			window.Destroy();
+		}
+	}
+
+	[GtkRuntimeFact]
 	public void OpacitySetWhileUnarranged_IsAppliedWhenArranged()
 	{
 		Gtk.Module.Initialize();
