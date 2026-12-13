@@ -13,27 +13,30 @@ namespace Microsoft.Maui.Handlers
 		protected override void ConnectHandler(Gtk.SearchEntry platformView)
 		{
 			base.ConnectHandler(platformView);
-			platformView.OnSearchChanged += OnSearchChanged;
+			// 'search-changed' is debounced and gtk_editable_set_text emits 'changed' for the
+			// transient empty text. Property notifications are immediate and frozen during
+			// set_text, so 'notify::text' reports each change once, with its final text.
+			platformView.OnNotify += OnNotify;
 			platformView.OnActivate += OnActivate;
 		}
 
 		protected override void DisconnectHandler(Gtk.SearchEntry platformView)
 		{
-			platformView.OnSearchChanged -= OnSearchChanged;
+			platformView.OnNotify -= OnNotify;
 			platformView.OnActivate -= OnActivate;
 			base.DisconnectHandler(platformView);
 		}
 
-		void OnSearchChanged(Gtk.SearchEntry sender, System.EventArgs args)
+		void OnNotify(GObject.Object sender, GObject.Object.NotifySignalArgs args)
 		{
-			if (_updatingText || VirtualView is not { } searchBar)
+			if (_updatingText || args.Pspec.GetName() != "text" || VirtualView is not { } searchBar || PlatformView is not { } platformView)
 				return;
 
-			var text = sender.GetText();
+			var text = platformView.GetText();
 			if (searchBar.MaxLength >= 0 && text.Length > searchBar.MaxLength)
 			{
 				text = text[..searchBar.MaxLength];
-				SetText(sender, text);
+				SetText(platformView, text);
 			}
 			searchBar.UpdateText(text);
 		}
