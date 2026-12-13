@@ -75,6 +75,7 @@ public static partial class AppHostBuilderExtensions
 		DependencyService.SetToInitialized();
 
 #pragma warning disable CS0612 // Type or member is obsolete
+		DependencyService.Register<ResourcesProvider>();
 		DependencyService.Register<FontNamedSizeService>();
 #pragma warning restore CS0612 // Type or member is obsolete
 #endif

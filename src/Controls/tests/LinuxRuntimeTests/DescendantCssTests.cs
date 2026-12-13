@@ -85,6 +85,27 @@ public class DescendantCssTests(ITestOutputHelper output)
 		}
 	}
 
+#pragma warning disable CS0612 // The gallery and existing apps still use Device.Styles.
+	[GtkRuntimeFact]
+	public void DeviceStyles_UseDistinctNamedSizes()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var mauiApp = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var application = new Application();
+		Label title = new() { Style = Device.Styles.TitleStyle }, subtitle = new() { Style = Device.Styles.SubtitleStyle },
+			body = new() { Style = Device.Styles.BodyStyle }, caption = new() { Style = Device.Styles.CaptionStyle };
+		var page = new ContentPage { Content = new VerticalStackLayout { title, subtitle, body, caption } };
+		page.Parent = application;
+
+		output.WriteLine($"title {title.FontSize}, subtitle {subtitle.FontSize}, body {body.FontSize}, caption {caption.FontSize}");
+		Assert.True(title.FontSize > subtitle.FontSize);
+		Assert.True(subtitle.FontSize > body.FontSize);
+		Assert.True(body.FontSize > caption.FontSize);
+		Assert.Equal(FontAttributes.Bold, title.FontAttributes);
+	}
+#pragma warning restore CS0612
+
 	static Gtk.Widget? FindDescendant(Gtk.Widget widget, string cssName)
 	{
 		for (var child = widget.GetFirstChild(); child is not null; child = child.GetNextSibling())
