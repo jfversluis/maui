@@ -9,12 +9,45 @@ namespace Microsoft.Maui.Handlers
 		Gtk.StringList? _items;
 		bool _hasPlaceholder;
 		bool _updatingSelection;
+		float _xalign;
 
 		protected override Gtk.DropDown CreatePlatformView()
 		{
 			_items = Gtk.StringList.New(Array.Empty<string>());
 			_hasPlaceholder = false;
-			return Gtk.DropDown.New(_items, null);
+			var dropDown = Gtk.DropDown.New(_items, null);
+
+			// Keep GTK's default factory (with its selection checkmark) for the popup list and
+			// use an alignable label for the selected item shown in the button.
+			dropDown.SetListFactory(dropDown.GetFactory());
+			dropDown.SetFactory(CreateButtonFactory());
+			return dropDown;
+		}
+
+		Gtk.SignalListItemFactory CreateButtonFactory()
+		{
+			var factory = Gtk.SignalListItemFactory.New();
+			factory.OnSetup += OnButtonItemSetup;
+			factory.OnBind += OnButtonItemBind;
+			return factory;
+		}
+
+		void OnButtonItemSetup(Gtk.SignalListItemFactory sender, Gtk.SignalListItemFactory.SetupSignalArgs args)
+		{
+			var label = Gtk.Label.New(null);
+			label.SetXalign(_xalign);
+			label.SetEllipsize(Pango.EllipsizeMode.End);
+			// The theme colours the dropdown button, so the label needs the text colour itself.
+			if (((IElementHandler)this).VirtualView is IPicker picker)
+				label.UpdateTextColor(picker);
+			((Gtk.ListItem)args.Object).SetChild(label);
+		}
+
+		static void OnButtonItemBind(Gtk.SignalListItemFactory sender, Gtk.SignalListItemFactory.BindSignalArgs args)
+		{
+			var listItem = (Gtk.ListItem)args.Object;
+			if (listItem.GetChild() is Gtk.Label label)
+				label.SetText((listItem.GetItem() as Gtk.StringObject)?.GetString() ?? string.Empty);
 		}
 
 		protected override void ConnectHandler(Gtk.DropDown platformView)
@@ -88,16 +121,30 @@ namespace Microsoft.Maui.Handlers
 		public static void MapFont(IPickerHandler handler, IPicker view) =>
 			handler.PlatformView?.UpdateFont(view, handler.GetRequiredService<IFontManager>());
 
-		public static void MapTextColor(IPickerHandler handler, IPicker view) =>
-			handler.PlatformView?.UpdateTextColor(view);
+		public static void MapTextColor(IPickerHandler handler, IPicker view)
+		{
+			if (handler is PickerHandler { PlatformView: { } dropDown } pickerHandler)
+				dropDown.SetFactory(pickerHandler.CreateButtonFactory());
+		}
 
-		public static void MapHorizontalTextAlignment(IPickerHandler handler, IPicker view) =>
-			handler.PlatformView?.UpdateCss(view.HorizontalTextAlignment switch
+		public static void MapHorizontalTextAlignment(IPickerHandler handler, IPicker view)
+		{
+			if (handler is not PickerHandler { PlatformView: { } dropDown } pickerHandler)
+				return;
+
+			var xalign = view.HorizontalTextAlignment switch
 			{
-				TextAlignment.Center => "text-align: center;",
-				TextAlignment.End => "text-align: right;",
-				_ => null,
-			});
+				TextAlignment.Center => 0.5f,
+				TextAlignment.End => 1f,
+				_ => 0f,
+			};
+			if (pickerHandler._xalign == xalign)
+				return;
+
+			// The button's label is created by the factory, so replace it to apply the alignment.
+			pickerHandler._xalign = xalign;
+			dropDown.SetFactory(pickerHandler.CreateButtonFactory());
+		}
 
 		public static void MapVerticalTextAlignment(IPickerHandler handler, IPicker view) =>
 			handler.PlatformView?.SetValign(view.VerticalTextAlignment.ToGtkAlign());

@@ -75,13 +75,51 @@ public class DescendantCssTests(ITestOutputHelper output)
 		window.Present();
 		try
 		{
-			Assert.True(RendersBlue(native, name), $"{name} did not render its blue color.");
+			Assert.True(RendersBlue(native, name, out _), $"{name} did not render its blue color.");
 		}
 		finally
 		{
 			window.SetChild(null);
 			window.Destroy();
 			view.Handler?.DisconnectHandler();
+		}
+	}
+
+	[GtkRuntimeTheory]
+	[InlineData(TextAlignment.Start)]
+	[InlineData(TextAlignment.Center)]
+	[InlineData(TextAlignment.End)]
+	public void PickerHorizontalTextAlignment_MovesSelectedText(TextAlignment alignment)
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var picker = new Picker { TextColor = Colors.Blue, ItemsSource = new[] { "WWW" }, SelectedIndex = 0 };
+		var native = (Gtk.Widget)picker.ToPlatform(new MauiContext(app.Services));
+		native.SetSizeRequest(400, -1);
+		using var window = Gtk.Window.New();
+		window.SetChild(native);
+		window.Present();
+		try
+		{
+			// Alignment set after the selected item is shown must also move it.
+			picker.HorizontalTextAlignment = alignment;
+			Assert.True(RendersBlue(native, $"picker {alignment}", out var x), "The picker text was not rendered.");
+			var position = x / native.GetWidth();
+			output.WriteLine($"{alignment}: text centre at {position:P0} of the width");
+			var (min, max) = alignment switch
+			{
+				TextAlignment.Start => (0.0, 0.3),
+				TextAlignment.Center => (0.35, 0.65),
+				_ => (0.65, 1.0),
+			};
+			Assert.InRange(position, min, max);
+		}
+		finally
+		{
+			window.SetChild(null);
+			window.Destroy();
+			picker.Handler?.DisconnectHandler();
 		}
 	}
 
@@ -118,8 +156,9 @@ public class DescendantCssTests(ITestOutputHelper output)
 		return null;
 	}
 
-	bool RendersBlue(Gtk.Widget widget, string name)
+	bool RendersBlue(Gtk.Widget widget, string name, out double meanX)
 	{
+		meanX = 0;
 		var timer = Stopwatch.StartNew();
 		while (timer.Elapsed < TimeSpan.FromSeconds(5))
 		{
@@ -139,13 +178,20 @@ public class DescendantCssTests(ITestOutputHelper output)
 					var pixels = new byte[texture.GetWidth() * texture.GetHeight() * 4];
 					GtkTestTexture.Download(texture, pixels, (nuint)(texture.GetWidth() * 4));
 					// GDK downloads textures as BGRA on little-endian machines.
+					long count = 0, sumX = 0;
 					for (var i = 0; i < pixels.Length; i += 4)
 					{
 						if (pixels[i] > 230 && pixels[i + 1] < 25 && pixels[i + 2] < 25 && pixels[i + 3] > 230)
 						{
-							output.WriteLine($"{name}: blue pixel at {i / 4 % texture.GetWidth()},{i / 4 / texture.GetWidth()} in {width}x{height}");
-							return true;
+							count++;
+							sumX += i / 4 % texture.GetWidth();
 						}
+					}
+					if (count > 0)
+					{
+						meanX = (double)sumX / count;
+						output.WriteLine($"{name}: {count} blue pixels, mean x {meanX:F0} in {width}x{height}");
+						return true;
 					}
 				}
 			}

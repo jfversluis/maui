@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 
@@ -9,12 +8,20 @@ namespace Microsoft.Maui.DeviceTests
 		Gtk.DropDown GetNativePicker(PickerHandler pickerHandler) =>
 			pickerHandler.PlatformView;
 
-		// GTK has no API to read a computed text-align, so read the declaration from the
-		// stylesheet loaded into the widget's own CSS provider.
-		string GetNativeHorizontalTextAlignment(PickerHandler pickerHandler)
+		// The selected item is shown by a label inside the drop-down's button.
+		float GetNativeHorizontalTextAlignment(PickerHandler pickerHandler) =>
+			FindLabel(GetNativePicker(pickerHandler).GetFirstChild())?.GetXalign() ?? 0f;
+
+		static Gtk.Label? FindLabel(Gtk.Widget? widget)
 		{
-			var match = Regex.Match(GetNativePicker(pickerHandler).GetCss(), @"text-align:\s*([a-z]+)");
-			return match.Success ? match.Groups[1].Value : "start";
+			for (var child = widget?.GetFirstChild(); child is not null; child = child.GetNextSibling())
+			{
+				if (child is Gtk.Label label)
+					return label;
+				if (FindLabel(child) is { } match)
+					return match;
+			}
+			return null;
 		}
 
 		Gtk.Align GetNativeVerticalTextAlignment(PickerHandler pickerHandler) =>
