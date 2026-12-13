@@ -72,6 +72,13 @@ class MauiTestApplication : Application
 					Path.Combine(directory, "TestResults"),
 					WindowsTestActivation.GetArguments(services.GetRequiredService<TestOptions>().TestAssembly));
 				ExitWindowsProcess(exitCode);
+#elif LINUX
+				// dotnet test launches the app directly, so --report-trx runs it under MTP's
+				// out-of-process controller, which writes the TRX after this child exits.
+				var exitCode = await runner.RunWithControllerAsync(
+					Path.Combine(directory, "TestResults"),
+					Environment.GetCommandLineArgs()[1..]);
+				Environment.Exit(exitCode);
 #else
 				var result = await runner.RunAsync(
 					Path.Combine(directory, "TestResults"),
