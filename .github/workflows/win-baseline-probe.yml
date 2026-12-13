@@ -1,0 +1,16 @@
+name: windows baseline probe (fork only)
+on: push
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Provision SDK, workloads and build tasks (unmodified main)
+        run: .\build.cmd -restore -build -configuration Release -projects "$PWD\Microsoft.Maui.BuildTasks.slnf" /p:IncludeIosTargetFrameworks=false /p:IncludeMacCatalystTargetFrameworks=false /p:IncludeMacOSTargetFrameworks=false
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-baseline-logs
+          path: artifacts/log
+          if-no-files-found: warn
