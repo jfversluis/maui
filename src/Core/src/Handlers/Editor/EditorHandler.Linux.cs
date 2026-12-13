@@ -7,6 +7,7 @@ namespace Microsoft.Maui.Handlers
 		Gtk.EventControllerFocus? _focusController;
 		bool _updatingText;
 		bool _pendingClear;
+		Gtk.Label? _placeholder;
 
 		protected override Gtk.TextView CreatePlatformView()
 		{
@@ -39,6 +40,7 @@ namespace Microsoft.Maui.Handlers
 
 		void OnBufferChanged(Gtk.TextBuffer sender, System.EventArgs args)
 		{
+			UpdatePlaceholderVisibility();
 			if (_updatingText || VirtualView is not { } editor)
 				return;
 
@@ -97,14 +99,58 @@ namespace Microsoft.Maui.Handlers
 		public static void MapTextColor(IViewHandler handler, IEditor editor) =>
 			(handler.PlatformView as Gtk.Widget)?.UpdateTextColor(editor);
 
-		public static void MapPlaceholder(IViewHandler handler, IEditor editor)
+		public static void MapPlaceholder(IViewHandler handler, IEditor editor) =>
+			(handler as EditorHandler)?.UpdatePlaceholder(editor);
+
+		public static void MapPlaceholderColor(IViewHandler handler, IEditor editor) =>
+			(handler as EditorHandler)?.UpdatePlaceholderColor(editor);
+
+		// Gtk.TextView has no placeholder, so overlay a label that ignores input at the text origin.
+		void UpdatePlaceholder(IEditor editor)
 		{
-			// Gtk.TextView has no placeholder text support.
+			if (PlatformView is not { } platformView)
+				return;
+
+			if (_placeholder is null)
+			{
+				if (string.IsNullOrEmpty(editor.Placeholder))
+					return;
+
+				_placeholder = Gtk.Label.New(null);
+				_placeholder.SetCanTarget(false);
+				_placeholder.SetCanFocus(false);
+				_placeholder.SetXalign(0);
+				_placeholder.SetWrap(true);
+				_placeholder.SetWrapMode(Pango.WrapMode.WordChar);
+				platformView.AddOverlay(_placeholder, 0, 0);
+				UpdatePlaceholderColor(editor);
+			}
+
+			_placeholder.SetText(editor.Placeholder ?? string.Empty);
+			UpdatePlaceholderVisibility();
 		}
 
-		public static void MapPlaceholderColor(IViewHandler handler, IEditor editor)
+		void UpdatePlaceholderColor(IEditor editor)
 		{
-			// Gtk.TextView has no placeholder text support.
+			if (_placeholder is null)
+				return;
+
+			if (editor.PlaceholderColor is { } color)
+			{
+				_placeholder.RemoveCssClass("dim-label");
+				_placeholder.UpdateCss($"color: {color.ToCssColor()};");
+			}
+			else
+			{
+				_placeholder.AddCssClass("dim-label");
+				_placeholder.UpdateCss(null);
+			}
+		}
+
+		void UpdatePlaceholderVisibility()
+		{
+			if (_placeholder is not null && PlatformView is { } platformView)
+				_placeholder.SetVisible(!string.IsNullOrEmpty(VirtualView?.Placeholder) && platformView.GetBuffer().GetCharCount() == 0);
 		}
 
 		public static void MapCharacterSpacing(IViewHandler handler, IEditor editor) =>
