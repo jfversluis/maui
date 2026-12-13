@@ -177,11 +177,12 @@ public class DescendantCssTests(ITestOutputHelper output)
 					using var texture = renderer.RenderTexture(node, bounds);
 					var pixels = new byte[texture.GetWidth() * texture.GetHeight() * 4];
 					GtkTestTexture.Download(texture, pixels, (nuint)(texture.GetWidth() * 4));
-					// GDK downloads textures as BGRA on little-endian machines.
+					// GDK downloads premultiplied BGRA on little-endian machines. The cairo renderer
+					// antialiases the 2px slider track, so accept partly covered blue pixels too.
 					long count = 0, sumX = 0;
 					for (var i = 0; i < pixels.Length; i += 4)
 					{
-						if (pixels[i] > 230 && pixels[i + 1] < 25 && pixels[i + 2] < 25 && pixels[i + 3] > 230)
+						if (pixels[i + 3] > 150 && pixels[i] > pixels[i + 3] * 0.9 && pixels[i + 1] < pixels[i + 3] * 0.3 && pixels[i + 2] < pixels[i + 3] * 0.3)
 						{
 							count++;
 							sumX += i / 4 % texture.GetWidth();
