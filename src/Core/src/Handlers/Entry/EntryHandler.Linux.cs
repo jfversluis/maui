@@ -11,24 +11,31 @@ namespace Microsoft.Maui.Handlers
 		protected override void ConnectHandler(Gtk.Entry platformView)
 		{
 			base.ConnectHandler(platformView);
-			platformView.OnChanged += OnTextChanged;
+			// gtk_editable_set_text deletes and then inserts, emitting 'changed' twice, but
+			// freezes property notifications, so 'notify::text' reports only the final text.
+			platformView.OnNotify += OnNotify;
 			platformView.OnActivate += OnActivate;
 			platformView.OnIconPress += OnIconPress;
 		}
 
 		protected override void DisconnectHandler(Gtk.Entry platformView)
 		{
-			platformView.OnChanged -= OnTextChanged;
+			platformView.OnNotify -= OnNotify;
 			platformView.OnActivate -= OnActivate;
 			platformView.OnIconPress -= OnIconPress;
 			base.DisconnectHandler(platformView);
 		}
 
-		void OnTextChanged(Gtk.Editable sender, System.EventArgs args)
+		void OnNotify(GObject.Object sender, GObject.Object.NotifySignalArgs args)
 		{
-			if (_updatingText || VirtualView is not { } entry)
+			if (_updatingText || args.Pspec.GetName() != "text" || VirtualView is not { } entry || PlatformView is not { } platformView)
 				return;
 
+			OnTextChanged(platformView, entry);
+		}
+
+		void OnTextChanged(Gtk.Entry sender, IEntry entry)
+		{
 			// GTK treats a max length of 0 as unlimited, while MAUI allows no text.
 			if (entry.MaxLength == 0 && sender.GetText().Length > 0)
 			{
