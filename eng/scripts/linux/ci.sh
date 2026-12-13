@@ -8,7 +8,11 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 cd "$root"
-dotnet="${DOTNET_ROOT:-$root/.dotnet}/dotnet"
+export DOTNET_ROOT="${DOTNET_ROOT:-$root/.dotnet}"
+# Some build steps (e.g. src/DotNet/DotNet.csproj) run 'dotnet' from PATH, as
+# eng/pipelines/common/run-dotnet-preview.yml arranges on Azure Pipelines.
+export PATH="$DOTNET_ROOT:$PATH"
+dotnet="$DOTNET_ROOT/dotnet"
 configuration="${1:-Release}"
 results="$root/artifacts/TestResults/Linux/$configuration"
 packages="$root/artifacts/packages/$configuration/Shipping"
