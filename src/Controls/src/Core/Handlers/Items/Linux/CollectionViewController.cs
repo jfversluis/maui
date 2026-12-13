@@ -1153,8 +1153,7 @@ internal sealed class CollectionViewController
 			var isHeading = SemanticProperties.GetHeadingLevel(collectionView) != SemanticHeadingLevel.None;
 			foreach (var widget in new Gtk.Widget[] { handler.PlatformView, handler._listView })
 			{
-				widget.SetAccessibleText(Gtk.AccessibleProperty.Description, description);
-				widget.SetAccessibleText(Gtk.AccessibleProperty.HelpText, hint);
+				widget.SetAccessibleDescriptionAndHint(description, hint);
 				widget.SetHeading(false);
 				widget.AccessibleRole = role == Gtk.AccessibleRole.None
 					? role

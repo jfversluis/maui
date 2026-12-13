@@ -38,6 +38,23 @@ internal static partial class AccessibilityExtensions
 		}
 	}
 
+	internal static void SetAccessibleDescriptionAndHint(this Gtk.Widget widget, string? description, string? hint)
+	{
+		if (GtkRuntime.SupportsAccessibleHelpText)
+		{
+			widget.SetAccessibleText(Gtk.AccessibleProperty.Description, description);
+			widget.SetAccessibleText(Gtk.AccessibleProperty.HelpText, hint);
+			return;
+		}
+
+		// GtkAccessibleProperty.HelpText was added in GTK 4.16. Keep the hint on
+		// older runtimes without passing an unknown enum value to GTK.
+		var combined = string.IsNullOrWhiteSpace(hint) ? description
+			: string.IsNullOrWhiteSpace(description) ? hint
+			: $"{description} — {hint}";
+		widget.SetAccessibleText(Gtk.AccessibleProperty.Description, combined);
+	}
+
 	internal static string? GetAccessibleText(this Gtk.Widget widget, Gtk.AccessibleProperty property) =>
 		s_accessibleText.TryGetValue(widget, out var applied) && applied.TryGetValue(property, out var value) ? value : null;
 

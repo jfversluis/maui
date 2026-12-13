@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform;
 using Xunit;
 using static Microsoft.Maui.Controls.LinuxRuntimeTests.GtkSignalAssertions;
 
@@ -10,6 +11,39 @@ namespace Microsoft.Maui.Controls.LinuxRuntimeTests;
 [Collection("GTK runtime")]
 public class CollectionViewHandlerTests(ITestOutputHelper output)
 {
+	[GtkRuntimeFact]
+	public void SemanticHint_UsesHelpTextOnlyWhenGtkSupportsIt()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var collection = new CollectionView { ItemsSource = new[] { "One" } };
+		SemanticProperties.SetDescription(collection, "Items");
+		SemanticProperties.SetHint(collection, "Pick one");
+		var handler = new CollectionViewHandler();
+		handler.SetMauiContext(new MauiContext(app.Services));
+		try
+		{
+			handler.SetVirtualView(collection);
+			var widget = handler.PlatformView;
+
+			if (GtkRuntime.SupportsAccessibleHelpText)
+			{
+				Assert.Equal("Items", widget.GetAccessibleText(Gtk.AccessibleProperty.Description));
+				Assert.Equal("Pick one", widget.GetAccessibleText(Gtk.AccessibleProperty.HelpText));
+			}
+			else
+			{
+				Assert.Equal("Items — Pick one", widget.GetAccessibleText(Gtk.AccessibleProperty.Description));
+				Assert.Null(widget.GetAccessibleText(Gtk.AccessibleProperty.HelpText));
+			}
+		}
+		finally
+		{
+			((IElementHandler)handler).DisconnectHandler();
+		}
+	}
+
 	[GtkRuntimeFact]
 	public void ScrollTo_GroupIndexTargetsItemInRequestedGroup()
 	{

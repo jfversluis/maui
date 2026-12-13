@@ -111,29 +111,8 @@ namespace Microsoft.Maui.Platform
 		public static void UpdateSemantics(this Gtk.Widget platformView, IView view)
 		{
 			var semantics = view.Semantics;
-			if (semantics is null)
-			{
-				platformView.SetAccessibleText(Gtk.AccessibleProperty.Description, null);
-				if (GtkRuntime.SupportsAccessibleHelpText)
-					platformView.SetAccessibleText(Gtk.AccessibleProperty.HelpText, null);
-				platformView.SetHeading(false);
-				return;
-			}
-
-			if (GtkRuntime.SupportsAccessibleHelpText)
-			{
-				platformView.SetAccessibleText(Gtk.AccessibleProperty.Description, semantics.Description);
-				platformView.SetAccessibleText(Gtk.AccessibleProperty.HelpText, semantics.Hint);
-			}
-			else
-			{
-				// GtkAccessibleProperty.HelpText was added in GTK 4.16. Keep the hint on
-				// older runtimes without passing an unknown enum value to GTK.
-				var description = string.Join(" — ",
-					new[] { semantics.Description, semantics.Hint }.Where(value => !string.IsNullOrWhiteSpace(value)));
-				platformView.SetAccessibleText(Gtk.AccessibleProperty.Description, description);
-			}
-			platformView.SetHeading(semantics.HeadingLevel != SemanticHeadingLevel.None);
+			platformView.SetAccessibleDescriptionAndHint(semantics?.Description, semantics?.Hint);
+			platformView.SetHeading(semantics is not null && semantics.HeadingLevel != SemanticHeadingLevel.None);
 		}
 
 		public static void UpdateFlowDirection(this Gtk.Widget platformView, IView view)
