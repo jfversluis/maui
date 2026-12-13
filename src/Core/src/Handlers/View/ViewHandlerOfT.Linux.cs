@@ -42,11 +42,17 @@ namespace Microsoft.Maui.Handlers
 			platformView.SetSizeRequest(-1, -1);
 			try
 			{
+				// GTK includes widget margins in its measurements. A host can set them to apply the
+				// view's Margin, which MAUI adds to the desired size itself, so leave them out.
+				var horizontalMargin = platformView.GetMarginStart() + platformView.GetMarginEnd();
+				var verticalMargin = platformView.GetMarginTop() + platformView.GetMarginBottom();
+
 				platformView.Measure(Gtk.Orientation.Horizontal, -1, out _, out var naturalWidth, out _, out _);
-				double width = ResolveLength(naturalWidth, view.Width, view.MinimumWidth, view.MaximumWidth, widthConstraint);
+				double width = ResolveLength(naturalWidth - horizontalMargin, view.Width, view.MinimumWidth, view.MaximumWidth, widthConstraint);
 
 				// Measure the height for the resolved width so wrapping widgets report their wrapped height.
-				platformView.Measure(Gtk.Orientation.Vertical, (int)width, out _, out var naturalHeight, out _, out _);
+				platformView.Measure(Gtk.Orientation.Vertical, (int)width + horizontalMargin, out _, out var naturalHeight, out _, out _);
+				naturalHeight -= verticalMargin;
 				double height = ResolveLength(naturalHeight, view.Height, view.MinimumHeight, view.MaximumHeight, heightConstraint);
 
 				return new Size(width, height);

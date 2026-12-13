@@ -172,6 +172,66 @@ public class CollectionViewHandlerTests(ITestOutputHelper output)
 	}
 
 	[GtkRuntimeFact]
+	public void RootViewMargins_OffsetHeaderAndEmptyViewInTheirRows()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var header = new Label { Text = "Header view", Margin = new Thickness(10, 25, 30, 5) };
+		var empty = new Label { Text = "No items", Margin = new Thickness(10, 25, 30, 5), VerticalOptions = LayoutOptions.Start };
+		var collection = new CollectionView
+		{
+			Header = header,
+			EmptyView = empty,
+			ItemsSource = Array.Empty<string>(),
+		};
+		var handler = new CollectionViewHandler();
+		handler.SetMauiContext(new MauiContext(app.Services));
+		using var window = Gtk.Window.New();
+		try
+		{
+			handler.SetVirtualView(collection);
+			window.SetDefaultSize(400, 300);
+			window.SetChild(handler.PlatformView);
+			window.Present();
+			WaitUntil(() => IsInset(header) && IsInset(empty),
+				() => $"Expected margins to inset the root views; header {Describe(header)}, empty view {Describe(empty)}.");
+		}
+		finally
+		{
+			window.SetChild(null);
+			if (collection.Handler != null)
+				((IElementHandler)handler).DisconnectHandler();
+			window.Destroy();
+		}
+
+		static bool IsInset(View view)
+		{
+			if (view.Handler?.PlatformView is not Gtk.Widget widget || widget.GetParent() is not { } parent
+				|| !widget.ComputeBounds(parent, out var bounds))
+			{
+				return false;
+			}
+
+			return Math.Abs(bounds.GetX() - 10) < 0.5 && Math.Abs(bounds.GetY() - 25) < 0.5
+				&& parent.GetWidth() > 40
+				&& Math.Abs(bounds.GetWidth() - (parent.GetWidth() - 40)) < 0.5
+				&& Math.Abs(bounds.GetWidth() - view.Frame.Width) < 0.5;
+		}
+
+		static string Describe(View view)
+		{
+			if (view.Handler?.PlatformView is not Gtk.Widget widget || widget.GetParent() is not { } parent
+				|| !widget.ComputeBounds(parent, out var bounds))
+			{
+				return "not realized";
+			}
+
+			return $"at {bounds.GetX()},{bounds.GetY()} {bounds.GetWidth()}x{bounds.GetHeight()} in {parent.GetWidth()}, frame {view.Frame}";
+		}
+	}
+
+	[GtkRuntimeFact]
 	public void HeaderAndFooterViews_ReusedWhenGtkRebindsRows()
 	{
 		Gtk.Module.Initialize();

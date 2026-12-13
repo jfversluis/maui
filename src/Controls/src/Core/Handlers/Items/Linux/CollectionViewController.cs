@@ -443,6 +443,7 @@ internal sealed class CollectionViewController
 			: (Gtk.Widget)view.ToPlatform(MauiContext);
 		LayoutPanel.MarkExternallyManaged(nativeWidget);
 		DisableVexpandRecursive(nativeWidget);
+		var margin = ApplyRootMargin(nativeWidget, view);
 
 		var fillWidth = view.HorizontalOptions.Alignment == LayoutAlignment.Fill;
 		var fillHeight = view.VerticalOptions.Alignment == LayoutAlignment.Fill;
@@ -457,7 +458,7 @@ internal sealed class CollectionViewController
 		if (initialWidth <= 0)
 			initialWidth = 400;
 		var initial = ((IView)view).Measure(initialWidth, double.PositiveInfinity);
-		nativeWidget.SetSizeRequest(fillWidth ? -1 : (int)Math.Ceiling(initial.Width), Math.Max((int)Math.Ceiling(initial.Height), 1));
+		nativeWidget.SetSizeRequest(fillWidth ? -1 : ContentLength(initial.Width, margin.HorizontalThickness), ContentLength(initial.Height, margin.VerticalThickness));
 		box.Append(nativeWidget);
 
 		_templateAllocations[box] = new AllocationObserver(box, (width, height) =>
@@ -472,7 +473,7 @@ internal sealed class CollectionViewController
 			var viewWidth = fillWidth ? width : Math.Min(width, (int)Math.Ceiling(measured.Width));
 			var viewHeight = Math.Max((int)Math.Ceiling(measured.Height), 1);
 			((IView)view).Arrange(new Rect(0, 0, viewWidth, fillHeight ? Math.Max(viewHeight, height) : viewHeight));
-			nativeWidget.SetSizeRequest(fillWidth ? -1 : viewWidth, viewHeight);
+			nativeWidget.SetSizeRequest(fillWidth ? -1 : ContentLength(viewWidth, margin.HorizontalThickness), ContentLength(viewHeight, margin.VerticalThickness));
 		}, null);
 
 		return box;
@@ -662,7 +663,8 @@ internal sealed class CollectionViewController
 		var height = Math.Max((int)desiredSize.Height, 20);
 
 		DisableVexpandRecursive(nativeWidget);
-		nativeWidget.SetSizeRequest(-1, height);
+		var margin = ApplyRootMargin(nativeWidget, mauiView);
+		nativeWidget.SetSizeRequest(-1, ContentLength(height, margin.VerticalThickness));
 		nativeWidget.SetHexpand(true);
 
 		// GTK owns row width. A fixed width request would pin the initial allocation
@@ -676,17 +678,39 @@ internal sealed class CollectionViewController
 			if (generation != LayoutGeneration || !_templateAllocations.ContainsKey(nativeWidget))
 				return;
 			var view = (IView)mauiView;
-			var measured = view.Measure(width, double.PositiveInfinity);
+			// GTK allocates the widget inside its margins; MAUI measures and arranges including them.
+			var outerWidth = width + margin.HorizontalThickness;
+			var measured = view.Measure(outerWidth, double.PositiveInfinity);
 			if (generation != LayoutGeneration || !_templateAllocations.ContainsKey(nativeWidget))
 				return;
 			var rowHeight = Math.Max((int)Math.Ceiling(measured.Height), 20);
-			view.Arrange(new Rect(0, 0, width, rowHeight));
+			view.Arrange(new Rect(0, 0, outerWidth, rowHeight));
 			if (generation == LayoutGeneration && _templateAllocations.ContainsKey(nativeWidget))
-				nativeWidget.SetSizeRequest(-1, rowHeight);
+				nativeWidget.SetSizeRequest(-1, ContentLength(rowHeight, margin.VerticalThickness));
 		}, MauiContext.CreateLogger<CollectionViewController>());
 
 		return (nativeWidget, height);
 	}
+
+	// A templated root is hosted directly in a GTK row rather than in a MAUI layout, so GTK
+	// applies its Margin, as a parent layout does on the other platforms.
+	static Thickness ApplyRootMargin(Gtk.Widget widget, View view)
+	{
+		var margin = view.Margin;
+		var applied = new Thickness(
+			Math.Max(0, Math.Round(margin.Left)),
+			Math.Max(0, Math.Round(margin.Top)),
+			Math.Max(0, Math.Round(margin.Right)),
+			Math.Max(0, Math.Round(margin.Bottom)));
+		widget.SetMarginStart((int)applied.Left);
+		widget.SetMarginTop((int)applied.Top);
+		widget.SetMarginEnd((int)applied.Right);
+		widget.SetMarginBottom((int)applied.Bottom);
+		return applied;
+	}
+
+	static int ContentLength(double length, double margin) =>
+		Math.Max((int)Math.Ceiling(length - margin), 1);
 
 	void ClearTemplateAllocations()
 	{
