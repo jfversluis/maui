@@ -48,11 +48,11 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			if (frame.BorderColor is { } borderColor)
 				css += $" border: 1px solid {borderColor.ToCssColor()};";
 
-			var background = ((Paint?)frame.Background).ToCssBackground();
-			if (background is null && frame.BackgroundColor is { } backgroundColor)
-				background = backgroundColor.ToCssColor();
-			if (background is not null)
-				css += $" background: {background};";
+			var backgroundCss = ((Paint?)frame.Background).ToCssBackground();
+			if (backgroundCss is null && frame.BackgroundColor is { } backgroundColor)
+				backgroundCss = new SolidPaint(backgroundColor).ToCssBackground();
+			if (backgroundCss is not null)
+				css += $" {backgroundCss}";
 
 			if (frame.HasShadow)
 				css += " box-shadow: 0 1px 4px rgba(0,0,0,0.35);";

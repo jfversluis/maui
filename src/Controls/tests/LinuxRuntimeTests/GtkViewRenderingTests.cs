@@ -171,6 +171,33 @@ public class GtkViewRenderingTests(ITestOutputHelper output)
 		}
 	}
 
+#pragma warning disable CS0618 // The gallery still uses Frame.
+	[GtkRuntimeFact]
+	public void Frame_BackgroundColorAndBrush_ProduceValidCss()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var frame = new Frame { BackgroundColor = Colors.Red };
+		try
+		{
+			frame.ToPlatform(new MauiContext(app.Services));
+			var colorCss = ParsedCss(frame.Handler!);
+			frame.Background = new LinearGradientBrush(
+				[new GradientStop(Colors.Red, 0), new GradientStop(Colors.Blue, 1)],
+				new Point(0, 0), new Point(1, 0));
+			var brushCss = ParsedCss(frame.Handler!);
+			output.WriteLine($"Color:\n{colorCss}\nBrush:\n{brushCss}");
+			Assert.Contains("background-color: rgb(255,0,0)", colorCss, StringComparison.Ordinal);
+			Assert.Contains("linear-gradient(", brushCss, StringComparison.Ordinal);
+		}
+		finally
+		{
+			frame.Handler?.DisconnectHandler();
+		}
+	}
+#pragma warning restore CS0618
+
 	static void SaveArtifact(Gdk.Texture texture, string fileName)
 	{
 		var artifacts = Environment.GetEnvironmentVariable("GTK_TEST_ARTIFACTS");
