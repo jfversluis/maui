@@ -17,7 +17,6 @@ jobs:
         run: |
           ./build.sh -restore -build -configuration Release \
             -projects "$PWD/Microsoft.Maui.BuildTasks.slnf" \
-            /p:SkipInitInternalTooling=true \
             /p:IncludeIosTargetFrameworks=false /p:IncludeMacCatalystTargetFrameworks=false \
             /p:IncludeMacOSTargetFrameworks=false /p:IncludeWindowsTargetFrameworks=false
       - run: bash eng/scripts/linux/webkit-apparmor.sh .dotnet/dotnet
@@ -36,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Provision SDK, workloads and build tasks
-        run: .\build.cmd -restore -build -configuration Release -projects "$PWD\Microsoft.Maui.BuildTasks.slnf" /p:SkipInitInternalTooling=true
+        run: .\build.cmd -restore -build -configuration Release -projects "$PWD\Microsoft.Maui.BuildTasks.slnf" /p:IncludeIosTargetFrameworks=false /p:IncludeMacCatalystTargetFrameworks=false /p:IncludeMacOSTargetFrameworks=false
       - name: Pack Core, Controls, Essentials, Graphics and BlazorWebView
         run: |
           foreach ($p in 'src/Core/src/Core.csproj','src/Controls/src/Core/Controls.Core.csproj','src/Essentials/src/Essentials.csproj','src/Graphics/src/Graphics/Graphics.csproj','src/BlazorWebView/src/Maui/Microsoft.AspNetCore.Components.WebView.Maui.csproj') {
