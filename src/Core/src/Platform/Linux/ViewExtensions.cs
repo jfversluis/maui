@@ -35,8 +35,13 @@ namespace Microsoft.Maui.Platform
 			}
 		}
 
-		public static void UpdateVisibility(this Gtk.Widget platformView, IView view) =>
-			platformView.SetVisible(view.Visibility == Visibility.Visible);
+		// GTK has no "hidden but laid out" state: an invisible widget gets no allocation, so
+		// Hidden keeps the widget visible and transparent, as on Windows.
+		public static void UpdateVisibility(this Gtk.Widget platformView, IView view)
+		{
+			platformView.SetVisible(view.Visibility != Visibility.Collapsed);
+			platformView.UpdateOpacity(view);
+		}
 
 		public static Task UpdateBackgroundImageSourceAsync(this Gtk.Widget platformView, IImageSource? imageSource, IImageSourceServiceProvider? provider)
 			=> Task.CompletedTask;
@@ -98,7 +103,7 @@ namespace Microsoft.Maui.Platform
 		public static void UpdateBorder(this Gtk.Widget platformView, IView view) { }
 
 		public static void UpdateOpacity(this Gtk.Widget platformView, IView view) =>
-			platformView.UpdateOpacity(view.Opacity);
+			platformView.UpdateOpacity(view.Visibility == Visibility.Hidden ? 0 : view.Opacity);
 
 		internal static void UpdateOpacity(this Gtk.Widget platformView, double opacity) =>
 			LayoutPanel.SetOpacity(platformView, opacity);

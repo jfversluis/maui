@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.Maui.Platform;
 
@@ -40,8 +41,9 @@ namespace Microsoft.Maui.DeviceTests
 				? SemanticHeadingLevel.Level1
 				: SemanticHeadingLevel.None;
 
+		// GTK stores opacity as an 8-bit alpha (0.25 reads back as 64/255).
 		protected double GetOpacity(IViewHandler viewHandler) =>
-			((Gtk.Widget)viewHandler.PlatformView).GetOpacity();
+			Math.Round(((Gtk.Widget)viewHandler.PlatformView).GetOpacity(), 2);
 
 		protected Visibility GetVisibility(IViewHandler viewHandler)
 		{
