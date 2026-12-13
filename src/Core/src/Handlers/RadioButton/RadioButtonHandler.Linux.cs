@@ -13,6 +13,9 @@ namespace Microsoft.Maui.Handlers
 		// Hosts view content (for example a control template root), which GTK cannot lay out itself.
 		LayoutPanel? _contentHost;
 
+		// A control template draws its own indicator and border, as on the other platforms.
+		bool _templated;
+
 		protected override Gtk.CheckButton CreatePlatformView()
 		{
 			var radioButton = Gtk.CheckButton.New();
@@ -134,15 +137,41 @@ namespace Microsoft.Maui.Handlers
 		public static void MapFont(IRadioButtonHandler handler, ITextStyle textStyle) =>
 			handler.PlatformView?.UpdateFont(textStyle, handler.GetRequiredService<IFontManager>());
 
-		public static void MapStrokeColor(IRadioButtonHandler handler, IRadioButton radioButton) =>
-			handler.PlatformView?.UpdateSelectorCss("* > radio",
-				radioButton.StrokeColor is { } color ? $"border-color: {color.ToCssColor()};" : null);
+		public static void MapStrokeColor(IRadioButtonHandler handler, IRadioButton radioButton)
+		{
+			if (handler.PlatformView is { } platformView)
+			{
+				if (IsTemplated(handler))
+					platformView.UpdateCss(null, nameof(ButtonExtensions.UpdateStrokeColor));
+				else
+					platformView.UpdateStrokeColor(radioButton);
+			}
+		}
 
-		public static void MapStrokeThickness(IRadioButtonHandler handler, IRadioButton radioButton) =>
-			handler.PlatformView?.UpdateSelectorCss("* > radio",
-				radioButton.StrokeThickness >= 0
-					? $"border-width: {WidgetCssExtensions.CssPx(radioButton.StrokeThickness)}; border-style: solid;"
-					: null);
+		public static void MapStrokeThickness(IRadioButtonHandler handler, IRadioButton radioButton)
+		{
+			if (handler.PlatformView is { } platformView)
+			{
+				if (IsTemplated(handler))
+					platformView.UpdateCss(null, nameof(ButtonExtensions.UpdateStrokeThickness));
+				else
+					platformView.UpdateStrokeThickness(radioButton);
+			}
+		}
+
+		public static void MapCornerRadius(IRadioButtonHandler handler, IRadioButton radioButton)
+		{
+			if (handler.PlatformView is { } platformView)
+			{
+				if (IsTemplated(handler))
+					platformView.UpdateCss(null, nameof(ButtonExtensions.UpdateCornerRadius));
+				else
+					platformView.UpdateCornerRadius(radioButton);
+			}
+		}
+
+		static bool IsTemplated(IRadioButtonHandler handler) =>
+			handler is RadioButtonHandler { _templated: true };
 
 		internal static void ClearContent(IRadioButtonHandler handler)
 		{
@@ -150,18 +179,27 @@ namespace Microsoft.Maui.Handlers
 			handler.PlatformView?.SetChild(null);
 		}
 
-		internal static void SetIndicatorVisible(Gtk.CheckButton platformView, bool visible)
+		internal static void SetTemplated(IRadioButtonHandler handler, bool templated)
 		{
+			if (handler.PlatformView is not { } platformView)
+				return;
+
 			for (var child = platformView.GetFirstChild(); child is not null; child = child.GetNextSibling())
 			{
 				if (child.GetCssName() is "radio" or "check")
-					child.SetVisible(visible);
+					child.SetVisible(!templated);
 			}
-		}
 
-		public static void MapCornerRadius(IRadioButtonHandler handler, IRadioButton radioButton)
-		{
-			// The radio indicator is always circular on GTK.
+			if (handler is not RadioButtonHandler radioButtonHandler || radioButtonHandler._templated == templated)
+				return;
+
+			radioButtonHandler._templated = templated;
+			if (handler.VirtualView is { } radioButton)
+			{
+				MapStrokeColor(handler, radioButton);
+				MapStrokeThickness(handler, radioButton);
+				MapCornerRadius(handler, radioButton);
+			}
 		}
 	}
 }

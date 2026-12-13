@@ -28,8 +28,7 @@ namespace Microsoft.Maui.Controls
 			if (platformRadioButton is null)
 				return;
 
-			// The control template draws its own check mark.
-			RadioButtonHandler.SetIndicatorVisible(platformRadioButton, !templated);
+			RadioButtonHandler.SetTemplated(handler, templated);
 
 			if (!templated &&
 				radioButton.TextTransform is TextTransform.Lowercase or TextTransform.Uppercase)
