@@ -14,6 +14,8 @@ namespace Microsoft.Maui.Handlers
 			var radioButton = Gtk.CheckButton.New();
 			_groupAnchor = Gtk.CheckButton.New();
 			radioButton.SetGroup(_groupAnchor);
+			// Grouping changes only the indicator; GTK still reports a check box to assistive technologies.
+			radioButton.AccessibleRole = Gtk.AccessibleRole.Radio;
 			return radioButton;
 		}
 
