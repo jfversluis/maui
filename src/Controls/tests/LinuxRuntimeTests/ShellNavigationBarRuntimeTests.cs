@@ -213,6 +213,15 @@ public class ShellNavigationBarRuntimeTests
 				{
 					shell.ClearValue(property);
 				}
+				var otherSection = shell.CurrentItem.Items[1];
+				otherSection.BadgeText = "5";
+				otherSection.BadgeColor = Color.FromRgb(0x00, 0x80, 0x00);
+				await WaitUntil(() => tabs.Badge(1) is { } badge && badge.GetVisible() && badge.GetText() == "5"
+					&& badge.ComputeBounds(tabs.Notebook, out var bounds) && bounds.GetWidth() >= 8, "tab-badge");
+				Assert.False(tabs.Badge(0)?.GetVisible() ?? false, "An unbadged tab shows a badge.");
+				otherSection.BadgeText = null;
+				await WaitUntil(() => tabs.Badge(1) is { } hidden && !hidden.GetVisible(), "tab-badge-hidden");
+				otherSection.ClearValue(BaseShellItem.BadgeColorProperty);
 				await WaitUntil(() => tabs.HeaderIs(themeHeader.R, themeHeader.G, themeHeader.B) && tabs.TextColor(1) == themeUnselected,
 					"tabbar-cleared", tabs.ToString);
 				await section.Navigation.PopAsync(false);
@@ -380,7 +389,7 @@ public class ShellNavigationBarRuntimeTests
 		{
 			for (var child = (button.GetChild() as Gtk.Overlay)?.GetFirstChild(); child != null; child = child.GetNextSibling())
 			{
-				if (child is Gtk.Label label && label.HasCssClass("maui-toolbar-badge"))
+				if (child is Gtk.Label label && label.HasCssClass("maui-badge"))
 					return label;
 			}
 			return null;
@@ -410,7 +419,10 @@ public class ShellNavigationBarRuntimeTests
 	{
 		public Gtk.Notebook Notebook => (Gtk.Notebook)Find((Gtk.Widget)shell.Handler!.PlatformView!, w => w is Gtk.Notebook)!;
 		Gtk.Widget Header => Find(Notebook, w => w.GetCssName() == "header")!;
-		Gtk.Label TabLabel(int index) => (Gtk.Label)Notebook.GetTabLabel(Notebook.GetNthPage(index)!)!;
+		Gtk.Widget TabHeader(int index) => Notebook.GetTabLabel(Notebook.GetNthPage(index)!)!;
+		Gtk.Label TabLabel(int index) => TabHeader(index) as Gtk.Label ?? (Gtk.Label)TabHeader(index).GetFirstChild()!;
+
+		public Gtk.Label? Badge(int index) => TabHeader(index).GetLastChild() is Gtk.Label badge && badge.HasCssClass("maui-badge") ? badge : null;
 
 		public (byte R, byte G, byte B)? HeaderBackground()
 		{
@@ -439,7 +451,7 @@ public class ShellNavigationBarRuntimeTests
 		// The checked tab draws a 4px inset underline at its bottom edge.
 		public (byte R, byte G, byte B)? IndicatorColor(int index)
 		{
-			var tab = TabLabel(index).GetParent()!;
+			var tab = TabHeader(index).GetParent()!;
 			return Render(tab, tab.GetAllocatedWidth() / 2, tab.GetAllocatedHeight() - 2);
 		}
 
@@ -447,7 +459,7 @@ public class ShellNavigationBarRuntimeTests
 
 		public void SetHovered(int index, bool hovered)
 		{
-			var tab = TabLabel(index).GetParent()!;
+			var tab = TabHeader(index).GetParent()!;
 			if (hovered)
 				tab.SetStateFlags(Gtk.StateFlags.Prelight, false);
 			else

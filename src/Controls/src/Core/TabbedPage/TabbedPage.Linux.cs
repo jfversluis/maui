@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using Microsoft.Maui.Controls.Platform;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
@@ -85,7 +86,9 @@ namespace Microsoft.Maui.Controls
 			var color = page == CurrentPage ? SelectedTabColor ?? BarTextColor : UnselectedTabColor ?? BarTextColor;
 			if (color is not null)
 				label.UpdateCss($"color: {color.ToCssColor()};", "TabColor");
-			return label;
+			var header = PlatformBadge.CreateTabHeader(label, out var badge);
+			PlatformBadge.Update(badge, GetBadgeText(page), GetBadgeColor(page), GetBadgeTextColor(page));
+			return header;
 		}
 
 		void SyncCurrentPage()

@@ -14,11 +14,13 @@ internal sealed class ShellSectionNavigationObserver : IDisposable
 {
 	readonly ShellSection _section;
 	readonly Action<Page?> _displayPage;
+	readonly Action? _badgeChanged;
 
-	public ShellSectionNavigationObserver(ShellSection section, Action<Page?> displayPage)
+	public ShellSectionNavigationObserver(ShellSection section, Action<Page?> displayPage, Action? badgeChanged = null)
 	{
 		_section = section;
 		_displayPage = displayPage;
+		_badgeChanged = badgeChanged;
 		((IShellSectionController)section).NavigationRequested += OnNavigationRequested;
 		section.PropertyChanged += OnPropertyChanged;
 	}
@@ -41,6 +43,10 @@ internal sealed class ShellSectionNavigationObserver : IDisposable
 	{
 		if (args.PropertyName == nameof(ShellSection.CurrentItem))
 			Refresh();
+		else if (args.PropertyName == BaseShellItem.BadgeTextProperty.PropertyName
+			|| args.PropertyName == BaseShellItem.BadgeColorProperty.PropertyName
+			|| args.PropertyName == BaseShellItem.BadgeTextColorProperty.PropertyName)
+			_badgeChanged?.Invoke();
 	}
 
 	public void Dispose()

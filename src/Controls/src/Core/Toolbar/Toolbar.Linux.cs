@@ -243,7 +243,7 @@ namespace Microsoft.Maui.Controls
 				}
 				else
 				{
-					ToolbarItemBadge.Update(button, item);
+					PlatformBadge.UpdateToolbarItem(button, item);
 					_itemsBox.Append(button);
 					_itemButtons.Add((item, button));
 				}
@@ -337,7 +337,7 @@ namespace Microsoft.Maui.Controls
 				foreach (var (item, button) in _itemButtons)
 				{
 					if (ReferenceEquals(item, sender))
-						ToolbarItemBadge.Update(button, item);
+						PlatformBadge.UpdateToolbarItem(button, item);
 				}
 				return;
 			}

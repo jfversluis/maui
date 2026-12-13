@@ -8,6 +8,7 @@ using System.Collections.Specialized;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Handlers;
+using Microsoft.Maui.Controls.Platform;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
@@ -287,7 +288,10 @@ public partial class ShellHandler : ViewHandler<Shell, Gtk.Box>
 				container.SetHexpand(true);
 				_sectionContainers.Add(container);
 				var tabLabel = Gtk.Label.New(section.Title ?? "Tab");
-				_notebook.AppendPage(container, tabLabel);
+				var tabHeader = PlatformBadge.CreateTabHeader(tabLabel, out var badge);
+				void UpdateBadge() => PlatformBadge.Update(badge, section.BadgeText, section.BadgeColor, section.BadgeTextColor);
+				UpdateBadge();
+				_notebook.AppendPage(container, tabHeader);
 				var displayVersion = 0;
 				var observer = new ShellSectionNavigationObserver(section, page =>
 				{
@@ -296,7 +300,7 @@ public partial class ShellHandler : ViewHandler<Shell, Gtk.Box>
 					DisplaySectionPage(container, page, IsCurrent);
 					if (IsCurrent())
 						tabLabel.SetText(section.Title ?? page?.Title ?? "Tab");
-				});
+				}, UpdateBadge);
 				_sectionObservers.Add(observer);
 				observer.Refresh();
 				if (generation != _sectionGeneration)

@@ -475,7 +475,7 @@ public partial class ShellHandler
 		if (_toolbarItemsSignature != null && signature.SequenceEqual(_toolbarItemsSignature))
 		{
 			foreach (var (item, button) in _toolbarItemButtons)
-				ToolbarItemBadge.Update(button, item);
+				PlatformBadge.UpdateToolbarItem(button, item);
 			return;
 		}
 		ClearToolbarItems();
@@ -495,7 +495,7 @@ public partial class ShellHandler
 			}
 			else
 			{
-				ToolbarItemBadge.Update(button, item);
+				PlatformBadge.UpdateToolbarItem(button, item);
 				_toolbarItemsBox.Append(button);
 			}
 			_toolbarItemButtons.Add((item, button));
