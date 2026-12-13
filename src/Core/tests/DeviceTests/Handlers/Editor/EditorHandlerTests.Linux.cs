@@ -1,11 +1,53 @@
 using System;
+using System.Threading.Tasks;
+using Microsoft.Maui.DeviceTests.Stubs;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Handlers;
+using Xunit;
 
 namespace Microsoft.Maui.DeviceTests
 {
 	public partial class EditorHandlerTests
 	{
+		[Theory(DisplayName = "Short Text Measures As One Line At The Available Width")]
+		[InlineData("I am disabled")]
+		[InlineData("")]
+		public async Task ShortTextMeasuresAsOneLine(string text)
+		{
+			var size = await InvokeOnMainThreadAsync(() =>
+			{
+				var handler = CreateHandler(new EditorStub { Text = text, Placeholder = "Placeholder", Width = Primitives.Dimension.Unset, Height = Primitives.Dimension.Unset });
+				var lineHeight = MeasureLine(handler.PlatformView, "Placeholder");
+				return (handler.GetDesiredSize(400, double.PositiveInfinity), lineHeight);
+			});
+
+			Assert.True(size.Item1.Height < size.lineHeight * 1.5, $"Expected one line ({size.lineHeight}) but measured {size.Item1}");
+			Assert.True(size.Item1.Width <= 400);
+		}
+
+		[Fact(DisplayName = "Long Text Wraps At The Width Constraint")]
+		public async Task LongTextWrapsAtWidthConstraint()
+		{
+			var text = string.Join(" ", System.Linq.Enumerable.Repeat("wrapping", 30));
+			var size = await InvokeOnMainThreadAsync(() =>
+			{
+				var handler = CreateHandler(new EditorStub { Text = text, Width = Primitives.Dimension.Unset, Height = Primitives.Dimension.Unset });
+				var lineHeight = MeasureLine(handler.PlatformView, "wrapping");
+				return (handler.GetDesiredSize(200, double.PositiveInfinity), lineHeight);
+			});
+
+			Assert.Equal(200, size.Item1.Width);
+			Assert.True(size.Item1.Height > size.lineHeight * 2, $"Expected wrapped lines but measured {size.Item1}");
+			Assert.True(size.Item1.Height < size.lineHeight * 30, $"Expected word wrapping but measured {size.Item1}");
+		}
+
+		static int MeasureLine(Gtk.TextView textView, string text)
+		{
+			using var layout = textView.CreatePangoLayout(text);
+			layout.GetPixelSize(out _, out var height);
+			return height;
+		}
+
 		static Gtk.TextView GetNativeEditor(EditorHandler editorHandler) =>
 			editorHandler.PlatformView;
 

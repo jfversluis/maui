@@ -174,7 +174,9 @@ public partial class LayoutPanel
 				child.Measure(Gtk.Orientation.Horizontal, -1, out int minW, out _, out _, out _);
 				var childWidth = Math.Max(minW, (int)bounds.Width);
 				child.Measure(Gtk.Orientation.Vertical, childWidth, out int minH, out _, out _, out _);
-				var childHeight = Math.Max(minH, (int)bounds.Height);
+				// A text view's minimum height is its whole content, but it scrolls its own content
+				// (with GTK's default adjustments), so it can be allocated the arranged height.
+				var childHeight = child is Gtk.TextView ? Math.Max(0, (int)bounds.Height) : Math.Max(minH, (int)bounds.Height);
 
 				child.Allocate(childWidth, childHeight, -1, transform);
 			}

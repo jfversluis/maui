@@ -2091,6 +2091,7 @@ override Microsoft.Maui.Handlers.DatePickerHandler.DisconnectHandler(Gtk.Box! pl
 override Microsoft.Maui.Handlers.EditorHandler.ConnectHandler(Gtk.TextView! platformView) -> void
 override Microsoft.Maui.Handlers.EditorHandler.CreatePlatformView() -> Gtk.TextView!
 override Microsoft.Maui.Handlers.EditorHandler.DisconnectHandler(Gtk.TextView! platformView) -> void
+override Microsoft.Maui.Handlers.EditorHandler.GetDesiredSize(double widthConstraint, double heightConstraint) -> Microsoft.Maui.Graphics.Size
 override Microsoft.Maui.Handlers.EntryHandler.ConnectHandler(Gtk.Entry! platformView) -> void
 override Microsoft.Maui.Handlers.EntryHandler.CreatePlatformView() -> Gtk.Entry!
 override Microsoft.Maui.Handlers.EntryHandler.DisconnectHandler(Gtk.Entry! platformView) -> void

@@ -1,3 +1,5 @@
+using System;
+using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Platform;
 
 namespace Microsoft.Maui.Handlers
@@ -5,6 +7,7 @@ namespace Microsoft.Maui.Handlers
 	public partial class EditorHandler : ViewHandler<IEditor, Gtk.TextView>
 	{
 		Gtk.EventControllerFocus? _focusController;
+		Gtk.EventControllerScroll? _scrollController;
 		bool _updatingText;
 		bool _pendingClear;
 		Gtk.Label? _placeholder;
@@ -14,6 +17,8 @@ namespace Microsoft.Maui.Handlers
 			var textView = Gtk.TextView.New();
 			textView.SetWrapMode(Gtk.WrapMode.WordChar);
 			textView.SetAcceptsTab(false);
+			// Keep text that outgrows the measured size inside the editor, as other platforms do.
+			textView.SetOverflow(Gtk.Overflow.Hidden);
 			return textView;
 		}
 
@@ -24,6 +29,11 @@ namespace Microsoft.Maui.Handlers
 			_focusController = Gtk.EventControllerFocus.New();
 			_focusController.OnLeave += OnFocusLeave;
 			platformView.AddController(_focusController);
+			// The text view is arranged at the editor's height and scrolls its own content, which GTK
+			// otherwise only does for the caret; scroll it with the wheel as other platforms do.
+			_scrollController = Gtk.EventControllerScroll.New(Gtk.EventControllerScrollFlags.Vertical);
+			_scrollController.OnScroll += OnScroll;
+			platformView.AddController(_scrollController);
 		}
 
 		protected override void DisconnectHandler(Gtk.TextView platformView)
@@ -36,7 +46,32 @@ namespace Microsoft.Maui.Handlers
 				platformView.RemoveController(_focusController);
 				_focusController = null;
 			}
+			if (_scrollController is not null)
+			{
+				_scrollController.OnScroll -= OnScroll;
+				platformView.RemoveController(_scrollController);
+				_scrollController = null;
+			}
 			base.DisconnectHandler(platformView);
+		}
+
+		bool OnScroll(Gtk.EventControllerScroll sender, Gtk.EventControllerScroll.ScrollSignalArgs args)
+		{
+			if (PlatformView?.GetVadjustment() is not { } adjustment)
+				return false;
+
+			var max = adjustment.GetUpper() - adjustment.GetPageSize();
+			if (max <= 0)
+				return false;
+
+			// GtkScrolledWindow scrolls by page_size^(2/3) per wheel step.
+			var step = sender.GetUnit() == Gdk.ScrollUnit.Wheel ? Math.Pow(adjustment.GetPageSize(), 2.0 / 3.0) : 1;
+			var value = Math.Clamp(adjustment.GetValue() + args.Dy * step, 0, max);
+			if (value == adjustment.GetValue())
+				return false;
+
+			adjustment.SetValue(value);
+			return true;
 		}
 
 		void OnBufferChanged(Gtk.TextBuffer sender, System.EventArgs args)
@@ -81,6 +116,35 @@ namespace Microsoft.Maui.Handlers
 		void OnFocusLeave(Gtk.EventControllerFocus sender, System.EventArgs args) =>
 			VirtualView?.Completed();
 
+		// Gtk.TextView reports the size of its text laid out at its last allocated width rather
+		// than for the requested width, so before the first allocation wrapped text measures one
+		// character wide and very tall. Lay out the text with Pango at the resolved width instead.
+		public override Size GetDesiredSize(double widthConstraint, double heightConstraint)
+		{
+			if (PlatformView is not { } platformView || VirtualView is not { } editor)
+				return base.GetDesiredSize(widthConstraint, heightConstraint);
+
+			var text = GetText(platformView.GetBuffer());
+			if (text.Length == 0)
+				text = editor.Placeholder ?? string.Empty;
+
+			int chromeWidth = platformView.GetLeftMargin() + platformView.GetRightMargin();
+			int chromeHeight = platformView.GetTopMargin() + platformView.GetBottomMargin();
+
+			using var layout = platformView.CreatePangoLayout(text.Length == 0 ? " " : text);
+			layout.GetPixelSize(out var textWidth, out _);
+
+			// Leave room for the cursor after the last character.
+			double width = ResolveLength(textWidth + chromeWidth + 1, editor.Width, editor.MinimumWidth, editor.MaximumWidth, widthConstraint);
+
+			layout.SetWidth((int)Math.Max(1, width - chromeWidth) * Pango.Constants.SCALE);
+			layout.SetWrap(Pango.WrapMode.WordChar);
+			layout.GetPixelSize(out _, out var textHeight);
+			double height = ResolveLength(textHeight + chromeHeight, editor.Height, editor.MinimumHeight, editor.MaximumHeight, heightConstraint);
+
+			return new Size(width, height);
+		}
+
 		public static void MapText(IViewHandler handler, IEditor editor)
 		{
 			if (handler is not EditorHandler { PlatformView: { } platformView } editorHandler)
@@ -107,6 +171,7 @@ namespace Microsoft.Maui.Handlers
 			(handler as EditorHandler)?.UpdatePlaceholderColor(editor);
 
 		// Gtk.TextView has no placeholder, so overlay a label that ignores input at the text origin.
+		// Overlay children are allocated their minimum size, so the label must not wrap.
 		void UpdatePlaceholder(IEditor editor)
 		{
 			if (((IPlatformViewHandler)this).PlatformView is not Gtk.TextView platformView)
@@ -121,8 +186,6 @@ namespace Microsoft.Maui.Handlers
 				_placeholder.SetCanTarget(false);
 				_placeholder.SetCanFocus(false);
 				_placeholder.SetXalign(0);
-				_placeholder.SetWrap(true);
-				_placeholder.SetWrapMode(Pango.WrapMode.WordChar);
 				platformView.AddOverlay(_placeholder, 0, 0);
 				UpdatePlaceholderColor(editor);
 			}
