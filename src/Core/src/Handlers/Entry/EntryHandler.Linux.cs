@@ -26,8 +26,17 @@ namespace Microsoft.Maui.Handlers
 
 		void OnTextChanged(Gtk.Editable sender, System.EventArgs args)
 		{
-			if (!_updatingText)
-				VirtualView?.UpdateText(sender.GetText());
+			if (_updatingText || VirtualView is not { } entry)
+				return;
+
+			// GTK treats a max length of 0 as unlimited, while MAUI allows no text.
+			if (entry.MaxLength == 0 && sender.GetText().Length > 0)
+			{
+				MapText(this, entry);
+				return;
+			}
+
+			entry.UpdateText(sender.GetText());
 		}
 
 		void OnActivate(Gtk.Entry sender, System.EventArgs args) =>
@@ -44,7 +53,12 @@ namespace Microsoft.Maui.Handlers
 			if (handler is not EntryHandler { PlatformView: { } platformView } entryHandler)
 				return;
 
-			var text = entry.Text ?? string.Empty;
+			var text = entry.Text.TrimToMaxLength(entry.MaxLength) ?? string.Empty;
+
+			// The text is clipped to the max length, which is reported back like typed text is.
+			if (entry.Text is { } current && current != text)
+				entry.UpdateText(text);
+
 			if (platformView.GetText() == text)
 				return;
 
@@ -80,8 +94,11 @@ namespace Microsoft.Maui.Handlers
 		public static void MapIsSpellCheckEnabled(IEntryHandler handler, IEntry entry) =>
 			UpdateInputHints(handler, entry);
 
-		public static void MapMaxLength(IEntryHandler handler, IEntry entry) =>
+		public static void MapMaxLength(IEntryHandler handler, IEntry entry)
+		{
 			handler.PlatformView?.SetMaxLength(entry.MaxLength < 0 ? 0 : entry.MaxLength);
+			MapText(handler, entry);
+		}
 
 		public static void MapPlaceholder(IEntryHandler handler, IEntry entry) =>
 			handler.PlatformView?.SetPlaceholderText(entry.Placeholder ?? string.Empty);
