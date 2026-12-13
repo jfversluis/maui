@@ -30,13 +30,31 @@ namespace Microsoft.Maui
 				return File.Exists(file) ? file : null;
 
 			var baseDirectory = AppContext.BaseDirectory;
-			foreach (var candidate in new[] { Path.Combine(baseDirectory, file), Path.Combine(baseDirectory, Path.GetFileName(file)) })
+			var resolved = ResolveInDirectory(baseDirectory, file);
+			if (resolved is not null || Path.HasExtension(file))
+				return resolved;
+
+			// Like the other platforms, image resources can be referenced without their extension.
+			foreach (var extension in ImageExtensions)
 			{
-				if (File.Exists(candidate))
-					return candidate;
+				resolved = ResolveInDirectory(baseDirectory, file + extension);
+				if (resolved is not null)
+					return resolved;
 			}
 
 			return null;
+		}
+
+		static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
+
+		static string? ResolveInDirectory(string baseDirectory, string file)
+		{
+			var candidate = Path.Combine(baseDirectory, file);
+			if (File.Exists(candidate))
+				return candidate;
+
+			candidate = Path.Combine(baseDirectory, Path.GetFileName(file));
+			return File.Exists(candidate) ? candidate : null;
 		}
 
 		internal static Gdk.Texture? FromGlyph(string glyph, string? fontFamily, double size, Graphics.Color? color)

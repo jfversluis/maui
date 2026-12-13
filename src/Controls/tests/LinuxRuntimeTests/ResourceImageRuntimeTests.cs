@@ -16,6 +16,19 @@ public sealed class ResourceImageRuntimeTests
 		AssertTexture("blue.png", red: false);
 	}
 
+	[GtkRuntimeFact]
+	public async Task FileImageSource_ResolvesResourceNameWithoutExtension()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+
+		var service = new FileImageSourceService();
+		using var result = await service.GetTextureAsync(new FileImageSource { File = "red" });
+
+		Assert.NotNull(result);
+		Assert.Equal(16, result.Value.GetWidth());
+	}
+
 	static void AssertTexture(string name, bool red)
 	{
 		var path = Path.Combine(AppContext.BaseDirectory, name);
