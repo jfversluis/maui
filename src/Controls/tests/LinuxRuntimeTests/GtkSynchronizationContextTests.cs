@@ -52,10 +52,11 @@ public class GtkSynchronizationContextTests(ITestOutputHelper output)
 			var context = SynchronizationContext.Current;
 			output.WriteLine($"Startup: thread={gtkThread}, context={context?.GetType().FullName ?? "null"}");
 
+			// GApplication keeps the first instance as the process default, so quit this test's application explicitly.
 			var watchdog = GLib.Functions.TimeoutAdd(0, 10000, () =>
 			{
 				Failure = new TimeoutException("The asynchronous button handler did not complete within 10 seconds.");
-				Gio.Application.GetDefault()!.Quit();
+				PlatformApplication.Quit();
 				return false;
 			});
 
@@ -98,7 +99,7 @@ public class GtkSynchronizationContextTests(ITestOutputHelper output)
 					{
 						GLib.Internal.Source.Remove(watchdog);
 						app.Button.Clicked -= OnClicked;
-						Gio.Application.GetDefault()!.Quit();
+						PlatformApplication.Quit();
 						return false;
 					});
 				}
