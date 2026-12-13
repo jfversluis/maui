@@ -10,6 +10,8 @@ public class GtkSynchronizationContextTests(ITestOutputHelper output)
 	[GtkRuntimeFact]
 	public void Run_AsyncButtonHandler_ResumesOnGtkThreadAndRestoresContext()
 	{
+		// Request a dispatcher on another thread first; the thread running the app must still own the UI.
+		_ = Dispatching.Dispatcher.GetForCurrentThread();
 		Exception? failure = null;
 		var thread = new Thread(() =>
 		{

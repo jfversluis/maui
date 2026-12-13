@@ -48,6 +48,9 @@ namespace Microsoft.Maui
 		{
 			GtkRuntime.EnsureSupported();
 
+			// The thread running the GLib main loop owns the UI, even if another thread asked for a dispatcher first.
+			Dispatching.Dispatcher.SetMainThread(Environment.CurrentManagedThreadId);
+
 			var applicationId = ApplicationId;
 			if (applicationId is not null && !Gio.Application.IdIsValid(applicationId))
 				applicationId = null;

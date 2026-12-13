@@ -16,13 +16,16 @@ namespace Microsoft.Maui.Dispatching
 		}
 
 		/// <summary>
-		/// Records the thread that owns the GLib default main context. The GTK application
-		/// calls this before it builds the MAUI app.
+		/// Records the thread that runs the GLib default main context. <see cref="MauiGtkApplication.Run(string[])"/>
+		/// sets it before it builds the MAUI app; until then the first thread to request a dispatcher is used.
 		/// </summary>
 		internal static void SetMainThread(int threadId) =>
+			Volatile.Write(ref s_mainThreadId, threadId);
+
+		internal static void EnsureMainThread(int threadId) =>
 			Interlocked.CompareExchange(ref s_mainThreadId, threadId, 0);
 
-		internal static int MainThreadId => s_mainThreadId;
+		internal static int MainThreadId => Volatile.Read(ref s_mainThreadId);
 
 		bool IsDispatchRequiredImplementation() =>
 			Environment.CurrentManagedThreadId != _threadId;
@@ -117,7 +120,7 @@ namespace Microsoft.Maui.Dispatching
 		static Dispatcher? GetForCurrentThreadImplementation()
 		{
 			var threadId = Environment.CurrentManagedThreadId;
-			Dispatcher.SetMainThread(threadId);
+			Dispatcher.EnsureMainThread(threadId);
 			return Dispatcher.MainThreadId == threadId ? new Dispatcher(threadId) : null;
 		}
 	}
