@@ -1,3 +1,4 @@
+#nullable enable
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 
