@@ -12,17 +12,19 @@ public class BlazorWebViewHandlerLifetimeTests
 	{
 		Gtk.Module.Initialize();
 		Gtk.Functions.Init();
+		using var ownership = GtkTestMainLoop.OwnDefaultContext();
 		var builder = MauiApp.CreateBuilder().UseMauiApp<Application>();
 		builder.Services.AddMauiBlazorWebView();
 		using var app = builder.Build();
 		var view = new MauiBlazorWebView { HostPage = "wwwroot/index.html" };
 		var handler = Assert.IsType<BlazorWebViewHandler>(view.ToHandler(new MauiContext(app.Services)));
-		var webView = Assert.IsType<WebKit.WebView>(handler.PlatformView);
+		using var webView = Assert.IsType<WebKit.WebView>(handler.PlatformView);
 		using var defaultContext = WebKit.WebContext.GetDefault();
+		using var viewContext = webView.GetContext();
 		Assert.NotEqual(
 			defaultContext.Handle.DangerousGetHandle(),
-			webView.GetContext().Handle.DangerousGetHandle());
-		var manager = webView.GetUserContentManager();
+			viewContext.Handle.DangerousGetHandle());
+		using var manager = webView.GetUserContentManager();
 		var signal = GObject.Functions.SignalLookup("script-message-received", WebKit.UserContentManager.GetGType());
 		var detail = GLib.Functions.QuarkFromString("webwindowinterop");
 		Assert.NotEqual(0u, signal);
@@ -32,6 +34,5 @@ public class BlazorWebViewHandlerLifetimeTests
 		Assert.False(GObject.Functions.SignalHasHandlerPending(manager, signal, detail, true));
 		((IElementHandler)handler).DisconnectHandler();
 		Assert.False(GObject.Functions.SignalHasHandlerPending(manager, signal, detail, true));
-		GC.KeepAlive(manager);
 	}
 }

@@ -16,6 +16,61 @@ internal static class GtkTestMainLoop
 		return unsafe (g_main_context_pending(0));
 	}
 
+	/// <summary>
+	/// Makes the current thread own GLib's default main context until the scope is disposed.
+	/// </summary>
+	/// <remarks>
+	/// GirCore releases wrapped GObjects with <c>g_main_context_invoke</c>, which runs the release
+	/// inline on any thread that can acquire the default context. A test that drives GTK without a
+	/// running main loop leaves the context unowned, so a finalizer can drop the last reference to a
+	/// WebKit object off the GTK thread and WebKit aborts the process. While the scope owns the
+	/// context those releases are queued instead; disposing the scope collects the test's garbage
+	/// and dispatches the queued releases on this thread before giving up ownership.
+	/// </remarks>
+	public static IDisposable OwnDefaultContext()
+	{
+		// SAFETY: Null selects GLib's process-owned default context.
+		if (!unsafe (g_main_context_acquire(0)))
+			throw new InvalidOperationException("Another thread owns the GLib default main context.");
+
+		return new ContextOwnership();
+	}
+
+	sealed class ContextOwnership : IDisposable
+	{
+		bool _disposed;
+
+		public void Dispose()
+		{
+			if (_disposed)
+				return;
+
+			_disposed = true;
+			for (var pass = 0; pass < 3; pass++)
+			{
+				GC.Collect();
+				GC.WaitForPendingFinalizers();
+				while (Pending())
+					Iterate();
+			}
+
+			// SAFETY: This thread acquired the default context in OwnDefaultContext.
+			unsafe
+			{
+				g_main_context_release(0);
+			}
+		}
+	}
+
+	/// <safety>Pass null or a live GLib main context.</safety>
+	[DllImport("libglib-2.0.so.0")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	static unsafe extern bool g_main_context_acquire(nint context);
+
+	/// <safety>Pass a context the calling thread acquired.</safety>
+	[DllImport("libglib-2.0.so.0")]
+	static unsafe extern void g_main_context_release(nint context);
+
 	/// <safety>Pass null or a live GLib main context.</safety>
 	[DllImport("libglib-2.0.so.0")]
 	[return: MarshalAs(UnmanagedType.Bool)]
