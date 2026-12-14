@@ -362,9 +362,11 @@ namespace Microsoft.Maui.Handlers
 			var reveal = GetRevealSize(direction);
 			var side = _sides[direction];
 			var mode = side.Items?.Mode ?? SwipeMode.Reveal;
+			// Like iOS/Android, Execute triggers once the drag passes 60% of the revealed items rather than
+			// 60% of the whole row, which on wide desktop rows was practically unreachable.
 			var threshold = swipeView.Threshold > 0
-				? swipeView.Threshold
-				: mode == SwipeMode.Execute ? GetAxisLength(direction) * 0.6 : reveal * 0.5;
+				? Math.Min(swipeView.Threshold, reveal)
+				: mode == SwipeMode.Execute ? reveal * 0.6 : reveal * 0.5;
 
 			if (reveal <= 0 || Math.Abs(_offset) < threshold)
 			{

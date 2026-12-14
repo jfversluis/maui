@@ -132,6 +132,13 @@ public class GestureRuntimeTests
 				await Task.Delay(300);
 				Assert.Equal(0, app.Carousel.Position);
 
+				// An Execute swipe invokes once it passes the revealed items, not most of a wide row.
+				var executed = 0;
+				((SwipeItem)app.Swipe.RightItems[0]).Invoked += (_, _) => executed++;
+				await DragSlowly(xid, PointIn(gtkWindow, app.Swipe, 380, 25), PointIn(gtkWindow, app.Swipe, 260, 25));
+				await WaitFor(() => executed == 1, "execute swipe");
+				await WaitFor(() => !((ISwipeView)app.Swipe).IsOpen, "execute swipe close");
+
 				// After a refresh started from the header button, F5 still reaches the RefreshView.
 				var refreshes = 0;
 				app.Refresh.Command = new Command(async () =>
@@ -264,10 +271,19 @@ public class GestureRuntimeTests
 			HorizontalOptions = LayoutOptions.Start,
 		};
 
+		public SwipeView Swipe { get; } = new()
+		{
+			Content = new Label { Text = "swipe content", BackgroundColor = Colors.LightGray },
+			RightItems = new SwipeItems(new[] { new SwipeItem { Text = "Delete", BackgroundColor = Colors.Red } }) { Mode = SwipeMode.Execute },
+			WidthRequest = 400,
+			HeightRequest = 50,
+			HorizontalOptions = LayoutOptions.Start,
+		};
+
 		public RefreshView Refresh { get; } = new() { Content = new Label { Text = "refresh content" }, HeightRequest = 80 };
 
 		protected override Window CreateWindow(IActivationState? activationState) =>
-			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel, new Button { Text = "outside" }, Refresh } })
+			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel, new Button { Text = "outside" }, Swipe, Refresh } })
 			{
 				Title = $"Gestures p{Environment.ProcessId}",
 			};
