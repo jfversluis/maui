@@ -5,30 +5,21 @@ namespace Microsoft.Maui.Handlers
 {
 	public partial class ButtonHandler : ViewHandler<IButton, Gtk.Button>
 	{
+		ButtonPressTracker? _pressTracker;
+
 		protected override Gtk.Button CreatePlatformView() => Gtk.Button.New();
 
 		protected override void ConnectHandler(Gtk.Button platformView)
 		{
 			base.ConnectHandler(platformView);
-			platformView.OnClicked += OnClicked;
+			_pressTracker ??= new ButtonPressTracker(() => ((IElementHandler)this).VirtualView as IButton);
+			_pressTracker.Connect(platformView);
 		}
 
 		protected override void DisconnectHandler(Gtk.Button platformView)
 		{
-			platformView.OnClicked -= OnClicked;
+			_pressTracker?.Disconnect(platformView);
 			base.DisconnectHandler(platformView);
-		}
-
-		void OnClicked(Gtk.Button sender, EventArgs args)
-		{
-			// GTK reports a completed click; raise the full press sequence like the other platforms.
-			// Clicked can disconnect this handler (e.g. by popping the page), so keep the view.
-			if (((IElementHandler)this).VirtualView is not IButton button)
-				return;
-
-			button.Pressed();
-			button.Clicked();
-			button.Released();
 		}
 
 		public static void MapStrokeColor(IButtonHandler handler, IButtonStroke buttonStroke) =>
