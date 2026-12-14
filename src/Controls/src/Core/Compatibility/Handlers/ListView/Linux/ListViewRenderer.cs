@@ -13,6 +13,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 	/// list's templated items into a vertical GTK box inside a scrolled window; rows are not virtualized.
 	/// Desktop GTK has no pull gesture, so pull-to-refresh is offered, like the Linux RefreshView, as a
 	/// refresh button above the rows (also F5 or Ctrl+R) with a spinner while the list is refreshing.
+	/// Cell context actions open as a popover on secondary click or touch long press.
 	/// </summary>
 	[Obsolete("ListView is deprecated. Please use CollectionView instead.")]
 	public class ListViewRenderer : ViewHandler<ListView, Gtk.ScrolledWindow>
@@ -47,6 +48,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 		Gtk.Spinner? _refreshSpinner;
 		Gtk.Button? _refreshButton;
 		Gtk.EventControllerKey? _keyController;
+		Gtk.Popover? _contextMenu;
 		Gtk.Widget? _header;
 		Gtk.Widget? _footer;
 		CellRow? _headerHost;
@@ -153,6 +155,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 
 		void ClearRows()
 		{
+			CloseContextMenu();
 			foreach (var row in _rows)
 				row.Dispose();
 			_rows.Clear();
@@ -217,6 +220,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 						lv.NotifyRowTapped(index, cell);
 				};
 				row.Widget.AddController(click);
+				AttachContextActions(row.Widget, cell);
 			}
 
 			if (listView.SeparatorVisibility == SeparatorVisibility.Default)
@@ -225,6 +229,82 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 				separator.UpdateCss(listView.SeparatorColor is { } color ? $"background: {color.ToCssColor()};" : null, "SeparatorColor");
 				_list.Append(separator);
 			}
+		}
+
+		void AttachContextActions(Gtk.Widget widget, Cell cell)
+		{
+			var secondary = Gtk.GestureClick.New();
+			secondary.SetButton(3);
+			secondary.OnPressed += (gesture, args) =>
+			{
+				if (ShowContextActions(widget, cell, args.X, args.Y))
+					gesture.SetState(Gtk.EventSequenceState.Claimed);
+			};
+			widget.AddController(secondary);
+
+			var longPress = Gtk.GestureLongPress.New();
+			longPress.SetTouchOnly(true);
+			longPress.OnPressed += (gesture, args) =>
+			{
+				if (ShowContextActions(widget, cell, args.X, args.Y))
+					gesture.SetState(Gtk.EventSequenceState.Claimed);
+			};
+			widget.AddController(longPress);
+		}
+
+		bool ShowContextActions(Gtk.Widget widget, Cell cell, double x, double y)
+		{
+			if (!cell.HasContextActions || !cell.IsEnabled || VirtualView is not { IsEnabled: true })
+				return false;
+
+			CloseContextMenu();
+			var box = Gtk.Box.New(Gtk.Orientation.Vertical, 0);
+			foreach (var item in cell.ContextActions)
+			{
+				var button = Gtk.Button.NewWithLabel(item.Text ?? string.Empty);
+				button.AddCssClass("flat");
+				if (item.IsDestructive)
+					button.AddCssClass("destructive-action");
+				button.SetSensitive(item.IsEnabled);
+				var menuItem = item;
+				button.OnClicked += (_, _) =>
+				{
+					CloseContextMenu();
+					((IMenuItemController)menuItem).Activate();
+				};
+				box.Append(button);
+			}
+
+			var popover = Gtk.Popover.New();
+			popover.SetChild(box);
+			popover.SetHasArrow(false);
+			popover.SetParent(widget);
+			popover.SetPointingTo(new Gdk.Rectangle { X = (int)x, Y = (int)y, Width = 1, Height = 1 });
+			popover.OnClosed += (_, _) =>
+			{
+				if (_contextMenu == popover)
+					_contextMenu = null;
+				// Unparent after the close signal finishes; GTK is still dispatching on the popover.
+				GLib.Functions.IdleAdd(GLib.Constants.PRIORITY_DEFAULT, () =>
+				{
+					if (popover.GetParent() is not null)
+						popover.Unparent();
+					return false;
+				});
+			};
+			_contextMenu = popover;
+			popover.Popup();
+			return true;
+		}
+
+		void CloseContextMenu()
+		{
+			if (_contextMenu is not { } popover)
+				return;
+			_contextMenu = null;
+			popover.Popdown();
+			if (popover.GetParent() is not null)
+				popover.Unparent();
 		}
 
 		void UpdateSelection()

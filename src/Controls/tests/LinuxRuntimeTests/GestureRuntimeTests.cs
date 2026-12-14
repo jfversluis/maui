@@ -4,6 +4,8 @@ using Microsoft.Maui.Hosting;
 
 namespace Microsoft.Maui.Controls.LinuxRuntimeTests;
 
+#pragma warning disable CS0618 // ListView and its cells are obsolete
+
 [Collection("GTK runtime")]
 public class GestureRuntimeTests
 {
@@ -179,6 +181,32 @@ public class GestureRuntimeTests
 				Assert.True(gtkWindow.GetFocus() == refreshButton, $"Focus moved to {gtkWindow.GetFocus()?.GetType().Name ?? "nothing"} after the refresh.");
 				await Xdo("key", "F5");
 				await WaitFor(() => refreshes == 2, "F5 refresh after a button refresh");
+
+				// A secondary click on a ListView row opens its context actions; choosing one activates the MenuItem.
+				var deleted = 0;
+				app.Legacy.ItemTemplate = new DataTemplate(() =>
+				{
+					var cell = new TextCell();
+					cell.SetBinding(TextCell.TextProperty, ".");
+					var delete = new MenuItem { Text = "Delete", IsDestructive = true };
+					delete.Clicked += (_, _) => deleted++;
+					cell.ContextActions.Add(new MenuItem { Text = "Detail" });
+					cell.ContextActions.Add(delete);
+					return cell;
+				});
+				app.Legacy.ItemsSource = new[] { "row one", "row two" };
+				await WaitFor(() => TryFindDescendant<Gtk.Label>((Gtk.Widget)app.Legacy.Handler!.PlatformView!)?.GetText() == "row one", "ListView row realized");
+				var rowLabel = FindDescendant<Gtk.Label>((Gtk.Widget)app.Legacy.Handler!.PlatformView!);
+				var (lx, ly) = PointIn(gtkWindow, rowLabel, 10, 8);
+				await Xdo("mousemove", "--window", xid, $"{lx}", $"{ly}");
+				await Xdo("click", "3");
+				Gtk.Button? deleteButton = null;
+				await WaitFor(() => (deleteButton = FindContextAction(rowLabel, "Delete")) is { } b && b.GetMapped(), "ListView context menu");
+				// The popover is a separate native surface, so activate its button with real key input.
+				Assert.True(deleteButton!.GrabFocus());
+				await Xdo("key", "Return");
+				await WaitFor(() => deleted == 1, "ListView context action click");
+				Assert.True(deleteButton!.HasCssClass("destructive-action"));
 				Completed = true;
 			}
 			catch (Exception ex)
@@ -216,6 +244,31 @@ public class GestureRuntimeTests
 			}
 			await Task.Delay(200);
 			await Xdo("mouseup", "1");
+		}
+
+		static Gtk.Button? FindContextAction(Gtk.Widget rowContent, string text)
+		{
+			for (var row = rowContent.GetParent(); row is not null; row = row.GetParent())
+			{
+				for (var child = row.GetFirstChild(); child is not null; child = child.GetNextSibling())
+				{
+					if (child is Gtk.Popover popover && FindButton(popover, text) is { } button)
+						return button;
+				}
+			}
+			return null;
+
+			static Gtk.Button? FindButton(Gtk.Widget widget, string text)
+			{
+				if (widget is Gtk.Button button && button.GetLabel() == text)
+					return button;
+				for (var child = widget.GetFirstChild(); child is not null; child = child.GetNextSibling())
+				{
+					if (FindButton(child, text) is { } match)
+						return match;
+				}
+				return null;
+			}
 		}
 
 		static T FindDescendant<T>(Gtk.Widget widget) where T : Gtk.Widget =>
@@ -306,10 +359,12 @@ public class GestureRuntimeTests
 
 		public CollectionView List { get; } = new() { HeightRequest = 100, WidthRequest = 300, HorizontalOptions = LayoutOptions.Start };
 
+		public ListView Legacy { get; } = new() { HeightRequest = 100, WidthRequest = 300, HorizontalOptions = LayoutOptions.Start };
+
 		public RefreshView Refresh { get; } = new() { Content = new Label { Text = "refresh content" }, HeightRequest = 80 };
 
 		protected override Window CreateWindow(IActivationState? activationState) =>
-			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel, new Button { Text = "outside" }, Swipe, List, Refresh } })
+			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel, new Button { Text = "outside" }, Swipe, List, Refresh, Legacy } })
 			{
 				Title = $"Gestures p{Environment.ProcessId}",
 			};
