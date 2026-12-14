@@ -30,9 +30,9 @@ namespace Microsoft.Maui.DeviceTests.Stubs
 		{
 		}
 
-		public void OnInvoked()
-		{
-		}
+		public int InvokedCount { get; private set; }
+
+		public void OnInvoked() => InvokedCount++;
 
 		public void UpdateIsLoading(bool isLoading)
 		{

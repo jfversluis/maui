@@ -380,7 +380,7 @@ namespace Microsoft.Maui.Handlers
 
 				foreach (var (item, _) in side.Visible)
 				{
-					if (item is IMenuElement { IsEnabled: false })
+					if (item is IMenuElement { IsEnabled: false } or ISwipeItemView { IsEnabled: false })
 						continue;
 
 					item.OnInvoked();

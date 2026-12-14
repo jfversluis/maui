@@ -31,7 +31,11 @@ namespace Microsoft.Maui.Handlers
 			base.DisconnectHandler(platformView);
 		}
 
-		void OnClicked(Gtk.Button sender, EventArgs args) => VirtualView?.OnInvoked();
+		void OnClicked(Gtk.Button sender, EventArgs args)
+		{
+			if (VirtualView is { IsEnabled: true } item)
+				item.OnInvoked();
+		}
 
 		public static void MapTextColor(ISwipeItemMenuItemHandler handler, ITextStyle view)
 		{
