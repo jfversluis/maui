@@ -860,6 +860,10 @@ internal sealed class CollectionViewController
 		entry.Views.Add(new RealizedView(mauiView, dataItem, isItem));
 		owner.AddLogicalChild(mauiView);
 		var result = SizeRowView(mauiView, span);
+		// Item cells clip their content on the other platforms; without this, a template taller
+		// than its requested height paints over the following rows.
+		if (isItem)
+			result.widget.SetOverflow(Gtk.Overflow.Hidden);
 		if (isItem && IsSelected(owner, dataItem))
 			VisualStateManager.GoToState(mauiView, VisualStateManager.CommonStates.Selected);
 		return result;

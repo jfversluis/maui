@@ -1215,6 +1215,57 @@ public class CollectionViewHandlerTests(ITestOutputHelper output)
 		return label;
 	});
 
+	[GtkRuntimeFact]
+	public void ItemContentTallerThanItsRow_IsClippedToTheRow()
+	{
+		var collection = new CollectionView
+		{
+			ItemsSource = new[] { "only" },
+			ItemTemplate = new DataTemplate(() =>
+			{
+				var top = new BoxView { Color = Colors.Red, HeightRequest = 30 };
+				var bottom = new BoxView { Color = Colors.Red, HeightRequest = 30 };
+				Grid.SetRow(bottom, 1);
+				return new Grid { HeightRequest = 40, RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) }, Children = { top, bottom } };
+			}),
+		};
+		RunInWindow(collection, 200, 200, handler =>
+		{
+			var root = handler.PlatformView;
+			byte[]? pixels = null;
+			string Pixel(int y) => pixels == null ? "none" : Convert.ToHexString(pixels.AsSpan((y * 200 + 20) * 4, 4));
+			bool IsRed(int y) => pixels != null && pixels[(y * 200 + 20) * 4 + 2] > 200 && pixels[(y * 200 + 20) * 4] < 60;
+
+			// The template asks for 40px but its rows need 60px. Item cells clip their content on
+			// the other platforms, so the second box must not paint below the item's row.
+			WaitUntil(() =>
+			{
+				pixels = Render(root, 200, 200);
+				return IsRed(15);
+			}, () => $"the item did not render: {Pixel(15)}");
+			Assert.False(IsRed(55), $"The item painted outside its row: {Pixel(55)}");
+		});
+	}
+
+	static byte[]? Render(Gtk.Widget root, int width, int height)
+	{
+		using var paintable = Gtk.WidgetPaintable.New(root);
+		using var snapshot = Gtk.Snapshot.New();
+		paintable.Snapshot(snapshot, width, height);
+		var node = snapshot.ToNode();
+		var renderer = root.GetNative()?.GetRenderer();
+		if (node == null || renderer == null)
+			return null;
+		var bounds = Graphene.Rect.Alloc();
+		bounds.Init(0, 0, width, height);
+		using var texture = renderer.RenderTexture(node, bounds);
+		if (texture.GetWidth() != width || texture.GetHeight() != height)
+			return null;
+		var pixels = new byte[width * height * 4];
+		GtkTestTexture.Download(texture, pixels, (nuint)(width * 4));
+		return pixels;
+	}
+
 	static void RunInWindow(CollectionView collection, int width, int height, Action<CollectionViewHandler> test)
 	{
 		Gtk.Module.Initialize();
