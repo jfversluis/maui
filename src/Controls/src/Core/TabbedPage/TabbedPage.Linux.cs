@@ -117,8 +117,9 @@ namespace Microsoft.Maui.Controls
 			if (_notebook is null)
 				return;
 
-			var background = ((Paint?)BarBackground).ToCssBackground() ?? BarBackgroundColor?.ToCssColor();
-			_notebook.UpdateSelectorCss("header", background is null ? null : $"background: {background};", "BarBackground");
+			var background = ((Paint?)BarBackground).ToCssBackground()
+				?? (BarBackgroundColor is { } color ? new SolidPaint(color).ToCssBackground() : null);
+			_notebook.UpdateSelectorCss("* > header", background, "BarBackground");
 
 			for (var i = 0; i < _notebook.GetNPages() && i < Children.Count; i++)
 			{
