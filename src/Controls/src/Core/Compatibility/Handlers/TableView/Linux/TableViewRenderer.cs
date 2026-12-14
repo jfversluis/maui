@@ -61,6 +61,13 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 		public override Size GetDesiredSize(double widthConstraint, double heightConstraint)
 		{
 			var size = base.GetDesiredSize(widthConstraint, heightConstraint);
+			// Like Android, an unbounded height (e.g. in a VerticalStackLayout) sizes the table to all of its rows.
+			if (double.IsInfinity(heightConstraint) && _content is not null && !Primitives.Dimension.IsExplicitSet(((IView)VirtualView).Height))
+			{
+				var width = double.IsInfinity(widthConstraint) ? -1 : (int)Math.Max(0, widthConstraint);
+				_content.Measure(Gtk.Orientation.Vertical, width, out _, out var natural, out _, out _);
+				size.Height = Math.Max(size.Height, natural);
+			}
 			if (!double.IsInfinity(heightConstraint) && VirtualView.VerticalOptions.Alignment == LayoutAlignment.Fill)
 				size.Height = heightConstraint;
 			if (!double.IsInfinity(widthConstraint))
