@@ -155,11 +155,19 @@ Controls and Core:
 - Label HTML and TextTransform.
 - Shell flyout limits.
 - CollectionView reordering; ListView is not virtualized.
-- Menus without accelerators; no ToolbarPlacement or DynamicOverflow.
-- No Maps.
+- Menu item icons are not shown; no ToolbarPlacement or DynamicOverflow.
+- Touch long-press does not open a ContextFlyout (right-click and the
+  context-menu key do).
+- No Maps; Controls.Sample hides its Maps gallery on Linux.
 - No Linux platform-specifics.
-- TableView shows few cells.
 - Dialogs need a window manager.
+- Animated GIF frames shorter than 100 ms are shown at 100 ms (GdkPixbuf
+  clamps the delay).
+- A button or ImageButton with an explicit size smaller than its padding plus
+  border grows instead of clipping, because GTK cannot allocate a widget below
+  its CSS minimum size.
+- WebView `Navigating` cannot cancel in-page link clicks, and
+  `ProcessTerminated` is not raised.
 
 Essentials and BlazorWebView:
 
