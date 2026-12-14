@@ -38,9 +38,10 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 		protected override void ConnectHandler(Gtk.Widget platformView)
 		{
 			base.ConnectHandler(platformView);
-			var swipe = Gtk.GestureSwipe.New();
-			swipe.OnSwipe += OnSwipe;
-			platformView.AddController(swipe);
+			var drag = Gtk.GestureDrag.New();
+			drag.OnDragUpdate += (_, args) => OnDragUpdate(args.OffsetX, args.OffsetY);
+			drag.OnDragEnd += (_, args) => OnDragEnd(args.OffsetX, args.OffsetY);
+			platformView.AddController(drag);
 		}
 
 		protected override void DisconnectHandler(Gtk.Widget platformView)
@@ -76,15 +77,32 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 		{
 		}
 
-		void OnSwipe(Gtk.GestureSwipe sender, Gtk.GestureSwipe.SwipeSignalArgs args)
+		const double DragStartDistance = 8;
+		const double SwipeDistance = 40;
+
+		void OnDragUpdate(double offsetX, double offsetY)
 		{
-			if (!_isSwipeEnabled || _items.Count == 0 || VirtualView is not CarouselView carousel)
+			if (_isSwipeEnabled && VirtualView is CarouselView { IsDragging: false } carousel
+				&& Math.Abs(_isVertical ? offsetY : offsetX) >= DragStartDistance)
+				carousel.SetIsDragging(true);
+		}
+
+		// Like SwipeGestureRecognizer, the page changes on the drag distance along the carousel axis,
+		// not on release velocity, which is zero when the pointer pauses before release.
+		void OnDragEnd(double offsetX, double offsetY)
+		{
+			if (VirtualView is not CarouselView carousel)
 				return;
 
-			int newPosition = _isVertical
-				? (args.VelocityY < 0 ? _currentPosition + 1 : _currentPosition - 1)
-				: (args.VelocityX < 0 ? _currentPosition + 1 : _currentPosition - 1);
+			if (carousel.IsDragging)
+				carousel.SetIsDragging(false);
 
+			double along = _isVertical ? offsetY : offsetX;
+			double across = _isVertical ? offsetX : offsetY;
+			if (!_isSwipeEnabled || _items.Count == 0 || Math.Abs(along) < SwipeDistance || Math.Abs(along) < Math.Abs(across))
+				return;
+
+			int newPosition = along < 0 ? _currentPosition + 1 : _currentPosition - 1;
 			newPosition = carousel.Loop
 				? ((newPosition % _items.Count) + _items.Count) % _items.Count
 				: Math.Clamp(newPosition, 0, _items.Count - 1);

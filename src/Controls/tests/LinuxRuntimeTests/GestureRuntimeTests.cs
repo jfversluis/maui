@@ -114,6 +114,23 @@ public class GestureRuntimeTests
 				await DragSlowly(xid, PointIn(gtkWindow, app.Header, 100, 30), PointIn(gtkWindow, app.Header, 60, 30));
 				await Task.Delay(300);
 				Assert.Single(swipes);
+
+				// A slow drag (velocity is zero at release) still pages the carousel in the drag direction.
+				var dragging = new List<bool>();
+				app.Carousel.PropertyChanged += (_, e) =>
+				{
+					if (e.PropertyName == nameof(CarouselView.IsDragging))
+						dragging.Add(app.Carousel.IsDragging);
+				};
+				await DragSlowly(xid, PointIn(gtkWindow, app.Carousel, 250, 50), PointIn(gtkWindow, app.Carousel, 100, 50));
+				await WaitFor(() => app.Carousel.Position == 1, "carousel swipe to the next item");
+				Assert.Equal("b", app.Carousel.CurrentItem);
+				Assert.Equal([true, false], dragging);
+				await DragSlowly(xid, PointIn(gtkWindow, app.Carousel, 100, 50), PointIn(gtkWindow, app.Carousel, 250, 50));
+				await WaitFor(() => app.Carousel.Position == 0, "carousel swipe to the previous item");
+				await DragSlowly(xid, PointIn(gtkWindow, app.Carousel, 150, 50), PointIn(gtkWindow, app.Carousel, 130, 50));
+				await Task.Delay(300);
+				Assert.Equal(0, app.Carousel.Position);
 				Completed = true;
 			}
 			catch (Exception ex)
@@ -200,9 +217,22 @@ public class GestureRuntimeTests
 		public Label Header { get; } = new() { Text = "header", HeightRequest = 60 };
 		public BoxView Target { get; } = new() { Color = Colors.Red, WidthRequest = 200, HeightRequest = 100, HorizontalOptions = LayoutOptions.Start };
 		public BoxView Source { get; } = new() { Color = Colors.Blue, WidthRequest = 100, HeightRequest = 100, HorizontalOptions = LayoutOptions.Start };
+		public CarouselView Carousel { get; } = new()
+		{
+			ItemsSource = new[] { "a", "b", "c" },
+			ItemTemplate = new DataTemplate(() =>
+			{
+				var label = new Label();
+				label.SetBinding(Label.TextProperty, ".");
+				return label;
+			}),
+			WidthRequest = 300,
+			HeightRequest = 100,
+			HorizontalOptions = LayoutOptions.Start,
+		};
 
 		protected override Window CreateWindow(IActivationState? activationState) =>
-			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source } })
+			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel } })
 			{
 				Title = $"Gestures p{Environment.ProcessId}",
 			};
