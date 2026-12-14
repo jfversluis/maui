@@ -77,6 +77,55 @@ public class MenuAcceleratorTests
 		Assert.Empty(Shortcuts(widget));
 	}
 
+	[GtkRuntimeFact]
+	public void ContextFlyouts_TakeSecondaryClicksBeforeBuiltInMenusAndYieldToNestedFlyouts()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var context = new MauiContext(app.Services);
+
+		var entry = new Entry();
+		FlyoutBase.SetContextFlyout(entry, new MenuFlyout { new MenuFlyoutItem { Text = "Entry item" } });
+		var button = new Button { Text = "Inner" };
+		var innerFlyout = new MenuFlyout { new MenuFlyoutItem { Text = "Button item" } };
+		FlyoutBase.SetContextFlyout(button, innerFlyout);
+		var label = new Label { Text = "No flyout" };
+		var layout = new VerticalStackLayout { entry, button, label };
+		FlyoutBase.SetContextFlyout(layout, new MenuFlyout { new MenuFlyoutItem { Text = "Layout item" } });
+
+		var layoutWidget = (Gtk.Widget)layout.ToPlatform(context);
+		var entryWidget = (Gtk.Widget)entry.Handler!.PlatformView!;
+		var buttonWidget = (Gtk.Widget)button.Handler!.PlatformView!;
+		var labelWidget = (Gtk.Widget)label.Handler!.PlatformView!;
+
+		// GtkText and WebKit claim secondary clicks in their own handlers; the flyout must see them first.
+		var gesture = Assert.Single(SecondaryClickGestures(entryWidget));
+		Assert.Equal(Gtk.PropagationPhase.Capture, gesture.GetPropagationPhase());
+
+		var outer = ContextFlyoutController.Get(layoutWidget)!;
+		Assert.True(outer.HasNestedFlyout(entryWidget.GetFirstChild() ?? entryWidget));
+		Assert.True(outer.HasNestedFlyout(buttonWidget));
+		Assert.False(outer.HasNestedFlyout(labelWidget));
+		Assert.False(outer.HasNestedFlyout(layoutWidget));
+
+		innerFlyout.Clear();
+		Assert.False(outer.HasNestedFlyout(buttonWidget));
+	}
+
+	static List<Gtk.GestureClick> SecondaryClickGestures(Gtk.Widget widget)
+	{
+		var result = new List<Gtk.GestureClick>();
+		var controllers = widget.ObserveControllers();
+		for (uint i = 0; i < controllers.GetNItems(); i++)
+		{
+			if (controllers.GetObject(i) is Gtk.GestureClick click && click.GetButton() == 3)
+				result.Add(click);
+		}
+
+		return result;
+	}
+
 	static Gio.MenuModel SubmenuAt(Gio.MenuModel model, int index) =>
 		model.GetItemLink(index, "submenu")!;
 

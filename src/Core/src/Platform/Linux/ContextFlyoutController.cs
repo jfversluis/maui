@@ -24,9 +24,15 @@ internal sealed class ContextFlyoutController
 		_widget = widget;
 		_gesture = Gtk.GestureClick.New();
 		_gesture.SetButton(SecondaryButton);
+		// Capture runs before the widget's own handlers, so the flyout replaces built-in context
+		// menus such as GtkText's and WebKit's, like on other platforms.
+		_gesture.SetPropagationPhase(Gtk.PropagationPhase.Capture);
 		_gesture.OnPressed += OnPressed;
 		widget.AddController(_gesture);
 	}
+
+	internal static ContextFlyoutController? Get(Gtk.Widget widget) =>
+		s_controllers.TryGetValue(widget, out var controller) ? controller : null;
 
 	internal static void Update(Gtk.Widget widget, IFlyout? flyout, IMauiContext context)
 	{
@@ -94,7 +100,7 @@ internal sealed class ContextFlyoutController
 
 	void OnPressed(Gtk.GestureClick sender, Gtk.GestureClick.PressedSignalArgs args)
 	{
-		if (_flyout is null || _context is null || _flyout.Count == 0)
+		if (_flyout is null || _context is null || _flyout.Count == 0 || HasNestedFlyout(_widget.Pick(args.X, args.Y, Gtk.PickFlags.Default)))
 			return;
 
 		if (_popover is null)
@@ -110,6 +116,18 @@ internal sealed class ContextFlyoutController
 		_popover.SetPointingTo(new Gdk.Rectangle { X = (int)args.X, Y = (int)args.Y, Width = 1, Height = 1 });
 		_popover.Popup();
 		sender.SetState(Gtk.EventSequenceState.Claimed);
+	}
+
+	// The innermost view with a context flyout shows its menu, so an outer flyout yields to a nested one.
+	internal bool HasNestedFlyout(Gtk.Widget? target)
+	{
+		for (var widget = target; widget is not null && widget != _widget; widget = widget.GetParent())
+		{
+			if (s_controllers.TryGetValue(widget, out var nested) && nested._flyout is { Count: > 0 })
+				return true;
+		}
+
+		return false;
 	}
 
 	void DetachPopover()
