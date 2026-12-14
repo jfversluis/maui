@@ -77,6 +77,9 @@ namespace Microsoft.Maui
 		string ResolveFontFamilyCore(string fontFamily)
 		{
 			var fontPath = _fontRegistrar.GetFont(fontFamily);
+			if (string.IsNullOrWhiteSpace(fontPath) && TryGetFontFileName(fontFamily, out var fileName))
+				fontPath = _fontRegistrar.GetFont(fileName);
+
 			if (string.IsNullOrWhiteSpace(fontPath) || !File.Exists(fontPath))
 				return fontFamily;
 
@@ -93,6 +96,18 @@ namespace Microsoft.Maui
 			}
 
 			return Path.GetFileNameWithoutExtension(fontPath);
+		}
+
+		// Accepts the "path/file.ttf#Family" form that Android and Windows resolve, mapping it to the registered file name.
+		static bool TryGetFontFileName(string fontFamily, out string fileName)
+		{
+			var hashIndex = fontFamily.IndexOf('#', StringComparison.Ordinal);
+			var file = hashIndex >= 0 ? fontFamily.Substring(0, hashIndex) : fontFamily;
+			fileName = Path.GetFileName(file);
+
+			return !string.IsNullOrWhiteSpace(fileName)
+				&& !string.Equals(fileName, fontFamily, StringComparison.Ordinal)
+				&& Path.HasExtension(fileName);
 		}
 
 		bool EnsureFontRegistered(string fontPath)
