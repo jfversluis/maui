@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Collections;
 using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Threading;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Handlers;
@@ -42,10 +44,12 @@ internal sealed class CollectionViewController
 	readonly List<object?> _items = [];
 	// The enumerated ItemsSource, so a Header, Footer or EmptyView change can rebuild the rows
 	// without enumerating the source again.
-	readonly List<(object? Item, bool IsGroupHeader, string Text)> _dataRows = [];
+	readonly List<(object? Item, RowKind Kind, string Text)> _dataRows = [];
+	// The list row that shows each entry of _dataRows; with a GridItemsLayout several items share a row.
+	readonly List<int> _rowOfDataRow = [];
+	readonly Dictionary<nint, List<(object? Item, Gtk.Widget Cell)>> _gridCells = [];
 	// Header, footer and EmptyView are rows of the list itself: the ListView has to stay the
 	// ScrolledWindow's direct child to keep virtualization, so they can't be widgets around it.
-	int _headerRowCount;
 	// The views shown in the Header, Footer and EmptyView rows, whether the app passed them in or
 	// they come from a template. They stay logical children of the CollectionView while set, keep
 	// their state while rows recycle, and move to whichever list item shows the row.
@@ -53,7 +57,15 @@ internal sealed class CollectionViewController
 	AllocationObserver? _viewportObserver;
 	Gtk.Box? _emptyRowBox;
 	readonly HashSet<int> _groupHeaderIndices = [];
-	readonly Dictionary<nint, (Gtk.ListItem Item, CollectionView Owner, View View)> _realizedViews = [];
+	readonly Dictionary<nint, (Gtk.ListItem Item, CollectionView Owner, List<RealizedView> Views)> _realizedViews = [];
+	Gtk.CssProvider? _spacingProvider;
+	readonly string _spacingCssClass = $"maui-items-{Interlocked.Increment(ref s_spacingClassId)}";
+	static int s_spacingClassId;
+	WeakNotifyPropertyChangedProxy? _layoutProxy;
+	PropertyChangedEventHandler? _layoutChanged;
+	IItemsLayout? _observedLayout;
+	bool _measuredUnbounded;
+	bool _invalidateQueued;
 	bool _updatingSelection;
 	INotifyCollectionChanged? _observedCollection;
 	readonly Dictionary<Gtk.Widget, AllocationObserver> _templateAllocations = [];
@@ -202,6 +214,18 @@ internal sealed class CollectionViewController
 			return;
 		}
 
+		if (dataItem is GroupFooterRow footer)
+		{
+			listItem.SetChild(BuildGroupFooter(collectionView, footer.Group, listItem));
+			return;
+		}
+
+		if (dataItem is GridRow gridRow)
+		{
+			listItem.SetChild(BuildGridRow(collectionView, gridRow, listItem));
+			return;
+		}
+
 		if (collectionView.ItemTemplate == null)
 		{
 			var label = CreateItemLabel(dataItem?.ToString() ?? string.Empty);
@@ -256,11 +280,14 @@ internal sealed class CollectionViewController
 
 	void RemoveRealizedView(Gtk.ListItem listItem)
 	{
+		_gridCells.Remove(listItem.Handle.DangerousGetHandle());
 		if (_realizedViews.Remove(listItem.Handle.DangerousGetHandle(), out var entry))
 		{
-			entry.Owner.RemoveLogicalChild(entry.View);
+			foreach (var realized in entry.Views)
+				entry.Owner.RemoveLogicalChild(realized.View);
 			listItem.SetChild(null);
-			entry.View.DisconnectHandlers();
+			foreach (var realized in entry.Views)
+				realized.View.DisconnectHandlers();
 			return;
 		}
 		listItem.SetChild(null);
@@ -270,11 +297,14 @@ internal sealed class CollectionViewController
 	{
 		var entries = _realizedViews.Values.ToArray();
 		_realizedViews.Clear();
+		_gridCells.Clear();
 		foreach (var entry in entries)
 		{
-			entry.Owner.RemoveLogicalChild(entry.View);
+			foreach (var realized in entry.Views)
+				entry.Owner.RemoveLogicalChild(realized.View);
 			entry.Item.SetChild(null);
-			entry.View.DisconnectHandlers();
+			foreach (var realized in entry.Views)
+				realized.View.DisconnectHandlers();
 		}
 	}
 
@@ -319,6 +349,174 @@ internal sealed class CollectionViewController
 		return headerBox;
 	}
 
+	Gtk.Widget? BuildGroupFooter(CollectionView collectionView, object? groupData, Gtk.ListItem listItem)
+	{
+		try
+		{
+			var template = collectionView.GroupFooterTemplate;
+			var content = template is DataTemplateSelector selector
+				? selector.SelectTemplate(groupData, collectionView)?.CreateContent()
+				: template?.CreateContent();
+			if (content is View mauiView)
+			{
+				mauiView.BindingContext = groupData;
+				return InflateView(mauiView, collectionView, listItem).widget;
+			}
+		}
+		catch (Exception ex)
+		{
+			RemoveRealizedView(listItem);
+			MauiContext.CreateLogger<CollectionViewController>()?.LogWarning(ex, $"GroupFooterTemplate error: {ex.Message}");
+		}
+		return null;
+	}
+
+	const string GridCellCssClass = "maui-collectionview-cell";
+	const string SelectedGridCellCssClass = "maui-collectionview-cell-selected";
+	static bool s_gridCssInstalled;
+
+	// A GridItemsLayout row: Span cells side by side (or stacked, for a horizontal grid), sharing
+	// the row's length equally like the other platforms' grid layouts.
+	Gtk.Widget BuildGridRow(CollectionView collectionView, GridRow row, Gtk.ListItem listItem)
+	{
+		InstallGridCss();
+		var layout = (GridItemsLayout)collectionView.ItemsLayout;
+		var horizontal = layout.Orientation == ItemsLayoutOrientation.Horizontal;
+		var spacing = (int)Math.Round(horizontal ? layout.VerticalItemSpacing : layout.HorizontalItemSpacing);
+		var box = Gtk.Box.New(horizontal ? Gtk.Orientation.Vertical : Gtk.Orientation.Horizontal, Math.Max(spacing, 0));
+		box.SetHomogeneous(true);
+		box.SetHexpand(!horizontal);
+		box.SetVexpand(horizontal);
+
+		var cells = new List<(object? Item, Gtk.Widget Cell)>();
+		foreach (var item in row.Items)
+		{
+			var cell = Gtk.Box.New(Gtk.Orientation.Vertical, 0);
+			cell.AddCssClass(GridCellCssClass);
+			cell.AccessibleRole = Gtk.AccessibleRole.ListItem;
+			cell.SetHexpand(!horizontal);
+			cell.SetVexpand(horizontal);
+			Gtk.Widget? content = null;
+			if (collectionView.ItemTemplate == null)
+			{
+				content = CreateItemLabel(item?.ToString() ?? string.Empty);
+			}
+			else
+			{
+				try
+				{
+					content = InflateTemplate(collectionView, item, listItem, layout.Span).widget;
+				}
+				catch (Exception ex)
+				{
+					content = CreateItemLabel(item?.ToString() ?? "(error)");
+					MauiContext.CreateLogger<CollectionViewController>()?.LogWarning(ex, $"ItemTemplate error: {ex.Message}");
+				}
+			}
+			if (content != null)
+				cell.Append(content);
+
+			var click = Gtk.GestureClick.New();
+			var cellItem = item;
+			click.OnReleased += (_, _) => OnGridCellActivated(cellItem);
+			cell.AddController(click);
+			if (IsSelected(collectionView, item))
+				cell.AddCssClass(SelectedGridCellCssClass);
+			cells.Add((item, cell));
+			box.Append(cell);
+		}
+
+		// Keep a partial last row's cells the same size as the full rows' cells.
+		for (var i = row.Items.Length; i < layout.Span; i++)
+		{
+			var filler = Gtk.Box.New(Gtk.Orientation.Vertical, 0);
+			filler.SetHexpand(!horizontal);
+			filler.SetVexpand(horizontal);
+			box.Append(filler);
+		}
+
+		_gridCells[listItem.Handle.DangerousGetHandle()] = cells;
+		return box;
+	}
+
+	static void InstallGridCss()
+	{
+		if (s_gridCssInstalled || Gdk.Display.GetDefault() is not { } display)
+			return;
+		var provider = Gtk.CssProvider.New();
+		provider.LoadFromString($".{SelectedGridCellCssClass} {{ background-color: alpha(@theme_selected_bg_color, 0.35); }}");
+		Gtk.StyleContext.AddProviderForDisplay(display, provider, Gtk.Constants.STYLE_PROVIDER_PRIORITY_APPLICATION);
+		s_gridCssInstalled = true;
+	}
+
+	void OnGridCellActivated(object? item)
+	{
+		if (VirtualView is not CollectionView collectionView || item == null)
+			return;
+		switch (collectionView.SelectionMode)
+		{
+			case SelectionMode.Single:
+				collectionView.SelectedItem = item;
+				break;
+			case SelectionMode.Multiple:
+				var selected = collectionView.SelectedItems?.ToList() ?? [];
+				if (!selected.Remove(item))
+					selected.Add(item);
+				collectionView.SelectedItems = selected;
+				break;
+		}
+	}
+
+	static bool IsSelected(CollectionView collectionView, object? item) => item != null && collectionView.SelectionMode switch
+	{
+		SelectionMode.Single => Equals(collectionView.SelectedItem, item),
+		SelectionMode.Multiple => collectionView.SelectedItems?.Contains(item) == true,
+		_ => false,
+	};
+
+	// Puts realized item views into the Selected or Normal visual state, and marks selected grid
+	// cells, like the other platforms do when the selection changes.
+	void UpdateSelectionVisuals(CollectionView collectionView)
+	{
+		foreach (var entry in _realizedViews.Values.ToArray())
+		{
+			foreach (var realized in entry.Views)
+			{
+				if (realized.IsItem)
+					VisualStateManager.GoToState(realized.View, IsSelected(collectionView, realized.Item)
+						? VisualStateManager.CommonStates.Selected
+						: VisualStateManager.CommonStates.Normal);
+			}
+		}
+		foreach (var cells in _gridCells.Values)
+		{
+			foreach (var (item, cell) in cells)
+			{
+				if (IsSelected(collectionView, item))
+					cell.AddCssClass(SelectedGridCellCssClass);
+				else
+					cell.RemoveCssClass(SelectedGridCellCssClass);
+			}
+		}
+	}
+
+	sealed class GroupFooterRow(object? group)
+	{
+		public object? Group { get; } = group;
+	}
+
+	sealed class GridRow(object?[] items)
+	{
+		public object?[] Items { get; } = items;
+	}
+
+	enum RowKind
+	{
+		Item,
+		GroupHeader,
+		GroupFooter,
+	}
+
 	sealed class SpecialRow(string name)
 	{
 		public override string ToString() => name;
@@ -332,6 +530,8 @@ internal sealed class CollectionViewController
 
 	static bool NeedsTemplateFactory(CollectionView? cv) => cv != null &&
 		(cv.ItemTemplate != null || cv.GroupHeaderTemplate != null
+			|| (cv.IsGrouped && cv.GroupFooterTemplate != null)
+			|| GridSpan(cv) > 1
 			|| HasContent(cv.Header, cv.HeaderTemplate)
 			|| HasContent(cv.Footer, cv.FooterTemplate)
 			|| HasContent(cv.EmptyView, cv.EmptyViewTemplate));
@@ -587,19 +787,36 @@ internal sealed class CollectionViewController
 	}
 
 	object? DataItemAt(int index) =>
-		index >= 0 && index < _items.Count && _items[index] is not SpecialRow ? _items[index] : null;
+		index >= 0 && index < _items.Count && _items[index] is not (SpecialRow or GroupFooterRow or GridRow) ? _items[index] : null;
 
-	void ReloadRows(CollectionView collectionView)
+	int RowIndexOf(object? item)
+	{
+		if (item == null)
+			return -1;
+		for (var i = 0; i < _items.Count; i++)
+		{
+			if (_items[i] is GridRow gridRow ? Array.IndexOf(gridRow.Items, item) >= 0 : !_groupHeaderIndices.Contains(i) && Equals(_items[i], item))
+				return i;
+		}
+		return -1;
+	}
+
+	static int GridSpan(CollectionView collectionView) =>
+		collectionView.ItemsLayout is GridItemsLayout grid ? Math.Max(grid.Span, 1) : 1;
+
+	bool IsHorizontal => VirtualView is StructuredItemsView { ItemsLayout: ItemsLayout { Orientation: ItemsLayoutOrientation.Horizontal } };
+
+	void ReloadRows(CollectionView collectionView, bool force = false)
 	{
 		if (_listView == null)
 			return;
 		if (_usesTemplateFactory != NeedsTemplateFactory(collectionView))
 		{
 			RebuildListView();
-			MapItemsLayout(this, collectionView);
+			ApplyItemsLayout(collectionView);
 			MapAccessibility(this, collectionView);
 		}
-		else if (Equals(_specialRowState, GetSpecialRowState(collectionView)))
+		else if (!force && Equals(_specialRowState, GetSpecialRowState(collectionView)))
 		{
 			return;
 		}
@@ -614,7 +831,7 @@ internal sealed class CollectionViewController
 	/// Each view gets its proper handler (BorderHandler, LayoutHandler, etc.)
 	/// rather than being manually reconstructed as GTK widgets.
 	/// </summary>
-	(Gtk.Widget? widget, int height) InflateTemplate(CollectionView collectionView, object? dataItem, Gtk.ListItem listItem)
+	(Gtk.Widget? widget, int height) InflateTemplate(CollectionView collectionView, object? dataItem, Gtk.ListItem listItem, int span = 1)
 	{
 		var template = collectionView.ItemTemplate;
 		var content = template is DataTemplateSelector selector
@@ -625,31 +842,35 @@ internal sealed class CollectionViewController
 			return (null, 0);
 
 		mauiView.BindingContext = dataItem;
-		return InflateView(mauiView, collectionView, listItem);
+		return InflateView(mauiView, collectionView, listItem, isItem: true, dataItem, span);
 	}
 
 	/// <summary>
 	/// Converts a MAUI View to a native GTK widget using ToPlatform, then measures
 	/// and sizes it so GTK's layout engine gives the row correct height.
 	/// </summary>
-	(Gtk.Widget widget, int height) InflateView(View mauiView, CollectionView owner, Gtk.ListItem listItem)
+	(Gtk.Widget widget, int height) InflateView(View mauiView, CollectionView owner, Gtk.ListItem listItem, bool isItem = false, object? dataItem = null, int span = 1)
 	{
 		if (MauiContext == null)
 			throw new InvalidOperationException("MauiContext not set.");
 
-		_realizedViews[listItem.Handle.DangerousGetHandle()] = (listItem, owner, mauiView);
+		var key = listItem.Handle.DangerousGetHandle();
+		if (!_realizedViews.TryGetValue(key, out var entry))
+			_realizedViews[key] = entry = (listItem, owner, []);
+		entry.Views.Add(new RealizedView(mauiView, dataItem, isItem));
 		owner.AddLogicalChild(mauiView);
-		return SizeRowView(mauiView);
+		var result = SizeRowView(mauiView, span);
+		if (isItem && IsSelected(owner, dataItem))
+			VisualStateManager.GoToState(mauiView, VisualStateManager.CommonStates.Selected);
+		return result;
 	}
 
-	(Gtk.Widget widget, int height) SizeRowView(View mauiView)
+	readonly record struct RealizedView(View View, object? Item, bool IsItem);
+
+	(Gtk.Widget widget, int height) SizeRowView(View mauiView, int span = 1)
 	{
 		if (MauiContext == null)
 			throw new InvalidOperationException("MauiContext not set.");
-
-		var widthConstraint = _listView?.GetAllocatedWidth() ?? 400;
-		if (widthConstraint <= 0)
-			widthConstraint = 400;
 
 		// Use the standard MAUI handler pipeline to create native widget. A Header, Footer or
 		// EmptyView view keeps its handler while rows recycle, so reuse its platform view.
@@ -661,20 +882,39 @@ internal sealed class CollectionViewController
 		// so LayoutHandler's idle/tick callbacks don't override our sizing
 		LayoutPanel.MarkExternallyManaged(nativeWidget);
 
-		// Measure through MAUI's cross-platform layout to get desired size
-		var desiredSize = mauiView.Measure(widthConstraint, double.PositiveInfinity);
-		var height = Math.Max((int)desiredSize.Height, 20);
-
 		DisableVexpandRecursive(nativeWidget);
 		var margin = ApplyRootMargin(nativeWidget, mauiView);
-		nativeWidget.SetSizeRequest(-1, ContentLength(height, margin.VerticalThickness));
-		nativeWidget.SetHexpand(true);
-
-		// GTK owns row width. A fixed width request would pin the initial allocation
-		// and keep cards clipped after narrowing the viewport.
 		if (_templateAllocations.Remove(nativeWidget, out var previousObserver))
 			previousObserver.Dispose();
-		_templateAllocations[nativeWidget] = new AllocationObserver(nativeWidget, (width, _) =>
+
+		// A horizontal list sizes its items' widths to their content within the list's height;
+		// a vertical one sizes heights within the width. GTK owns the other length, so a fixed
+		// request there would pin the first allocation and keep items clipped after a resize.
+		var horizontal = IsHorizontal;
+		var crossLength = horizontal ? PlatformView?.GetAllocatedHeight() ?? 0 : _listView?.GetAllocatedWidth() ?? 0;
+		if (crossLength <= 0)
+			crossLength = 400;
+		crossLength = Math.Max(crossLength / Math.Max(span, 1), 1);
+
+		var desiredSize = horizontal
+			? mauiView.Measure(double.PositiveInfinity, crossLength)
+			: mauiView.Measure(crossLength, double.PositiveInfinity);
+		var length = Math.Max((int)(horizontal ? desiredSize.Width : desiredSize.Height), 20);
+
+		if (horizontal)
+		{
+			nativeWidget.SetSizeRequest(ContentLength(length, margin.HorizontalThickness), -1);
+			// A layout panel sized by MAUI has no natural height of its own, so the item fills the
+			// list's height and MAUI arranges it within that.
+			nativeWidget.SetVexpand(true);
+		}
+		else
+		{
+			nativeWidget.SetSizeRequest(-1, ContentLength(length, margin.VerticalThickness));
+			nativeWidget.SetHexpand(true);
+		}
+
+		_templateAllocations[nativeWidget] = new AllocationObserver(nativeWidget, (width, height) =>
 		{
 			var generation = LayoutGeneration;
 			mauiView.InvalidateMeasure();
@@ -683,16 +923,24 @@ internal sealed class CollectionViewController
 			var view = (IView)mauiView;
 			// GTK allocates the widget inside its margins; MAUI measures and arranges including them.
 			var outerWidth = width + margin.HorizontalThickness;
-			var measured = view.Measure(outerWidth, double.PositiveInfinity);
+			var outerHeight = height + margin.VerticalThickness;
+			var measured = horizontal
+				? view.Measure(double.PositiveInfinity, outerHeight)
+				: view.Measure(outerWidth, double.PositiveInfinity);
 			if (generation != LayoutGeneration || !_templateAllocations.ContainsKey(nativeWidget))
 				return;
-			var rowHeight = Math.Max((int)Math.Ceiling(measured.Height), 20);
-			view.Arrange(new Rect(0, 0, outerWidth, rowHeight));
-			if (generation == LayoutGeneration && _templateAllocations.ContainsKey(nativeWidget))
-				nativeWidget.SetSizeRequest(-1, ContentLength(rowHeight, margin.VerticalThickness));
+			var rowLength = Math.Max((int)Math.Ceiling(horizontal ? measured.Width : measured.Height), 20);
+			view.Arrange(horizontal ? new Rect(0, 0, rowLength, outerHeight) : new Rect(0, 0, outerWidth, rowLength));
+			if (generation != LayoutGeneration || !_templateAllocations.ContainsKey(nativeWidget))
+				return;
+			if (horizontal)
+				nativeWidget.SetSizeRequest(ContentLength(rowLength, margin.HorizontalThickness), -1);
+			else
+				nativeWidget.SetSizeRequest(-1, ContentLength(rowLength, margin.VerticalThickness));
+			QueueUnboundedRemeasure();
 		}, MauiContext.CreateLogger<CollectionViewController>());
 
-		return (nativeWidget, height);
+		return (nativeWidget, length);
 	}
 
 	// A templated root is hosted directly in a GTK row rather than in a MAUI layout, so GTK
@@ -754,6 +1002,10 @@ internal sealed class CollectionViewController
 
 		_viewportObserver?.Dispose();
 		_viewportObserver = null;
+		_layoutProxy?.Unsubscribe();
+		_layoutProxy = null;
+		_observedLayout = null;
+		RemoveSpacingProvider();
 		_emptyRowBox = null;
 		UnhookCollectionChanged();
 		UnhookSelectionChanged();
@@ -782,15 +1034,17 @@ internal sealed class CollectionViewController
 					return;
 
 				var groupHeaders = _dataRows
-					.Select((row, rowIndex) => (row.IsGroupHeader, rowIndex))
-					.Where(row => row.IsGroupHeader)
+					.Select((row, rowIndex) => (row.Kind, rowIndex))
+					.Where(row => row.Kind == RowKind.GroupHeader)
 					.Select(row => row.rowIndex)
 					.ToList();
 				if (e.GroupIndex >= groupHeaders.Count)
 					return;
 
 				var groupStart = groupHeaders[e.GroupIndex] + 1;
-				var groupEnd = e.GroupIndex + 1 < groupHeaders.Count ? groupHeaders[e.GroupIndex + 1] : _dataRows.Count;
+				var groupEnd = groupStart;
+				while (groupEnd < _dataRows.Count && _dataRows[groupEnd].Kind == RowKind.Item)
+					groupEnd++;
 				if (e.Index < 0 || groupStart + e.Index >= groupEnd)
 					return;
 				dataIndex = groupStart + e.Index;
@@ -800,11 +1054,11 @@ internal sealed class CollectionViewController
 				return;
 			}
 
-			index = dataIndex + _headerRowCount;
+			index = dataIndex < _rowOfDataRow.Count ? _rowOfDataRow[dataIndex] : -1;
 		}
 		else if (e.Item != null)
 		{
-			index = _items.IndexOf(e.Item);
+			index = RowIndexOf(e.Item);
 		}
 
 		if (index < 0 || index >= _items.Count)
@@ -832,10 +1086,36 @@ internal sealed class CollectionViewController
 		if (ve != null && ve.HeightRequest >= 0)
 			return new Size(width, Math.Min(ve.HeightRequest, heightConstraint));
 
+		// With unbounded height (e.g. inside a StackLayout) there is nothing to scroll within, so
+		// like the other platforms the view asks for its content's height.
+		_measuredUnbounded = double.IsPositiveInfinity(heightConstraint);
+		if (_measuredUnbounded && _listView != null)
+		{
+			_listView.Measure(Gtk.Orientation.Vertical, Math.Max((int)width, 1), out _, out var natural, out _, out _);
+			return new Size(width, Math.Max(natural, 1));
+		}
+
 		// Scrollable views report a small desired height so they don't
 		// inflate their parent. The parent layout (Grid star row, Fill
 		// alignment, etc.) drives the actual size via PlatformArrange.
 		return new Size(width, Math.Max(1, Math.Min(50, heightConstraint)));
+	}
+
+	// Rows size themselves after they are realized; a view measured to its content has to
+	// measure again once they have.
+	void QueueUnboundedRemeasure()
+	{
+		if (!_measuredUnbounded || _invalidateQueued)
+			return;
+		_invalidateQueued = true;
+		var generation = LayoutGeneration;
+		GLib.Functions.IdleAdd(GLib.Constants.PRIORITY_DEFAULT_IDLE, () =>
+		{
+			_invalidateQueued = false;
+			if (generation == LayoutGeneration && VirtualView is IView view)
+				view.InvalidateMeasure();
+			return false;
+		});
 	}
 
 	void HookSelectionChanged()
@@ -901,6 +1181,7 @@ internal sealed class CollectionViewController
 		{
 			_updatingSelection = false;
 		}
+		UpdateSelectionVisuals(collectionView);
 	}
 
 	public static void MapItemsSource(CollectionViewController handler, IView view)
@@ -915,18 +1196,21 @@ internal sealed class CollectionViewController
 			{
 				foreach (var group in collectionView.ItemsSource)
 				{
-					handler._dataRows.Add((group, true, group?.ToString() ?? "Group"));
+					handler._dataRows.Add((group, RowKind.GroupHeader, group?.ToString() ?? "Group"));
 					if (group is IEnumerable groupItems)
 					{
 						foreach (var item in groupItems)
-							handler._dataRows.Add((item, false, item?.ToString() ?? string.Empty));
+							handler._dataRows.Add((item, RowKind.Item, item?.ToString() ?? string.Empty));
 					}
+					// Like the other platforms, a group only gets a footer row from a GroupFooterTemplate.
+					if (collectionView.GroupFooterTemplate != null)
+						handler._dataRows.Add((group, RowKind.GroupFooter, string.Empty));
 				}
 			}
 			else
 			{
 				foreach (var item in collectionView.ItemsSource)
-					handler._dataRows.Add((item, false, item?.ToString() ?? string.Empty));
+					handler._dataRows.Add((item, RowKind.Item, item?.ToString() ?? string.Empty));
 			}
 		}
 
@@ -945,7 +1229,7 @@ internal sealed class CollectionViewController
 	{
 		_items.Clear();
 		_groupHeaderIndices.Clear();
-		_headerRowCount = 0;
+		_rowOfDataRow.Clear();
 		_specialRowState = GetSpecialRowState(collectionView);
 		UpdateSpecialView(collectionView, HeaderRow);
 		UpdateSpecialView(collectionView, FooterRow);
@@ -958,16 +1242,38 @@ internal sealed class CollectionViewController
 		{
 			_items.Add(HeaderRow);
 			strings.Add(string.Empty);
-			_headerRowCount = 1;
 		}
 
-		foreach (var (item, isGroupHeader, text) in _dataRows)
+		var span = GridSpan(collectionView);
+		var cells = new List<object?>(span);
+		void FlushCells()
 		{
-			if (isGroupHeader)
+			if (cells.Count == 0)
+				return;
+			_items.Add(new GridRow(cells.ToArray()));
+			strings.Add(string.Empty);
+			cells.Clear();
+		}
+
+		foreach (var (item, kind, text) in _dataRows)
+		{
+			if (kind == RowKind.Item && span > 1)
+			{
+				if (cells.Count == span)
+					FlushCells();
+				_rowOfDataRow.Add(_items.Count);
+				cells.Add(item);
+				continue;
+			}
+
+			FlushCells();
+			if (kind == RowKind.GroupHeader)
 				_groupHeaderIndices.Add(_items.Count);
-			_items.Add(item);
+			_rowOfDataRow.Add(_items.Count);
+			_items.Add(kind == RowKind.GroupFooter ? new GroupFooterRow(item) : item);
 			strings.Add(text);
 		}
+		FlushCells();
 
 		if (_dataRows.Count == 0 && HasContent(collectionView.EmptyView, collectionView.EmptyViewTemplate))
 		{
@@ -984,12 +1290,17 @@ internal sealed class CollectionViewController
 		// Replace model in one shot — avoids O(n) individual Append/Remove signals
 		UnhookSelectionChanged();
 		_model = Gtk.StringList.New(strings.ToArray());
-		_selectionModel = CreateSelectionModel(collectionView.SelectionMode, _model);
+		_selectionModel = CreateSelectionModel(SelectionModeFor(collectionView), _model);
 		_listView?.SetModel(_selectionModel);
 		HookSelectionChanged();
 
 		MapSelectedItem(this, collectionView);
+		QueueUnboundedRemeasure();
 	}
+
+	// Grid cells share a list row, so the cells handle selection themselves rather than GTK's row selection.
+	static SelectionMode SelectionModeFor(CollectionView collectionView) =>
+		GridSpan(collectionView) > 1 ? SelectionMode.None : collectionView.SelectionMode;
 
 	static Gtk.SelectionModel CreateSelectionModel(SelectionMode mode, Gtk.StringList model)
 	{
@@ -1034,7 +1345,7 @@ internal sealed class CollectionViewController
 			return;
 
 		handler.UnhookSelectionChanged();
-		handler._selectionModel = CreateSelectionModel(collectionView.SelectionMode, handler._model);
+		handler._selectionModel = CreateSelectionModel(SelectionModeFor(collectionView), handler._model);
 		handler._listView.SetModel(handler._selectionModel);
 		handler.HookSelectionChanged();
 		MapSelectedItem(handler, view);
@@ -1048,7 +1359,8 @@ internal sealed class CollectionViewController
 		try
 		{
 			handler._updatingSelection = true;
-			if (collectionView.SelectionMode == SelectionMode.None)
+			handler.UpdateSelectionVisuals(collectionView);
+			if (SelectionModeFor(collectionView) == SelectionMode.None)
 			{
 				handler._selectionModel.UnselectAll();
 				return;
@@ -1057,7 +1369,7 @@ internal sealed class CollectionViewController
 			if (collectionView.SelectionMode == SelectionMode.Single && handler._selectionModel is Gtk.SingleSelection single)
 			{
 				var selectedIndex = collectionView.SelectedItem != null
-					? handler._items.IndexOf(collectionView.SelectedItem)
+					? handler.RowIndexOf(collectionView.SelectedItem)
 					: -1;
 				single.SetSelected(selectedIndex >= 0 ? (uint)selectedIndex : uint.MaxValue);
 			}
@@ -1071,7 +1383,7 @@ internal sealed class CollectionViewController
 
 				foreach (var selected in selectedItems)
 				{
-					var idx = handler._items.IndexOf(selected);
+					var idx = handler.RowIndexOf(selected);
 					if (idx >= 0)
 						multi.SelectItem((uint)idx, true);
 				}
@@ -1134,23 +1446,79 @@ internal sealed class CollectionViewController
 		if (view is not CollectionView collectionView || handler._listView == null)
 			return;
 
-		// GTK ListView is always vertical; orientation awareness is a best-effort hint.
-		if (collectionView.ItemsLayout is LinearItemsLayout linear &&
-			linear.Orientation == ItemsLayoutOrientation.Horizontal)
+		handler.ObserveItemsLayout(collectionView.ItemsLayout);
+		handler.ApplyItemsLayout(collectionView);
+		// Span decides how items are grouped into rows, and a grid needs the templated rows.
+		handler.ReloadRows(collectionView, force: true);
+	}
+
+	void ApplyItemsLayout(CollectionView collectionView)
+	{
+		if (_listView == null)
+			return;
+
+		var horizontal = IsHorizontal;
+		_listView.SetOrientation(horizontal ? Gtk.Orientation.Horizontal : Gtk.Orientation.Vertical);
+
+		// The spacing between rows is a margin on each row but the last; the spacing between
+		// cells within a grid row is the row box's spacing.
+		var spacing = collectionView.ItemsLayout switch
 		{
-			handler._listView.SetOrientation(Gtk.Orientation.Horizontal);
-		}
-		else
+			LinearItemsLayout linear => linear.ItemSpacing,
+			GridItemsLayout grid => horizontal ? grid.HorizontalItemSpacing : grid.VerticalItemSpacing,
+			_ => 0,
+		};
+		// A widget's own style provider doesn't reach its rows, so this list's rows are matched by
+		// a class only this list carries.
+		RemoveSpacingProvider();
+		_listView.AddCssClass(_spacingCssClass);
+		if (spacing > 0 && Gdk.Display.GetDefault() is { } display)
 		{
-			handler._listView.SetOrientation(Gtk.Orientation.Vertical);
+			_spacingProvider = Gtk.CssProvider.New();
+			_spacingProvider.LoadFromString(
+				$"listview.{_spacingCssClass} > row:not(:last-child) {{ margin-{(horizontal ? "right" : "bottom")}: {(int)Math.Round(spacing)}px; }}");
+			Gtk.StyleContext.AddProviderForDisplay(display, _spacingProvider, Gtk.Constants.STYLE_PROVIDER_PRIORITY_APPLICATION);
 		}
+	}
+
+	void RemoveSpacingProvider()
+	{
+		if (_spacingProvider != null && Gdk.Display.GetDefault() is { } display)
+			Gtk.StyleContext.RemoveProviderForDisplay(display, _spacingProvider);
+		_spacingProvider = null;
+	}
+
+	void ObserveItemsLayout(IItemsLayout? layout)
+	{
+		if (ReferenceEquals(_observedLayout, layout))
+			return;
+		_layoutProxy?.Unsubscribe();
+		_observedLayout = layout;
+		if (layout is INotifyPropertyChanged notify)
+		{
+			_layoutChanged ??= OnItemsLayoutPropertyChanged;
+			_layoutProxy ??= new WeakNotifyPropertyChangedProxy();
+			_layoutProxy.Subscribe(notify, _layoutChanged);
+		}
+	}
+
+	void OnItemsLayoutPropertyChanged(object? sender, PropertyChangedEventArgs e)
+	{
+		if (VirtualView is not CollectionView collectionView || !ReferenceEquals(sender, collectionView.ItemsLayout))
+			return;
+		ApplyItemsLayout(collectionView);
+		if (e.PropertyName == GridItemsLayout.SpanProperty.PropertyName
+			|| e.PropertyName == GridItemsLayout.HorizontalItemSpacingProperty.PropertyName
+			|| e.PropertyName == GridItemsLayout.VerticalItemSpacingProperty.PropertyName)
+			ReloadRows(collectionView, force: true);
 	}
 
 	public static void MapItemTemplate(CollectionViewController handler, IView view)
 	{
 		// Rebuild the ListView with the appropriate factory (string vs template)
 		handler.RebuildListView();
-		MapItemsLayout(handler, view);
+		if (view is CollectionView collectionView)
+			handler.ApplyItemsLayout(collectionView);
 		MapAccessibility(handler, view);
 	}
 

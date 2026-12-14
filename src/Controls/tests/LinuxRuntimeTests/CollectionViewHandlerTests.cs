@@ -1016,6 +1016,249 @@ public class CollectionViewHandlerTests(ITestOutputHelper output)
 		}
 	}
 
+	[GtkRuntimeFact]
+	public void GridItemsLayout_PlacesSpanItemsSideBySide_AndReflowsWhenSpanChanges()
+	{
+		var layout = new GridItemsLayout(3, ItemsLayoutOrientation.Vertical);
+		var labels = new List<Label>();
+		var collection = new CollectionView
+		{
+			ItemsLayout = layout,
+			ItemsSource = new[] { "A", "B", "C", "D", "E", "F" },
+			ItemTemplate = LabelTemplate(labels),
+		};
+		RunInWindow(collection, 600, 400, handler =>
+		{
+			WaitUntil(() => labels.Count(l => IsShownIn(l, handler)) >= 6, () => $"Realized: {Describe(labels, handler)}");
+			var a = BoundsOf("A", labels, handler);
+			var b = BoundsOf("B", labels, handler);
+			var c = BoundsOf("C", labels, handler);
+			var d = BoundsOf("D", labels, handler);
+			Assert.True(a.Y == b.Y && b.Y == c.Y && a.X < b.X && b.X < c.X, $"Expected A, B and C in one row: {Describe(labels, handler)}");
+			Assert.True(d.Y > a.Y && Math.Abs(d.X - a.X) < 1, $"Expected D to start the second row: {Describe(labels, handler)}");
+			Assert.True(b.X - a.X >= 150, $"Expected each cell to take a third of the width: {Describe(labels, handler)}");
+
+			layout.Span = 2;
+			WaitUntil(() => IsShownIn(Find("C", labels), handler) && BoundsOf("C", labels, handler).Y > BoundsOf("A", labels, handler).Y,
+				() => $"Expected C to move to the second row after Span became 2: {Describe(labels, handler)}");
+		});
+	}
+
+	[GtkRuntimeFact]
+	public void GroupFooterTemplate_IsRenderedAfterEachGroup()
+	{
+		var collection = new CollectionView
+		{
+			IsGrouped = true,
+			ItemsSource = new[] { new NamedGroup("G1") { "One" }, new NamedGroup("G2") { "Two" } },
+			GroupFooterTemplate = new DataTemplate(() =>
+			{
+				var label = new Label();
+				label.SetBinding(Label.TextProperty, new Binding(nameof(NamedGroup.Name), stringFormat: "End {0}"));
+				return label;
+			}),
+		};
+		RunInWindow(collection, 400, 400, handler =>
+		{
+			WaitUntil(() => NativeLabelTexts(handler.PlatformView).Contains("End G2"),
+				() => $"Labels: {string.Join(", ", NativeLabelTexts(handler.PlatformView))}");
+			var texts = NativeLabelTexts(handler.PlatformView).ToList();
+			Assert.True(texts.IndexOf("One") < texts.IndexOf("End G1") && texts.IndexOf("End G1") < texts.IndexOf("G2"),
+				$"Expected each footer after its group's items: {string.Join(", ", texts)}");
+		});
+	}
+
+	[GtkRuntimeFact]
+	public void HorizontalLinearLayout_SizesItemsToTheirContentWidth() =>
+		AssertHorizontalItemsSizedToContent(LinearItemsLayout.Horizontal);
+
+	[GtkRuntimeFact]
+	public void HorizontalGridLayout_SizesItemsToTheirContentWidth() =>
+		AssertHorizontalItemsSizedToContent(new GridItemsLayout(2, ItemsLayoutOrientation.Horizontal));
+
+	[GtkRuntimeFact]
+	public void HorizontalGridLayout_KeepsRequestedTemplateSize()
+	{
+		var roots = new List<Grid>();
+		var collection = new CollectionView
+		{
+			ItemsLayout = new GridItemsLayout(3, ItemsLayoutOrientation.Horizontal),
+			ItemsSource = Enumerable.Range(1, 12).Select(i => $"Item {i}").ToArray(),
+			ItemTemplate = new DataTemplate(() =>
+			{
+				var label = new Label { BackgroundColor = Colors.Blue };
+				label.SetBinding(Label.TextProperty, ".");
+				var root = new Grid { WidthRequest = 200, HeightRequest = 100, RowDefinitions = { new RowDefinition(), new RowDefinition() } };
+				root.Add(label, 0, 1);
+				roots.Add(root);
+				return root;
+			}),
+		};
+		RunInWindow(collection, 800, 400, handler =>
+		{
+			WaitUntil(() => roots.Count(r => r.Handler?.PlatformView is Gtk.Widget { } w && w.GetMapped() && w.GetWidth() > 0) >= 6);
+			WaitUntil(() => roots.Where(r => r.Handler?.PlatformView is Gtk.Widget { } w && w.GetMapped()).All(r => ((Gtk.Widget)r.Handler!.PlatformView!).GetWidth() >= 199
+					&& ((Gtk.Widget)r.Handler!.PlatformView!).GetHeight() >= 99 && r.Children[0] is Label { Width: >= 199 }),
+				() => string.Join("; ", roots.Where(r => r.Handler != null).Select(r => $"{((Gtk.Widget)r.Handler!.PlatformView!).GetWidth()}x{((Gtk.Widget)r.Handler!.PlatformView!).GetHeight()}")));
+		});
+	}
+
+	static void AssertHorizontalItemsSizedToContent(IItemsLayout layout)
+	{
+		var labels = new List<Label>();
+		var collection = new CollectionView
+		{
+			ItemsLayout = layout,
+			ItemsSource = new[] { "First item", "Second item", "Third item" },
+			ItemTemplate = LabelTemplate(labels),
+		};
+		RunInWindow(collection, 600, 200, handler =>
+		{
+			WaitUntil(() => labels.Count(l => IsShownIn(l, handler) && BoundsOf(l, handler).Width > 20) >= 3,
+				() => $"Realized: {Describe(labels, handler)}");
+			var first = BoundsOf("First item", labels, handler);
+			var third = BoundsOf("Third item", labels, handler);
+			Assert.True(third.X >= first.Right, $"Expected the items to extend horizontally: {Describe(labels, handler)}");
+		});
+	}
+
+	[GtkRuntimeFact]
+	public void ItemSpacing_SeparatesRows_AndFollowsLayoutChanges()
+	{
+		var layout = new LinearItemsLayout(ItemsLayoutOrientation.Vertical) { ItemSpacing = 30 };
+		var labels = new List<Label>();
+		var collection = new CollectionView
+		{
+			ItemsLayout = layout,
+			ItemsSource = new[] { "One", "Two" },
+			ItemTemplate = LabelTemplate(labels),
+		};
+		RunInWindow(collection, 400, 400, handler =>
+		{
+			WaitUntil(() => labels.Count(l => IsShownIn(l, handler)) >= 2, () => $"Realized: {Describe(labels, handler)}");
+			WaitUntil(() => BoundsOf("Two", labels, handler).Y - BoundsOf("One", labels, handler).Bottom >= 30,
+				() => $"Expected 30px between the rows: {Describe(labels, handler)}");
+
+			layout.ItemSpacing = 0;
+			WaitUntil(() => BoundsOf("Two", labels, handler).Y - BoundsOf("One", labels, handler).Bottom < 30,
+				() => $"Expected the spacing to go once ItemSpacing became 0: {Describe(labels, handler)}");
+		});
+	}
+
+	[GtkRuntimeFact]
+	public void UnboundedHeight_MeasuresToContent()
+	{
+		var labels = new List<Label>();
+		var collection = new CollectionView
+		{
+			ItemsSource = Enumerable.Range(1, 10).Select(i => $"Item {i}").ToArray(),
+			ItemTemplate = LabelTemplate(labels),
+		};
+		RunInWindow(collection, 400, 600, handler =>
+		{
+			WaitUntil(() => labels.Count(l => IsShownIn(l, handler)) >= 10, () => $"Realized: {Describe(labels, handler)}");
+			// Ten rows of at least 20px each: a StackLayout parent must not cut the list to a fixed height.
+			WaitUntil(() => handler.GetDesiredSize(400, double.PositiveInfinity).Height >= 200,
+				() => $"Desired height was {handler.GetDesiredSize(400, double.PositiveInfinity).Height}.");
+			Assert.True(handler.GetDesiredSize(400, 300).Height <= 300);
+		});
+	}
+
+	[GtkRuntimeFact]
+	public void SelectedItem_PutsItemViewIntoSelectedVisualState()
+	{
+		foreach (var layout in new IItemsLayout[] { LinearItemsLayout.Vertical, new GridItemsLayout(2, ItemsLayoutOrientation.Vertical) })
+		{
+			var labels = new List<Label>();
+			var collection = new CollectionView
+			{
+				ItemsLayout = layout,
+				SelectionMode = SelectionMode.Single,
+				ItemsSource = new[] { "One", "Two", "Three" },
+				ItemTemplate = LabelTemplate(labels, withSelectedState: true),
+			};
+			RunInWindow(collection, 400, 400, handler =>
+			{
+				WaitUntil(() => labels.Count(l => IsShownIn(l, handler)) >= 3, () => $"Realized: {Describe(labels, handler)}");
+				collection.SelectedItem = "Two";
+				WaitUntil(() => Find("Two", labels).BackgroundColor == Colors.Red, () => $"{layout}: Two was not shown as selected.");
+				Assert.NotEqual(Colors.Red, Find("One", labels).BackgroundColor);
+
+				collection.SelectedItem = "Three";
+				WaitUntil(() => Find("Three", labels).BackgroundColor == Colors.Red && Find("Two", labels).BackgroundColor != Colors.Red,
+					() => $"{layout}: selection did not move from Two to Three.");
+			});
+		}
+	}
+
+	sealed class NamedGroup(string name) : List<string>
+	{
+		public string Name { get; } = name;
+
+		public override string ToString() => Name;
+	}
+
+	static DataTemplate LabelTemplate(List<Label> labels, bool withSelectedState = false) => new(() =>
+	{
+		var label = new Label();
+		label.SetBinding(Label.TextProperty, ".");
+		if (withSelectedState)
+		{
+			var selected = new VisualState { Name = VisualStateManager.CommonStates.Selected };
+			selected.Setters.Add(new Setter { Property = VisualElement.BackgroundColorProperty, Value = Colors.Red });
+			var group = new VisualStateGroup { Name = "CommonStates" };
+			group.States.Add(new VisualState { Name = VisualStateManager.CommonStates.Normal });
+			group.States.Add(selected);
+			VisualStateManager.SetVisualStateGroups(label, new VisualStateGroupList { group });
+		}
+		labels.Add(label);
+		return label;
+	});
+
+	static void RunInWindow(CollectionView collection, int width, int height, Action<CollectionViewHandler> test)
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var handler = new CollectionViewHandler();
+		handler.SetMauiContext(new MauiContext(app.Services));
+		using var window = Gtk.Window.New();
+		window.SetDefaultSize(width, height);
+		try
+		{
+			handler.SetVirtualView(collection);
+			window.SetChild(handler.PlatformView);
+			window.Present();
+			test(handler);
+		}
+		finally
+		{
+			window.SetChild(null);
+			if (collection.Handler != null)
+				((IElementHandler)handler).DisconnectHandler();
+			window.Destroy();
+		}
+	}
+
+	static Label Find(string text, List<Label> labels) =>
+		labels.Last(l => l.Text == text && l.Handler != null);
+
+	static bool IsShownIn(Label label, CollectionViewHandler handler) =>
+		label.Handler?.PlatformView is Gtk.Widget widget && widget.GetMapped() && widget.GetWidth() > 0
+			&& widget.ComputeBounds(handler.PlatformView, out _);
+
+	static Rect BoundsOf(string text, List<Label> labels, CollectionViewHandler handler) =>
+		BoundsOf(Find(text, labels), handler);
+
+	static Rect BoundsOf(Label label, CollectionViewHandler handler)
+	{
+		Assert.True(((Gtk.Widget)label.Handler!.PlatformView!).ComputeBounds(handler.PlatformView, out var bounds));
+		return new Rect(bounds.GetX(), bounds.GetY(), bounds.GetWidth(), bounds.GetHeight());
+	}
+
+	static string Describe(List<Label> labels, CollectionViewHandler handler) =>
+		string.Join("; ", labels.Where(l => IsShownIn(l, handler)).Select(l => $"{l.Text}={BoundsOf(l, handler)}"));
+
 	static bool IsAllocated(Label view) =>
 		view.Handler is DisconnectTrackingLabelHandler handler &&
 		handler.PlatformView.GetWidth() > 0 && handler.PlatformView.GetHeight() > 0;
