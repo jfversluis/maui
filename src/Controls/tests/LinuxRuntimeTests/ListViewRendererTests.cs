@@ -101,6 +101,70 @@ public class ListViewRendererTests
 		}
 	}
 
+	[GtkRuntimeFact]
+	public void Selection_HighlightsOnlyTheTappedRowWhenItemsAreEqual()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		// Equal items, like the anonymous objects in the SwitchCell gallery page.
+		var listView = new ListView { ItemsSource = new[] { "same", "same", "other" }, RowHeight = 40 };
+		var handler = new ListViewRenderer();
+		handler.SetMauiContext(new MauiContext(app.Services));
+		using var window = Gtk.Window.New();
+		try
+		{
+			handler.SetVirtualView(listView);
+			window.SetDefaultSize(300, 200);
+			window.SetChild(handler.PlatformView);
+			window.Present();
+			WaitUntil(() => handler.PlatformView.GetAllocatedHeight() > 0 && handler.SelectableRows[2].Widget.GetAllocatedHeight() > 0);
+			var unselected = RowPixel(handler, 2);
+
+			listView.SelectedItem = "same";
+			Assert.Equal(new[] { true, false, false }, Highlighted(handler, unselected));
+
+			var (widget, cell) = handler.SelectableRows[1];
+			handler.OnRowTapped(widget, cell, 0, 1);
+			Assert.Equal("same", listView.SelectedItem);
+			Assert.Equal(new[] { false, true, false }, Highlighted(handler, unselected));
+
+			listView.SelectedItem = null;
+			Assert.Equal(new[] { false, false, false }, Highlighted(handler, unselected));
+		}
+		finally
+		{
+			window.SetChild(null);
+			((IElementHandler)handler).DisconnectHandler();
+			window.Destroy();
+		}
+	}
+
+	static bool[] Highlighted(ListViewRenderer handler, uint unselected)
+	{
+		Pump(TimeSpan.FromMilliseconds(100));
+		return Enumerable.Range(0, handler.SelectableRows.Count).Select(i => RowPixel(handler, i) != unselected).ToArray();
+	}
+
+	static uint RowPixel(ListViewRenderer handler, int row)
+	{
+		var root = handler.PlatformView;
+		int width = root.GetAllocatedWidth(), height = root.GetAllocatedHeight();
+		var point = Graphene.Point.Alloc();
+		point.Init(width - 20, 5);
+		Assert.True(handler.SelectableRows[row].Widget.ComputePoint(root, point, out var inRoot));
+		Assert.True(inRoot.Y < height);
+		using var paintable = Gtk.WidgetPaintable.New(root);
+		using var snapshot = Gtk.Snapshot.New();
+		paintable.Snapshot(snapshot, width, height);
+		var bounds = Graphene.Rect.Alloc();
+		bounds.Init(0, 0, width, height);
+		using var texture = root.GetNative()!.GetRenderer()!.RenderTexture(snapshot.ToNode()!, bounds);
+		var pixels = new byte[width * height * 4];
+		GtkTestTexture.Download(texture, pixels, (nuint)(width * 4));
+		return BitConverter.ToUInt32(pixels, ((int)inRoot.Y * width + (int)inRoot.X) * 4);
+	}
+
 	static Gtk.Button FindRefreshButton(Gtk.Widget root) =>
 		FindDescendant<Gtk.Button>(root, button => button.GetTooltipText() == "Refresh (F5)");
 

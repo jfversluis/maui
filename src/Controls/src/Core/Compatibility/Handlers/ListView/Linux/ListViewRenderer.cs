@@ -42,6 +42,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 
 		readonly List<CellRow> _rows = [];
 		readonly List<(Gtk.Widget Widget, Cell Cell)> _selectable = [];
+		Gtk.Widget? _tappedRow;
 		Gtk.Box? _outer;
 		Gtk.Box? _list;
 		Gtk.Box? _refreshBar;
@@ -160,6 +161,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 				row.Dispose();
 			_rows.Clear();
 			_selectable.Clear();
+			_tappedRow = null;
 			if (_list is null)
 				return;
 			while (_list.GetFirstChild() is Gtk.Widget child)
@@ -210,15 +212,8 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			{
 				_selectable.Add((row.Widget, cell));
 				var click = Gtk.GestureClick.New();
-				click.OnReleased += (_, _) =>
-				{
-					if (VirtualView is not { } lv || !cell.IsEnabled)
-						return;
-					if (lv.IsGroupingEnabled)
-						lv.NotifyRowTapped(group, index, cell);
-					else
-						lv.NotifyRowTapped(index, cell);
-				};
+				var widget = row.Widget;
+				click.OnReleased += (_, _) => OnRowTapped(widget, cell, group, index);
 				row.Widget.AddController(click);
 				AttachContextActions(row.Widget, cell);
 			}
@@ -307,14 +302,43 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 				popover.Unparent();
 		}
 
+		internal IReadOnlyList<(Gtk.Widget Widget, Cell Cell)> SelectableRows => _selectable;
+
+		internal void OnRowTapped(Gtk.Widget widget, Cell cell, int group, int index)
+		{
+			if (VirtualView is not { } lv || !cell.IsEnabled)
+				return;
+			_tappedRow = widget;
+			if (lv.IsGroupingEnabled)
+				lv.NotifyRowTapped(group, index, cell);
+			else
+				lv.NotifyRowTapped(index, cell);
+			// Equal items leave SelectedItem unchanged, so the highlight must still move to the tapped row.
+			UpdateSelection();
+		}
+
 		void UpdateSelection()
 		{
 			var selected = VirtualView?.SelectedItem;
-			foreach (var (widget, cell) in _selectable)
+			Gtk.Widget? selectedRow = null;
+			if (selected is not null)
 			{
-				var isSelected = selected is not null && Equals(cell.BindingContext, selected);
-				widget.UpdateCss(isSelected ? $"background: {DefaultSelectionColor.ToCssColor()};" : null, "Selection");
+				// Highlight one row like the other platforms: the tapped row, else the first matching item.
+				foreach (var (widget, cell) in _selectable)
+				{
+					if (!Equals(cell.BindingContext, selected))
+						continue;
+					if (widget == _tappedRow)
+					{
+						selectedRow = widget;
+						break;
+					}
+					selectedRow ??= widget;
+				}
 			}
+
+			foreach (var (widget, _) in _selectable)
+				widget.UpdateCss(widget == selectedRow ? $"background: {DefaultSelectionColor.ToCssColor()};" : null, "Selection");
 		}
 
 		void OnScrollToRequested(object? sender, ScrollToRequestedEventArgs e)
