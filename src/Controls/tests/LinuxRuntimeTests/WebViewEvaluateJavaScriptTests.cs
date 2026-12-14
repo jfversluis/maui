@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Hosting;
 
@@ -9,41 +10,144 @@ public class WebViewEvaluateJavaScriptTests(ITestOutputHelper output)
 	[GtkRuntimeFact]
 	public void EvaluateJavaScriptAsync_ReturnsScriptResults()
 	{
-		var host = new Host(output);
+		Run(
+			new HtmlWebViewSource { Html = "<html><body><h1 id='title'>Hello</h1></body></html>" },
+			async webView =>
+			{
+				Assert.Equal("This string came from Javascript!", await webView.EvaluateJavaScriptAsync(
+					"var test = function(){ return 'This string came from Javascript!'; }; test();"));
+				Assert.Equal("Hello", await webView.EvaluateJavaScriptAsync("document.getElementById('title').textContent"));
+				Assert.Equal("42", await webView.EvaluateJavaScriptAsync("6 * 7"));
+				Assert.Null(await webView.EvaluateJavaScriptAsync("undefined"));
+			});
+	}
+
+	[GtkRuntimeFact]
+	public void RelativeUrlSource_LoadsAppPackageFile()
+	{
+		var name = $"webview-relative-{Guid.NewGuid():N}.html";
+		var path = Path.Combine(AppContext.BaseDirectory, name);
+		File.WriteAllText(path, "<html><head><title>Packaged page</title></head><body></body></html>");
+		try
+		{
+			Run(
+				new UrlWebViewSource { Url = name },
+				async webView => Assert.Equal("Packaged page", await webView.EvaluateJavaScriptAsync("document.title")),
+				expectSuccess: true);
+		}
+		finally
+		{
+			File.Delete(path);
+		}
+	}
+
+	[GtkRuntimeFact]
+	public void HtmlSourceWithoutBaseUrl_ResolvesRelativeResourcesFromAppPackage()
+	{
+		var name = $"webview-relative-{Guid.NewGuid():N}.js";
+		var path = Path.Combine(AppContext.BaseDirectory, name);
+		File.WriteAllText(path, "window.packagedScript = 'loaded';");
+		try
+		{
+			Run(
+				new HtmlWebViewSource { Html = $"<html><head><script src='{name}'></script></head><body></body></html>" },
+				async webView => Assert.Equal("loaded", await webView.EvaluateJavaScriptAsync("window.packagedScript")));
+		}
+		finally
+		{
+			File.Delete(path);
+		}
+	}
+
+	[GtkRuntimeFact]
+	public void HtmlSourceWithoutBaseUrl_LoadsPackagedMediaInSandboxedWebProcess()
+	{
+		var name = $"webview-media-{Guid.NewGuid():N}.wav";
+		var path = Path.Combine(AppContext.BaseDirectory, name);
+		WriteSilentWav(path, sampleRate: 8000, seconds: 1);
+		try
+		{
+			Run(
+				new HtmlWebViewSource { Html = $"<html><body><audio id='media' preload='auto' src='{name}'></audio></body></html>" },
+				async webView =>
+				{
+					string? state = null;
+					for (var i = 0; i < 50; i++)
+					{
+						state = await webView.EvaluateJavaScriptAsync(
+							"(function(){ var m = document.getElementById('media'); return m.error ? 'error:' + m.error.code : (m.readyState >= 1 ? 'duration:' + Math.round(m.duration) : 'pending'); })()");
+						if (state != "pending")
+							break;
+						await Task.Delay(100);
+					}
+
+					Assert.Equal("duration:1", state);
+				});
+		}
+		finally
+		{
+			File.Delete(path);
+		}
+	}
+
+	static void WriteSilentWav(string path, int sampleRate, int seconds)
+	{
+		var dataLength = sampleRate * seconds;
+		using var writer = new BinaryWriter(File.Create(path));
+		writer.Write("RIFF"u8);
+		writer.Write(36 + dataLength);
+		writer.Write("WAVEfmt "u8);
+		writer.Write(16);
+		writer.Write((short)1);
+		writer.Write((short)1);
+		writer.Write(sampleRate);
+		writer.Write(sampleRate);
+		writer.Write((short)1);
+		writer.Write((short)8);
+		writer.Write("data"u8);
+		writer.Write(dataLength);
+		for (var i = 0; i < dataLength; i++)
+			writer.Write((byte)128);
+	}
+
+	void Run(WebViewSource source, Func<WebView, Task> assertions, bool expectSuccess = false)
+	{
+		var host = new Host(output, source, assertions, expectSuccess);
 		host.Run([]);
 		Assert.Null(host.Failure);
 		Assert.True(host.Completed);
 	}
 
-	public sealed class EvaluateApp : Application
+	public sealed class TestApp(WebView webView) : Application
 	{
-		public WebView WebView { get; } = new()
-		{
-			Source = new HtmlWebViewSource { Html = "<html><body><h1 id='title'>Hello</h1></body></html>" },
-		};
+		public WebView WebView { get; } = webView;
 
 		protected override Window CreateWindow(IActivationState? activationState) =>
 			new(new ContentPage { Content = WebView }) { Width = 640, Height = 480 };
 	}
 
-	sealed class Host(ITestOutputHelper output) : RuntimeTestApplication
+	sealed class Host(ITestOutputHelper output, WebViewSource source, Func<WebView, Task> assertions, bool expectSuccess) : RuntimeTestApplication
 	{
 		public Exception? Failure { get; set; }
 		public bool Completed { get; set; }
 		protected override string ApplicationId => "org.maui.tests.webvieweval";
 
-		protected override MauiAppBuilder CreateMauiAppBuilder() =>
-			MauiApp.CreateBuilder().UseMauiApp<EvaluateApp>();
+		protected override MauiAppBuilder CreateMauiAppBuilder()
+		{
+			var builder = MauiApp.CreateBuilder();
+			builder.UseMauiApp(_ => new TestApp(new WebView { Source = source }));
+			return builder;
+		}
 
 		protected override void OnStarted()
 		{
-			var app = (EvaluateApp)Application;
+			var app = (TestApp)Application;
 			var window = (Gtk.Window)app.Windows[0].Handler!.PlatformView!;
 			var started = false;
 
 			GLib.Functions.TimeoutAdd(0, 20000, () =>
 			{
-				Failure ??= new TimeoutException("WebView evaluation did not complete.");
+				Failure ??= new TimeoutException("WebView assertions did not complete.");
 				window.Close();
 				return false;
 			});
@@ -55,12 +159,10 @@ public class WebViewEvaluateJavaScriptTests(ITestOutputHelper output)
 				started = true;
 				try
 				{
-					output.WriteLine($"Navigated: {args.Result}");
-					Assert.Equal("This string came from Javascript!", await app.WebView.EvaluateJavaScriptAsync(
-						"var test = function(){ return 'This string came from Javascript!'; }; test();"));
-					Assert.Equal("Hello", await app.WebView.EvaluateJavaScriptAsync("document.getElementById('title').textContent"));
-					Assert.Equal("42", await app.WebView.EvaluateJavaScriptAsync("6 * 7"));
-					Assert.Null(await app.WebView.EvaluateJavaScriptAsync("undefined"));
+					output.WriteLine($"Navigated: {args.Url} {args.Result}");
+					if (expectSuccess)
+						Assert.Equal(WebNavigationResult.Success, args.Result);
+					await assertions(app.WebView);
 					Completed = true;
 				}
 				catch (Exception ex)

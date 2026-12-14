@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Platform;
@@ -47,6 +48,11 @@ namespace Microsoft.Maui.Handlers
 
 			s_moduleInitialized = true;
 			WebKit.Module.Initialize();
+
+			// Relative URLs resolve to the app directory (see ResolveUrl). The bubblewrap-sandboxed
+			// web process reads some of those resources itself (for example GStreamer media), so
+			// it needs read-only access before the default context spawns its first web process.
+			WebKit.WebContext.GetDefault().AddPathToSandbox(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory), true);
 		}
 
 		public static void MapSource(IWebViewHandler handler, IWebView webView)
@@ -194,7 +200,33 @@ namespace Microsoft.Maui.Handlers
 			if (VirtualView.Navigating(WebNavigationEvent.NewPage, _lastUrl))
 				return;
 
-			PlatformView.LoadHtml(html ?? string.Empty, string.IsNullOrWhiteSpace(baseUrl) ? null : baseUrl);
+			PlatformView.LoadHtml(html ?? string.Empty, ResolveBaseUrl(baseUrl));
+		}
+
+		// Like the iOS bundle path and Android's file:///android_asset/, HTML without a base URL
+		// resolves relative resources against the app package directory, where MauiAssets are deployed.
+		// A base URL with a scheme is used as is; any other value is a directory path.
+		internal static string ResolveBaseUrl(string? baseUrl)
+		{
+			if (string.IsNullOrWhiteSpace(baseUrl))
+				return ToDirectoryUri(AppContext.BaseDirectory);
+
+			if (baseUrl.Contains("://", StringComparison.Ordinal) || baseUrl.StartsWith("about:", StringComparison.Ordinal))
+				return baseUrl;
+
+			return ToDirectoryUri(Path.Combine(AppContext.BaseDirectory, baseUrl));
+
+			static string ToDirectoryUri(string path) =>
+				new Uri(Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)) + Path.DirectorySeparatorChar).AbsoluteUri;
+		}
+
+		// A URL without a scheme names a file in the app package, as on iOS and Android.
+		internal static string ResolveUrl(string url)
+		{
+			if (url.Contains(':', StringComparison.Ordinal))
+				return url;
+
+			return new Uri(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, url))).AbsoluteUri;
 		}
 
 		void LoadUrl(string? url)
@@ -208,7 +240,7 @@ namespace Microsoft.Maui.Handlers
 			if (VirtualView.Navigating(WebNavigationEvent.NewPage, _lastUrl))
 				return;
 
-			PlatformView.LoadUri(url);
+			PlatformView.LoadUri(ResolveUrl(url));
 		}
 
 		sealed class WebViewDelegate : IWebViewDelegate
