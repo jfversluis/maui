@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Maui.Controls.Sample.Models;
 using Maui.Controls.Sample.Pages;
 using Maui.Controls.Sample.Pages.WebViewGalleries;
@@ -8,7 +10,11 @@ namespace Maui.Controls.Sample.ViewModels
 {
 	public class ControlsViewModel : BaseGalleryViewModel
 	{
-		protected override IEnumerable<SectionModel> CreateItems() => new[]
+		// No map handler exists for Linux, so the Maps gallery would throw HandlerNotFoundException.
+		protected override IEnumerable<SectionModel> CreateItems() =>
+			GetSections().Where(s => !(OperatingSystem.IsLinux() && s.Type == typeof(Pages.MapsGalleries.MapsGallery)));
+
+		static SectionModel[] GetSections() => new[]
 		{
 			new SectionModel(typeof(ActivityIndicatorPage), "ActivityIndicator",
 				"Displays an animation to show that the application is engaged in a lengthy activity."),
