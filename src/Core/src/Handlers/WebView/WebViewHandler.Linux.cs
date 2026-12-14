@@ -131,7 +131,8 @@ namespace Microsoft.Maui.Handlers
 			}
 
 			request.RunAndReport(platformView.EvaluateJavaScriptToStringAsync(request.Script).ContinueWith(
-				t => t.Result ?? string.Empty,
+				// Match iOS/Android: a JavaScript undefined or null result is reported as "null".
+				t => t.Result is null or "undefined" ? "null" : t.Result,
 				TaskContinuationOptions.ExecuteSynchronously));
 		}
 
