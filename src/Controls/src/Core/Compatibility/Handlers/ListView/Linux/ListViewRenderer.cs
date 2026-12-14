@@ -11,6 +11,8 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 	/// <summary>
 	/// Linux renderer for the obsolete <see cref="ListView"/>. Cells are realized from the
 	/// list's templated items into a vertical GTK box inside a scrolled window; rows are not virtualized.
+	/// Desktop GTK has no pull gesture, so pull-to-refresh is offered, like the Linux RefreshView, as a
+	/// refresh button above the rows (also F5 or Ctrl+R) with a spinner while the list is refreshing.
 	/// </summary>
 	[Obsolete("ListView is deprecated. Please use CollectionView instead.")]
 	public class ListViewRenderer : ViewHandler<ListView, Gtk.ScrolledWindow>
@@ -27,6 +29,10 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			[ListView.IsGroupingEnabledProperty.PropertyName] = MapRows,
 			[ListView.VerticalScrollBarVisibilityProperty.PropertyName] = MapScrollBarVisibility,
 			[ListView.HorizontalScrollBarVisibilityProperty.PropertyName] = MapScrollBarVisibility,
+			[ListView.IsPullToRefreshEnabledProperty.PropertyName] = MapRefresh,
+			[ListView.IsRefreshingProperty.PropertyName] = MapRefresh,
+			[nameof(ListView.RefreshAllowed)] = MapRefresh,
+			[ListView.RefreshControlColorProperty.PropertyName] = MapRefresh,
 		};
 
 		public static CommandMapper<ListView, ListViewRenderer> CommandMapper = new(ViewCommandMapper);
@@ -37,6 +43,10 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 		readonly List<(Gtk.Widget Widget, Cell Cell)> _selectable = [];
 		Gtk.Box? _outer;
 		Gtk.Box? _list;
+		Gtk.Box? _refreshBar;
+		Gtk.Spinner? _refreshSpinner;
+		Gtk.Button? _refreshButton;
+		Gtk.EventControllerKey? _keyController;
 		Gtk.Widget? _header;
 		Gtk.Widget? _footer;
 		CellRow? _headerHost;
@@ -57,6 +67,22 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			scrolled.SetPolicy(Gtk.PolicyType.Never, Gtk.PolicyType.Automatic);
 			_outer = Gtk.Box.New(Gtk.Orientation.Vertical, 0);
 			_list = Gtk.Box.New(Gtk.Orientation.Vertical, 0);
+
+			_refreshBar = Gtk.Box.New(Gtk.Orientation.Horizontal, 8);
+			_refreshBar.SetHalign(Gtk.Align.Center);
+			_refreshBar.SetMarginTop(4);
+			_refreshBar.SetMarginBottom(4);
+			_refreshBar.SetVisible(false);
+			_refreshSpinner = Gtk.Spinner.New();
+			_refreshSpinner.SetVisible(false);
+			_refreshBar.Append(_refreshSpinner);
+			_refreshButton = Gtk.Button.NewFromIconName("view-refresh-symbolic");
+			_refreshButton.AddCssClass("flat");
+			_refreshButton.SetTooltipText("Refresh (F5)");
+			_refreshButton.SetAccessibleText(Gtk.AccessibleProperty.Label, "Refresh");
+			_refreshBar.Append(_refreshButton);
+
+			_outer.Append(_refreshBar);
 			_outer.Append(_list);
 			scrolled.SetChild(_outer);
 			return scrolled;
@@ -69,6 +95,11 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			templatedItems.CollectionChanged += OnCollectionChanged;
 			templatedItems.GroupedCollectionChanged += OnCollectionChanged;
 			VirtualView.ScrollToRequested += OnScrollToRequested;
+			if (_refreshButton is not null)
+				_refreshButton.OnClicked += OnRefreshClicked;
+			_keyController = Gtk.EventControllerKey.New();
+			_keyController.OnKeyPressed += OnKeyPressed;
+			platformView.AddController(_keyController);
 			Rebuild();
 		}
 
@@ -78,6 +109,15 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			templatedItems.CollectionChanged -= OnCollectionChanged;
 			templatedItems.GroupedCollectionChanged -= OnCollectionChanged;
 			VirtualView.ScrollToRequested -= OnScrollToRequested;
+			if (_refreshButton is not null)
+				_refreshButton.OnClicked -= OnRefreshClicked;
+			if (_keyController is not null)
+			{
+				_keyController.OnKeyPressed -= OnKeyPressed;
+				platformView.RemoveController(_keyController);
+				_keyController = null;
+			}
+			_refreshSpinner?.Stop();
 			ClearRows();
 			_headerHost?.Dispose();
 			_footerHost?.Dispose();
@@ -239,7 +279,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			host = CellRow.CreateForView(view, MauiContext);
 			widget = host.Widget;
 			if (header)
-				_outer.Prepend(widget);
+				_outer.InsertChildAfter(widget, _refreshBar);
 			else
 				_outer.Append(widget);
 		}
@@ -249,6 +289,46 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 
 		public static void MapFooter(ListViewRenderer handler, ListView listView) =>
 			handler.UpdateHeaderFooter(ref handler._footer, ref handler._footerHost, listView.FooterElement, header: false);
+
+		void OnRefreshClicked(Gtk.Button sender, EventArgs args) => RequestRefresh();
+
+		bool OnKeyPressed(Gtk.EventControllerKey sender, Gtk.EventControllerKey.KeyPressedSignalArgs args)
+		{
+			var isRefreshKey = args.Keyval == Gdk.Constants.KEY_F5 ||
+				(args.Keyval is Gdk.Constants.KEY_r or Gdk.Constants.KEY_R && args.State.HasFlag(Gdk.ModifierType.ControlMask));
+			if (!isRefreshKey || !CanRequestRefresh())
+				return false;
+			RequestRefresh();
+			return true;
+		}
+
+		bool CanRequestRefresh() =>
+			VirtualView is { IsPullToRefreshEnabled: true, RefreshAllowed: true };
+
+		void RequestRefresh()
+		{
+			if (CanRequestRefresh() && VirtualView.IsEnabled && !VirtualView.IsRefreshing)
+				((IListViewController)VirtualView).SendRefreshing();
+		}
+
+		void UpdateRefresh()
+		{
+			if (VirtualView is not { } listView || _refreshBar is null || _refreshSpinner is null || _refreshButton is null)
+				return;
+
+			var canRefresh = CanRequestRefresh();
+			var isRefreshing = listView.IsRefreshing;
+			_refreshButton.SetVisible(canRefresh);
+			_refreshSpinner.SetVisible(isRefreshing);
+			_refreshSpinner.SetSpinning(isRefreshing);
+			_refreshBar.SetVisible(canRefresh || isRefreshing);
+			var color = listView.RefreshControlColor;
+			var css = color is null ? null : $"color: {color.ToCssColor()};";
+			_refreshSpinner.UpdateCss(css, "RefreshColor");
+			_refreshButton.UpdateCss(css, "RefreshColor");
+		}
+
+		internal static void MapRefresh(ListViewRenderer handler, ListView listView) => handler.UpdateRefresh();
 
 		public static void MapSelectedItem(ListViewRenderer handler, ListView listView) => handler.UpdateSelection();
 
