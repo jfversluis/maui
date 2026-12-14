@@ -32,6 +32,8 @@ namespace Microsoft.Maui.Handlers
 
 			_refreshButton = Gtk.Button.NewFromIconName("view-refresh-symbolic");
 			_refreshButton.AddCssClass("flat");
+			_refreshButton.SetTooltipText("Refresh (F5)");
+			_refreshButton.SetAccessibleText(Gtk.AccessibleProperty.Label, "Refresh");
 			_header.Append(_refreshButton);
 
 			_content = new HostedContentPanel();
