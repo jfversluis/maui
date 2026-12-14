@@ -12,6 +12,7 @@ set -euo pipefail
 packages=(
 	libgtk-4-dev
 	libwebkitgtk-6.0-dev
+	gstreamer1.0-plugins-good
 	xvfb
 	dbus-x11
 	openbox

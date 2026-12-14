@@ -23,7 +23,9 @@ shipped it as opt-in `Microsoft.Maui.Platforms.Linux.Gtk4*` packages with
 `Platforms/Linux/Program.cs` starts a `MauiGtkApplication`, like
 `Platforms/Windows/App.xaml.cs` does on Windows. GTK 4, WebKitGTK 6 and
 GStreamer come from the distribution (on Ubuntu 24.04:
-`libgtk-4-1 libwebkitgtk-6.0-4 gstreamer1.0-plugins-good`).
+`libgtk-4-1 libwebkitgtk-6.0-4 gstreamer1.0-plugins-good`). WebView playback of
+patent-encumbered formats such as H.264 additionally needs a decoder such as
+`gstreamer1.0-libav`, which apps must list as a distribution dependency.
 
 ## 1. Target platform and SDK
 
