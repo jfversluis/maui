@@ -139,6 +139,30 @@ public class GestureRuntimeTests
 				await WaitFor(() => executed == 1, "execute swipe");
 				await WaitFor(() => !((ISwipeView)app.Swipe).IsOpen, "execute swipe close");
 
+				var swipeTaps = 0;
+				app.Swipe.GestureRecognizers.Add(new TapGestureRecognizer { NumberOfTapsRequired = 2, Command = new Command(() => swipeTaps++) });
+				var (wx, wy) = PointIn(gtkWindow, app.Swipe, 100, 25);
+				await Xdo("mousemove", "--window", xid, $"{wx}", $"{wy}");
+				await Xdo("click", "--repeat", "2", "--delay", "80", "1");
+				await WaitFor(() => swipeTaps == 1, "double tap on the SwipeView");
+
+				// A double tap inside a CollectionView item reaches the item, not GTK's row activation.
+				var itemTaps = 0;
+				app.List.ItemTemplate = new DataTemplate(() =>
+				{
+					var label = new Label { HeightRequest = 40 };
+					label.SetBinding(Label.TextProperty, ".");
+					label.GestureRecognizers.Add(new TapGestureRecognizer { NumberOfTapsRequired = 2, Command = new Command(() => itemTaps++) });
+					return label;
+				});
+				app.List.ItemsSource = new[] { "one", "two" };
+				await WaitFor(() => TryFindDescendant<Gtk.Label>((Gtk.Widget)app.List.Handler!.PlatformView!)?.GetText() == "one", "collection item realized");
+				var itemLabel = FindDescendant<Gtk.Label>((Gtk.Widget)app.List.Handler!.PlatformView!);
+				var (ix, iy) = PointIn(gtkWindow, itemLabel, 10, 10);
+				await Xdo("mousemove", "--window", xid, $"{ix}", $"{iy}");
+				await Xdo("click", "--repeat", "2", "--delay", "80", "1");
+				await WaitFor(() => itemTaps == 1, "double tap on a CollectionView item");
+
 				// After a refresh started from the header button, F5 still reaches the RefreshView.
 				var refreshes = 0;
 				app.Refresh.Command = new Command(async () =>
@@ -280,10 +304,12 @@ public class GestureRuntimeTests
 			HorizontalOptions = LayoutOptions.Start,
 		};
 
+		public CollectionView List { get; } = new() { HeightRequest = 100, WidthRequest = 300, HorizontalOptions = LayoutOptions.Start };
+
 		public RefreshView Refresh { get; } = new() { Content = new Label { Text = "refresh content" }, HeightRequest = 80 };
 
 		protected override Window CreateWindow(IActivationState? activationState) =>
-			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel, new Button { Text = "outside" }, Swipe, Refresh } })
+			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel, new Button { Text = "outside" }, Swipe, List, Refresh } })
 			{
 				Title = $"Gestures p{Environment.ProcessId}",
 			};

@@ -197,7 +197,8 @@ internal sealed class CollectionViewController
 		// List items recycle, so reset what a Header, Footer or EmptyView row turned off.
 		var isSpecialRow = dataItem is SpecialRow;
 		listItem.SetSelectable(!isSpecialRow);
-		listItem.SetActivatable(!isSpecialRow);
+		// MAUI has no row activation, and an activatable row claims double presses from item gestures.
+		listItem.SetActivatable(false);
 
 		if (dataItem is SpecialRow specialRow)
 		{
