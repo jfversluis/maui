@@ -65,11 +65,14 @@ namespace Microsoft.Maui.Controls.Handlers.Items
 		public static void MapItemTemplate(ItemsViewHandler<TItemsView> handler, ItemsView itemsView) =>
 			handler.UpdateItemTemplate();
 
-		public static void MapEmptyView(ItemsViewHandler<TItemsView> handler, ItemsView itemsView)
+		internal virtual void UpdateEmptyView()
 		{
-			if (handler.Controller is { } controller)
-				CollectionViewController.MapEmptyView(controller, itemsView);
+			if (_controller is not null)
+				CollectionViewController.MapEmptyView(_controller, VirtualView);
 		}
+
+		public static void MapEmptyView(ItemsViewHandler<TItemsView> handler, ItemsView itemsView) =>
+			handler.UpdateEmptyView();
 
 		public static void MapEmptyViewTemplate(ItemsViewHandler<TItemsView> handler, ItemsView itemsView) =>
 			MapEmptyView(handler, itemsView);
