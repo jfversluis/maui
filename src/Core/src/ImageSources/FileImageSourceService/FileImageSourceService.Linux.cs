@@ -23,7 +23,7 @@ namespace Microsoft.Maui
 
 				var path = TextureLoader.ResolveFilePath(filename)
 					?? throw new InvalidOperationException("Unable to load image file.");
-				var texture = Gdk.Texture.NewFromFilename(path);
+				var texture = TextureLoader.FromFile(path);
 
 				return Task.FromResult<IImageSourceServiceResult<Gdk.Texture>?>(new ImageSourceServiceResult(texture, texture.Dispose));
 			}

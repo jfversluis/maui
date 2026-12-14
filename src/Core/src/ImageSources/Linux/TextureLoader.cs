@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,10 +12,64 @@ namespace Microsoft.Maui
 	{
 		const int CairoAntialiasGray = 2;
 
+		static readonly ConditionalWeakTable<Gdk.Texture, GdkPixbuf.PixbufAnimation> Animations = new();
+
 		internal static Gdk.Texture FromBytes(byte[] bytes)
 		{
 			using var glibBytes = GLib.Bytes.New(bytes.AsSpan());
+			if (IsGif(bytes) && FromAnimation(glibBytes) is Gdk.Texture firstFrame)
+				return firstFrame;
+
 			return Gdk.Texture.NewFromBytes(glibBytes);
+		}
+
+		internal static Gdk.Texture FromFile(string path)
+		{
+			Span<byte> header = stackalloc byte[4];
+			using (var file = File.OpenRead(path))
+			{
+				if (file.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) < header.Length || !IsGif(header))
+					return Gdk.Texture.NewFromFilename(path);
+			}
+
+			return FromBytes(File.ReadAllBytes(path));
+		}
+
+		/// <summary>
+		/// Gets the animation whose first frame is <paramref name="texture"/>, if the texture was loaded from an animated image.
+		/// </summary>
+		internal static GdkPixbuf.PixbufAnimation? GetAnimation(Gdk.Texture texture) =>
+			Animations.TryGetValue(texture, out var animation) ? animation : null;
+
+		static bool IsGif(ReadOnlySpan<byte> data) =>
+			data.StartsWith("GIF8"u8);
+
+		static Gdk.Texture? FromAnimation(GLib.Bytes bytes)
+		{
+			using var stream = Gio.MemoryInputStream.NewFromBytes(bytes);
+			GdkPixbuf.PixbufAnimation? animation;
+			try
+			{
+				animation = GdkPixbuf.PixbufAnimation.NewFromStream(stream, null);
+			}
+			catch (GLib.GException)
+			{
+				return null;
+			}
+
+			if (animation is null)
+				return null;
+
+			if (animation.IsStaticImage())
+			{
+				animation.Dispose();
+				return null;
+			}
+
+			// The texture is the still image shown until the animation plays, as on the other platforms.
+			var firstFrame = Gdk.Texture.NewForPixbuf(animation.GetStaticImage());
+			Animations.AddOrUpdate(firstFrame, animation);
+			return firstFrame;
 		}
 
 		internal static async Task<Gdk.Texture?> FromStreamAsync(Stream stream, CancellationToken cancellationToken)
