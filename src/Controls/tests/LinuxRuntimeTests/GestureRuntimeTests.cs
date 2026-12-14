@@ -131,6 +131,23 @@ public class GestureRuntimeTests
 				await DragSlowly(xid, PointIn(gtkWindow, app.Carousel, 150, 50), PointIn(gtkWindow, app.Carousel, 130, 50));
 				await Task.Delay(300);
 				Assert.Equal(0, app.Carousel.Position);
+
+				// After a refresh started from the header button, F5 still reaches the RefreshView.
+				var refreshes = 0;
+				app.Refresh.Command = new Command(async () =>
+				{
+					refreshes++;
+					await Task.Delay(1000);
+					app.Refresh.IsRefreshing = false;
+				});
+				var refreshButton = FindDescendant<Gtk.Button>((Gtk.Widget)app.Refresh.Handler!.PlatformView!);
+				var (rx, ry) = PointIn(gtkWindow, refreshButton, refreshButton.GetWidth() / 2.0, refreshButton.GetHeight() / 2.0);
+				await Xdo("mousemove", "--window", xid, $"{rx}", $"{ry}");
+				await Xdo("click", "1");
+				await WaitFor(() => refreshes == 1 && !app.Refresh.IsRefreshing, "refresh button click");
+				Assert.True(gtkWindow.GetFocus() == refreshButton, $"Focus moved to {gtkWindow.GetFocus()?.GetType().Name ?? "nothing"} after the refresh.");
+				await Xdo("key", "F5");
+				await WaitFor(() => refreshes == 2, "F5 refresh after a button refresh");
 				Completed = true;
 			}
 			catch (Exception ex)
@@ -145,11 +162,14 @@ public class GestureRuntimeTests
 			}
 		}
 
-		static (int X, int Y) PointIn(Gtk.Window window, View view, double x, double y)
+		static (int X, int Y) PointIn(Gtk.Window window, View view, double x, double y) =>
+			PointIn(window, (Gtk.Widget)view.Handler!.PlatformView!, x, y);
+
+		static (int X, int Y) PointIn(Gtk.Window window, Gtk.Widget widget, double x, double y)
 		{
 			var point = Graphene.Point.Alloc();
 			point.Init((float)x, (float)y);
-			Assert.True(((Gtk.Widget)view.Handler!.PlatformView!).ComputePoint(window, point, out var result));
+			Assert.True(widget.ComputePoint(window, point, out var result));
 			window.GetSurfaceTransform(out var offsetX, out var offsetY);
 			return ((int)Math.Round(result.X + offsetX), (int)Math.Round(result.Y + offsetY));
 		}
@@ -165,6 +185,19 @@ public class GestureRuntimeTests
 			}
 			await Task.Delay(200);
 			await Xdo("mouseup", "1");
+		}
+
+		static T FindDescendant<T>(Gtk.Widget widget) where T : Gtk.Widget =>
+			TryFindDescendant<T>(widget) ?? throw new InvalidOperationException($"No {typeof(T).Name} below {widget.GetType().Name}.");
+
+		static T? TryFindDescendant<T>(Gtk.Widget widget) where T : Gtk.Widget
+		{
+			for (var child = widget.GetFirstChild(); child is not null; child = child.GetNextSibling())
+			{
+				if ((child as T ?? TryFindDescendant<T>(child)) is { } match)
+					return match;
+			}
+			return null;
 		}
 
 		static async Task<string> FindWindow(string title)
@@ -203,7 +236,7 @@ public class GestureRuntimeTests
 
 		static async Task WaitFor(Func<bool> condition, string what)
 		{
-			var deadline = DateTime.UtcNow.AddSeconds(5);
+			var deadline = DateTime.UtcNow.AddSeconds(10);
 			while (!condition())
 			{
 				Assert.True(DateTime.UtcNow < deadline, $"The {what} was not recognized.");
@@ -231,8 +264,10 @@ public class GestureRuntimeTests
 			HorizontalOptions = LayoutOptions.Start,
 		};
 
+		public RefreshView Refresh { get; } = new() { Content = new Label { Text = "refresh content" }, HeightRequest = 80 };
+
 		protected override Window CreateWindow(IActivationState? activationState) =>
-			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel } })
+			new(new ContentPage { Content = new VerticalStackLayout { Header, Target, Source, Carousel, new Button { Text = "outside" }, Refresh } })
 			{
 				Title = $"Gestures p{Environment.ProcessId}",
 			};

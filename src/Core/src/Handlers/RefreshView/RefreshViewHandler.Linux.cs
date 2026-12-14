@@ -127,10 +127,12 @@ namespace Microsoft.Maui.Handlers
 				refreshView.IsRefreshing = true;
 		}
 
+		// The button stays sensitive while refreshing (RequestRefresh ignores repeats): an insensitive
+		// button drops keyboard focus out of the view, which would stop F5/Ctrl+R from reaching it.
 		static void UpdateEnabled(IRefreshViewHandler handler, IRefreshView refreshView)
 		{
 			if (handler is RefreshViewHandler { _refreshButton: { } button })
-				button.SetSensitive(refreshView.IsEnabled && refreshView.IsRefreshEnabled && !refreshView.IsRefreshing);
+				button.SetSensitive(refreshView.IsEnabled && refreshView.IsRefreshEnabled);
 		}
 
 		public static void MapIsRefreshing(IRefreshViewHandler handler, IRefreshView refreshView)
