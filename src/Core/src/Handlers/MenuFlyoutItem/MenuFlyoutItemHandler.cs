@@ -28,6 +28,7 @@ namespace Microsoft.Maui.Handlers
 #endif
 #if LINUX
 			[nameof(IMenuFlyoutItem.Text)] = MapText,
+			[nameof(IMenuFlyoutItem.KeyboardAccelerators)] = MapKeyboardAccelerators,
 			[nameof(IMenuElement.IsEnabled)] = MapIsEnabled,
 #endif
 #if MACCATALYST || IOS

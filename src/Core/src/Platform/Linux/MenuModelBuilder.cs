@@ -27,7 +27,7 @@ internal static class MenuModelBuilder
 	internal static string CreateActionName() =>
 		$"item{Interlocked.Increment(ref s_actionId)}";
 
-	internal static void Populate(IMenuModelRoot root, Gio.Menu menu, IEnumerable<IMenuElement> elements, Gio.SimpleActionGroup actions, IMauiContext context, bool parentEnabled)
+	internal static void Populate(IMenuModelRoot root, Gio.Menu menu, IEnumerable<IMenuElement> elements, Gio.SimpleActionGroup actions, IMauiContext context, bool parentEnabled, List<(string Accelerator, string ActionName)>? shortcuts = null)
 	{
 		menu.RemoveAll();
 
@@ -51,19 +51,69 @@ internal static class MenuModelBuilder
 
 			if (element is IMenuFlyoutSubItem subItem && handler.PlatformView is Gio.Menu submenu)
 			{
-				Populate(root, submenu, subItem, actions, context, enabled);
+				Populate(root, submenu, subItem, actions, context, enabled, shortcuts);
 				section.AppendSubmenu(subItem.Text ?? string.Empty, submenu);
 			}
-			else if (element is IMenuFlyoutItem && handler.PlatformView is Gio.SimpleAction action)
+			else if (element is IMenuFlyoutItem flyoutItem && handler.PlatformView is Gio.SimpleAction action)
 			{
 				action.SetEnabled(enabled);
 				actions.AddAction(action);
-				section.Append(element.Text ?? string.Empty, $"{ActionGroupName}.{action.GetName()}");
+
+				var actionName = $"{ActionGroupName}.{action.GetName()}";
+				var menuItem = Gio.MenuItem.New(element.Text ?? string.Empty, actionName);
+
+				if (flyoutItem.KeyboardAccelerators is { Count: > 0 } accelerators)
+				{
+					var first = true;
+					foreach (var accelerator in accelerators)
+					{
+						if (ToGtkAccelerator(accelerator) is not string gtkAccelerator)
+							continue;
+
+						// The popover shows the first accelerator next to the item, like other platforms' menus.
+						if (first)
+						{
+							menuItem.SetAttributeValue("accel", GLib.Variant.NewString(gtkAccelerator));
+							first = false;
+						}
+
+						shortcuts?.Add((gtkAccelerator, actionName));
+					}
+				}
+
+				section.AppendItem(menuItem);
 			}
 		}
 
 		if (section.GetNItems() > 0)
 			menu.AppendSection(null, section);
+	}
+
+	/// <summary>
+	/// Converts a MAUI keyboard accelerator into GTK accelerator syntax (for example <c>&lt;Control&gt;&lt;Shift&gt;f</c>).
+	/// Returns <see langword="null"/> when the key is unknown or uses a modifier with no Linux equivalent (Cmd).
+	/// </summary>
+	internal static string? ToGtkAccelerator(IKeyboardAccelerator accelerator)
+	{
+		var key = accelerator.Key;
+		if (string.IsNullOrEmpty(key) || accelerator.Modifiers.HasFlag(KeyboardAcceleratorModifiers.Cmd))
+			return null;
+
+		var keyName = key.Length == 1 ? key.ToLowerInvariant() : key;
+		if (Gdk.Functions.KeyvalFromName(keyName) == 0xffffff)
+			return null;
+
+		var builder = new System.Text.StringBuilder();
+		if (accelerator.Modifiers.HasFlag(KeyboardAcceleratorModifiers.Ctrl))
+			builder.Append("<Control>");
+		if (accelerator.Modifiers.HasFlag(KeyboardAcceleratorModifiers.Shift))
+			builder.Append("<Shift>");
+		if (accelerator.Modifiers.HasFlag(KeyboardAcceleratorModifiers.Alt))
+			builder.Append("<Alt>");
+		if (accelerator.Modifiers.HasFlag(KeyboardAcceleratorModifiers.Windows))
+			builder.Append("<Super>");
+		builder.Append(keyName);
+		return builder.ToString();
 	}
 
 	internal static void Track(IElementHandler handler, IMenuModelRoot root) =>

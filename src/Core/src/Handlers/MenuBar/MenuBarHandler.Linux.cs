@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Microsoft.Maui.Platform;
 
 namespace Microsoft.Maui.Handlers
@@ -5,6 +6,7 @@ namespace Microsoft.Maui.Handlers
 	public partial class MenuBarHandler : ElementHandler<IMenuBar, Gtk.PopoverMenuBar>, IMenuBarHandler, IMenuModelRoot
 	{
 		readonly Gio.Menu _model = Gio.Menu.New();
+		Gtk.ShortcutController? _shortcuts;
 		bool _building;
 
 		protected override Gtk.PopoverMenuBar CreatePlatformElement() =>
@@ -35,6 +37,7 @@ namespace Microsoft.Maui.Handlers
 			try
 			{
 				var actions = Gio.SimpleActionGroup.New();
+				var shortcuts = new List<(string Accelerator, string ActionName)>();
 				_model.RemoveAll();
 
 				foreach (var item in VirtualView)
@@ -45,16 +48,43 @@ namespace Microsoft.Maui.Handlers
 					if (handler.PlatformView is not Gio.Menu submenu)
 						continue;
 
-					MenuModelBuilder.Populate(this, submenu, item, actions, MauiContext, item.IsEnabled);
+					MenuModelBuilder.Populate(this, submenu, item, actions, MauiContext, item.IsEnabled, shortcuts);
 					_model.AppendSubmenu(item.Text ?? string.Empty, submenu);
 				}
 
 				PlatformView.InsertActionGroup(MenuModelBuilder.ActionGroupName, actions);
+				UpdateShortcuts(shortcuts);
 			}
 			finally
 			{
 				_building = false;
 			}
+		}
+
+		// GtkPopoverMenuBar only displays the "accel" attribute; a global-scope shortcut controller
+		// on the menu bar makes the accelerators active while its window has focus.
+		void UpdateShortcuts(List<(string Accelerator, string ActionName)> shortcuts)
+		{
+			if (_shortcuts is not null)
+			{
+				PlatformView.RemoveController(_shortcuts);
+				_shortcuts = null;
+			}
+
+			if (shortcuts.Count == 0)
+				return;
+
+			var controller = Gtk.ShortcutController.New();
+			controller.SetScope(Gtk.ShortcutScope.Global);
+
+			foreach (var (accelerator, actionName) in shortcuts)
+			{
+				if (Gtk.ShortcutTrigger.ParseString(accelerator) is { } trigger)
+					controller.AddShortcut(Gtk.Shortcut.New(trigger, Gtk.NamedAction.New(actionName)));
+			}
+
+			PlatformView.AddController(controller);
+			_shortcuts = controller;
 		}
 	}
 }

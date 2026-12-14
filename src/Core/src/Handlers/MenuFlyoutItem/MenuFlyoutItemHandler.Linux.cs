@@ -25,6 +25,9 @@ namespace Microsoft.Maui.Handlers
 		public static void MapText(IMenuFlyoutItemHandler handler, IMenuFlyoutItem view) =>
 			MenuModelBuilder.Invalidate(handler);
 
+		public static void MapKeyboardAccelerators(IMenuFlyoutItemHandler handler, IMenuFlyoutItem view) =>
+			MenuModelBuilder.Invalidate(handler);
+
 		public static void MapIsEnabled(IMenuFlyoutItemHandler handler, IMenuFlyoutItem view) =>
 			MenuModelBuilder.Invalidate(handler);
 	}
