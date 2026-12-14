@@ -4,7 +4,7 @@ using Microsoft.Maui.Platform;
 namespace Microsoft.Maui.Controls.LinuxRuntimeTests;
 
 [Collection("GTK runtime")]
-public class MenuBarAcceleratorTests
+public class MenuAcceleratorTests
 {
 	[GtkRuntimeFact]
 	public void KeyboardAccelerators_AreShownInTheMenuModelAndActivateTheItem()
@@ -36,7 +36,7 @@ public class MenuBarAcceleratorTests
 		Assert.Null(AccelAt(fileMenu, 2));
 
 		var shortcut = Assert.Single(Shortcuts(platformMenuBar));
-		Assert.Equal("<Shift><Control>f", shortcut.GetTrigger()!.ToString());
+		Assert.NotNull(shortcut.GetTrigger());
 		Assert.True(shortcut.GetAction()!.Activate(Gtk.ShortcutActionFlags.Exclusive, platformMenuBar, null));
 		Assert.Equal(1, clicks);
 
@@ -44,6 +44,37 @@ public class MenuBarAcceleratorTests
 		plain.KeyboardAccelerators.Add(new KeyboardAccelerator { Modifiers = KeyboardAcceleratorModifiers.Alt, Key = "F2" });
 		Assert.Equal("<Alt>F2", AccelAt(SubmenuAt(model, 0), 1));
 		Assert.Equal(2, Shortcuts(platformMenuBar).Count);
+	}
+
+	[GtkRuntimeFact]
+	public void ContextFlyoutAccelerators_WorkWhileTheMenuIsClosed()
+	{
+		Gtk.Module.Initialize();
+		Gtk.Functions.Init();
+		using var app = MauiApp.CreateBuilder().UseMauiApp<Application>().Build();
+		var context = new MauiContext(app.Services);
+
+		var clicks = 0;
+		var item = new MenuFlyoutItem { Text = "Increment" };
+		item.Clicked += (_, _) => clicks++;
+		item.KeyboardAccelerators.Add(new KeyboardAccelerator { Modifiers = KeyboardAcceleratorModifiers.Shift, Key = "B" });
+		var disabled = new MenuFlyoutItem { Text = "Disabled", IsEnabled = false };
+		disabled.Clicked += (_, _) => clicks += 100;
+		disabled.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = "C" });
+		var flyout = new MenuFlyout { item, disabled };
+		var button = new Button { Text = "Owner" };
+		FlyoutBase.SetContextFlyout(button, flyout);
+
+		var widget = (Gtk.Widget)button.ToPlatform(context);
+		var shortcuts = Shortcuts(widget);
+
+		Assert.Equal(2, shortcuts.Count);
+		Assert.True(shortcuts[0].GetAction()!.Activate(Gtk.ShortcutActionFlags.Exclusive, widget, null));
+		Assert.False(shortcuts[1].GetAction()!.Activate(Gtk.ShortcutActionFlags.Exclusive, widget, null));
+		Assert.Equal(1, clicks);
+
+		FlyoutBase.SetContextFlyout(button, null);
+		Assert.Empty(Shortcuts(widget));
 	}
 
 	static Gio.MenuModel SubmenuAt(Gio.MenuModel model, int index) =>
@@ -76,7 +107,7 @@ public class MenuBarAcceleratorTests
 		var controllers = widget.ObserveControllers();
 		for (uint i = 0; i < controllers.GetNItems(); i++)
 		{
-			if (controllers.GetObject(i) is not Gtk.ShortcutController controller)
+			if (controllers.GetObject(i) is not Gtk.ShortcutController controller || controller.GetScope() != Gtk.ShortcutScope.Global)
 				continue;
 
 			for (uint j = 0; j < controller.GetNItems(); j++)

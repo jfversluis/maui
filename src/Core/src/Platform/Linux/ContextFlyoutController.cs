@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Microsoft.Maui.Handlers;
 
 namespace Microsoft.Maui.Platform;
 
@@ -16,6 +17,7 @@ internal sealed class ContextFlyoutController
 	IMenuFlyout? _flyout;
 	IMauiContext? _context;
 	Gtk.PopoverMenu? _popover;
+	Gtk.ShortcutController? _shortcuts;
 
 	ContextFlyoutController(Gtk.Widget widget)
 	{
@@ -55,6 +57,39 @@ internal sealed class ContextFlyoutController
 
 		_flyout = flyout;
 		_context = context;
+		AttachShortcuts();
+	}
+
+	void AttachShortcuts()
+	{
+		if (_flyout is null || _context is null)
+			return;
+
+		if (_flyout.ToHandler(_context) is not MenuFlyoutHandler { Shortcuts: var shortcuts })
+			return;
+
+		if (_shortcuts == shortcuts)
+			return;
+
+		DetachShortcuts();
+
+		// A controller belongs to one widget; when a flyout is shared, the first owner keeps its accelerators.
+		if (shortcuts.GetWidget() is not null)
+			return;
+
+		_widget.AddController(shortcuts);
+		_shortcuts = shortcuts;
+	}
+
+	void DetachShortcuts()
+	{
+		if (_shortcuts is null)
+			return;
+
+		if (_shortcuts.GetWidget() == _widget)
+			_widget.RemoveController(_shortcuts);
+
+		_shortcuts = null;
 	}
 
 	void OnPressed(Gtk.GestureClick sender, Gtk.GestureClick.PressedSignalArgs args)
@@ -92,6 +127,7 @@ internal sealed class ContextFlyoutController
 	void Detach()
 	{
 		DetachPopover();
+		DetachShortcuts();
 		_gesture.OnPressed -= OnPressed;
 		_widget.RemoveController(_gesture);
 		_flyout = null;

@@ -37,7 +37,7 @@ namespace Microsoft.Maui.Handlers
 			try
 			{
 				var actions = Gio.SimpleActionGroup.New();
-				var shortcuts = new List<(string Accelerator, string ActionName)>();
+				var shortcuts = new List<(string Accelerator, Gio.SimpleAction Action)>();
 				_model.RemoveAll();
 
 				foreach (var item in VirtualView)
@@ -63,28 +63,18 @@ namespace Microsoft.Maui.Handlers
 
 		// GtkPopoverMenuBar only displays the "accel" attribute; a global-scope shortcut controller
 		// on the menu bar makes the accelerators active while its window has focus.
-		void UpdateShortcuts(List<(string Accelerator, string ActionName)> shortcuts)
+		void UpdateShortcuts(List<(string Accelerator, Gio.SimpleAction Action)> shortcuts)
 		{
-			if (_shortcuts is not null)
+			if (_shortcuts is null)
 			{
-				PlatformView.RemoveController(_shortcuts);
-				_shortcuts = null;
+				if (shortcuts.Count == 0)
+					return;
+
+				_shortcuts = MenuModelBuilder.CreateShortcutController();
+				PlatformView.AddController(_shortcuts);
 			}
 
-			if (shortcuts.Count == 0)
-				return;
-
-			var controller = Gtk.ShortcutController.New();
-			controller.SetScope(Gtk.ShortcutScope.Global);
-
-			foreach (var (accelerator, actionName) in shortcuts)
-			{
-				if (Gtk.ShortcutTrigger.ParseString(accelerator) is { } trigger)
-					controller.AddShortcut(Gtk.Shortcut.New(trigger, Gtk.NamedAction.New(actionName)));
-			}
-
-			PlatformView.AddController(controller);
-			_shortcuts = controller;
+			MenuModelBuilder.UpdateShortcuts(_shortcuts, shortcuts);
 		}
 	}
 }

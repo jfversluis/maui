@@ -27,7 +27,7 @@ internal static class MenuModelBuilder
 	internal static string CreateActionName() =>
 		$"item{Interlocked.Increment(ref s_actionId)}";
 
-	internal static void Populate(IMenuModelRoot root, Gio.Menu menu, IEnumerable<IMenuElement> elements, Gio.SimpleActionGroup actions, IMauiContext context, bool parentEnabled, List<(string Accelerator, string ActionName)>? shortcuts = null)
+	internal static void Populate(IMenuModelRoot root, Gio.Menu menu, IEnumerable<IMenuElement> elements, Gio.SimpleActionGroup actions, IMauiContext context, bool parentEnabled, List<(string Accelerator, Gio.SimpleAction Action)>? shortcuts = null)
 	{
 		menu.RemoveAll();
 
@@ -77,7 +77,7 @@ internal static class MenuModelBuilder
 							first = false;
 						}
 
-						shortcuts?.Add((gtkAccelerator, actionName));
+						shortcuts?.Add((gtkAccelerator, action));
 					}
 				}
 
@@ -114,6 +114,39 @@ internal static class MenuModelBuilder
 			builder.Append("<Super>");
 		builder.Append(keyName);
 		return builder.ToString();
+	}
+
+	/// <summary>
+	/// Replaces the shortcuts of <paramref name="controller"/> with the collected menu accelerators.
+	/// The shortcuts activate the GIO actions directly, so they work while the menu is closed or detached.
+	/// </summary>
+	internal static void UpdateShortcuts(Gtk.ShortcutController controller, List<(string Accelerator, Gio.SimpleAction Action)> shortcuts)
+	{
+		while (controller.GetObject(0) is Gtk.Shortcut existing)
+			controller.RemoveShortcut(existing);
+
+		foreach (var (accelerator, action) in shortcuts)
+		{
+			if (Gtk.ShortcutTrigger.ParseString(accelerator) is not { } trigger)
+				continue;
+
+			var target = action;
+			controller.AddShortcut(Gtk.Shortcut.New(trigger, Gtk.CallbackAction.New((_, _) =>
+			{
+				if (!target.GetEnabled())
+					return false;
+
+				target.Activate(null);
+				return true;
+			})));
+		}
+	}
+
+	internal static Gtk.ShortcutController CreateShortcutController()
+	{
+		var controller = Gtk.ShortcutController.New();
+		controller.SetScope(Gtk.ShortcutScope.Global);
+		return controller;
 	}
 
 	internal static void Track(IElementHandler handler, IMenuModelRoot root) =>

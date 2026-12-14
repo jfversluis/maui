@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Microsoft.Maui.Platform;
 
 namespace Microsoft.Maui.Handlers
@@ -6,6 +7,12 @@ namespace Microsoft.Maui.Handlers
 	{
 		readonly Gio.Menu _model = Gio.Menu.New();
 		bool _building;
+
+		/// <summary>
+		/// The accelerators of the flyout's items. The context flyout owner attaches this controller so the
+		/// accelerators work while the menu is closed, like on other platforms.
+		/// </summary>
+		internal Gtk.ShortcutController Shortcuts { get; } = MenuModelBuilder.CreateShortcutController();
 
 		protected override Gtk.PopoverMenu CreatePlatformElement()
 		{
@@ -39,8 +46,10 @@ namespace Microsoft.Maui.Handlers
 			try
 			{
 				var actions = Gio.SimpleActionGroup.New();
-				MenuModelBuilder.Populate(this, _model, VirtualView, actions, MauiContext, true);
+				var shortcuts = new List<(string Accelerator, Gio.SimpleAction Action)>();
+				MenuModelBuilder.Populate(this, _model, VirtualView, actions, MauiContext, true, shortcuts);
 				PlatformView.InsertActionGroup(MenuModelBuilder.ActionGroupName, actions);
+				MenuModelBuilder.UpdateShortcuts(Shortcuts, shortcuts);
 			}
 			finally
 			{
