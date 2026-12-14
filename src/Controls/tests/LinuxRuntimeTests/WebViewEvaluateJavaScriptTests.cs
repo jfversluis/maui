@@ -1,4 +1,6 @@
 using System.IO;
+using System.Net;
+using System.Net.Sockets;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Hosting;
 
@@ -90,6 +92,59 @@ public class WebViewEvaluateJavaScriptTests(ITestOutputHelper output)
 		}
 	}
 
+	[GtkRuntimeFact]
+	public void Cookies_AreSentToPageAndPageCookiesAreCopiedBack()
+	{
+		var port = GetFreePort();
+		var url = $"http://localhost:{port}/";
+		using var listener = new HttpListener();
+		listener.Prefixes.Add(url);
+		listener.Start();
+		string? requestCookies = null;
+		_ = Task.Run(async () =>
+		{
+			while (listener.IsListening)
+			{
+				HttpListenerContext context;
+				try
+				{
+					context = await listener.GetContextAsync();
+				}
+				catch (Exception)
+				{
+					return;
+				}
+
+				requestCookies ??= context.Request.Headers["Cookie"];
+				var body = "<html><body><script>document.cookie = 'FromPage=set-by-page; path=/';</script></body></html>"u8.ToArray();
+				context.Response.ContentType = "text/html";
+				context.Response.ContentLength64 = body.Length;
+				await context.Response.OutputStream.WriteAsync(body);
+				context.Response.Close();
+			}
+		});
+
+		var cookies = new CookieContainer();
+		cookies.Add(new Cookie("MauiCookie", "from-maui", "/", "localhost"));
+		Run(
+			new UrlWebViewSource { Url = url },
+			async webView =>
+			{
+				Assert.Equal("MauiCookie=from-maui", requestCookies);
+				Assert.Contains("MauiCookie=from-maui", await webView.EvaluateJavaScriptAsync("document.cookie"), StringComparison.Ordinal);
+				Assert.Equal("set-by-page", cookies.GetCookies(new Uri(url))["FromPage"]?.Value);
+			},
+			expectSuccess: true,
+			configure: webView => webView.Cookies = cookies);
+	}
+
+	static int GetFreePort()
+	{
+		using var socket = new TcpListener(IPAddress.Loopback, 0);
+		socket.Start();
+		return ((IPEndPoint)socket.LocalEndpoint).Port;
+	}
+
 	static void WriteSilentWav(string path, int sampleRate, int seconds)
 	{
 		var dataLength = sampleRate * seconds;
@@ -110,9 +165,12 @@ public class WebViewEvaluateJavaScriptTests(ITestOutputHelper output)
 			writer.Write((byte)128);
 	}
 
-	void Run(WebViewSource source, Func<WebView, Task> assertions, bool expectSuccess = false)
+	void Run(WebViewSource source, Func<WebView, Task> assertions, bool expectSuccess = false, Action<WebView>? configure = null)
 	{
-		var host = new Host(output, source, assertions, expectSuccess);
+		var webView = new WebView();
+		configure?.Invoke(webView);
+		webView.Source = source;
+		var host = new Host(output, webView, assertions, expectSuccess);
 		host.Run([]);
 		Assert.Null(host.Failure);
 		Assert.True(host.Completed);
@@ -126,7 +184,7 @@ public class WebViewEvaluateJavaScriptTests(ITestOutputHelper output)
 			new(new ContentPage { Content = WebView }) { Width = 640, Height = 480 };
 	}
 
-	sealed class Host(ITestOutputHelper output, WebViewSource source, Func<WebView, Task> assertions, bool expectSuccess) : RuntimeTestApplication
+	sealed class Host(ITestOutputHelper output, WebView webView, Func<WebView, Task> assertions, bool expectSuccess) : RuntimeTestApplication
 	{
 		public Exception? Failure { get; set; }
 		public bool Completed { get; set; }
@@ -135,7 +193,7 @@ public class WebViewEvaluateJavaScriptTests(ITestOutputHelper output)
 		protected override MauiAppBuilder CreateMauiAppBuilder()
 		{
 			var builder = MauiApp.CreateBuilder();
-			builder.UseMauiApp(_ => new TestApp(new WebView { Source = source }));
+			builder.UseMauiApp(_ => new TestApp(webView));
 			return builder;
 		}
 

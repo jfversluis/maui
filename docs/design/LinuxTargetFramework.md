@@ -156,7 +156,6 @@ Controls and Core:
 - Shell flyout limits.
 - CollectionView reordering; ListView is not virtualized.
 - Menus without accelerators; no ToolbarPlacement or DynamicOverflow.
-- WebView cookies.
 - No Maps.
 - No Linux platform-specifics.
 - TableView shows few cells.

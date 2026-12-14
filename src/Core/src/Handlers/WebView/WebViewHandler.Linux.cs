@@ -1,20 +1,22 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Net;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Platform;
 
 namespace Microsoft.Maui.Handlers
 {
-	// TODO: Linux parity gaps: IWebView.Cookies are not synchronized with the WebKit cookie
-	// manager, Navigating cannot cancel link clicks inside the page (only navigations started
-	// through the handler), and ProcessTerminated is not raised.
+	// TODO: Linux parity gaps: Navigating cannot cancel link clicks inside the page (only
+	// navigations started through the handler), and ProcessTerminated is not raised.
 	public partial class WebViewHandler : ViewHandler<IWebView, WebKit.WebView>
 	{
 		static bool s_moduleInitialized;
 
 		WebNavigationEvent _currentNavigationEvent = WebNavigationEvent.NewPage;
 		string _lastUrl = "about:blank";
+		int _loadVersion;
 		WebViewDelegate? _delegate;
 
 		protected override WebKit.WebView CreatePlatformView()
@@ -165,9 +167,19 @@ namespace Microsoft.Maui.Handlers
 				if (!string.IsNullOrEmpty(uri))
 					_lastUrl = uri;
 
-				VirtualView?.Navigated(_currentNavigationEvent, _lastUrl, WebNavigationResult.Success);
+				var navigationEvent = _currentNavigationEvent;
 				_currentNavigationEvent = WebNavigationEvent.NewPage;
+				if (VirtualView?.Cookies is null)
+					VirtualView?.Navigated(navigationEvent, _lastUrl, WebNavigationResult.Success);
+				else
+					_ = NavigatedAfterCookieSyncAsync(navigationEvent, _lastUrl);
 			}
+		}
+
+		async Task NavigatedAfterCookieSyncAsync(WebNavigationEvent navigationEvent, string url)
+		{
+			await SyncPlatformCookiesToVirtualViewAsync(url);
+			VirtualView?.Navigated(navigationEvent, url, WebNavigationResult.Success);
 		}
 
 		bool OnLoadFailed(WebKit.WebView sender, WebViewSignals.LoadFailedArgs args)
@@ -200,6 +212,7 @@ namespace Microsoft.Maui.Handlers
 			if (VirtualView.Navigating(WebNavigationEvent.NewPage, _lastUrl))
 				return;
 
+			_loadVersion++;
 			PlatformView.LoadHtml(html ?? string.Empty, ResolveBaseUrl(baseUrl));
 		}
 
@@ -240,8 +253,53 @@ namespace Microsoft.Maui.Handlers
 			if (VirtualView.Navigating(WebNavigationEvent.NewPage, _lastUrl))
 				return;
 
-			PlatformView.LoadUri(ResolveUrl(url));
+			var resolvedUrl = ResolveUrl(url);
+			var loadVersion = ++_loadVersion;
+			if (VirtualView.Cookies is { } cookieJar && TryCreateCookieUri(resolvedUrl, out var cookieUri))
+				_ = LoadUrlWithCookiesAsync(resolvedUrl, cookieUri, cookieJar, loadVersion);
+			else
+				PlatformView.LoadUri(resolvedUrl);
 		}
+
+		// Like Android and iOS, cookies from IWebView.Cookies are copied into the platform cookie
+		// store before the page loads, and cookies the page set are copied back after it loads.
+		async Task LoadUrlWithCookiesAsync(string url, Uri cookieUri, CookieContainer cookieJar, int loadVersion)
+		{
+			try
+			{
+				await PlatformView.AddCookiesAsync(cookieUri, cookieJar.GetCookies(cookieUri));
+			}
+			catch (Exception ex)
+			{
+				MauiContext?.CreateLogger<WebViewHandler>()?.LogWarning(ex, "Syncing WebView cookies failed");
+			}
+
+			if (loadVersion == _loadVersion && PlatformView is { } platformView)
+				platformView.LoadUri(url);
+		}
+
+		async Task SyncPlatformCookiesToVirtualViewAsync(string url)
+		{
+			if (VirtualView?.Cookies is not { } cookieJar || PlatformView is not { } platformView || !TryCreateCookieUri(url, out var cookieUri))
+				return;
+
+			try
+			{
+				foreach (var cookie in await platformView.GetCookiesAsync(cookieUri))
+				{
+					var existing = cookieJar.GetCookies(cookieUri)[cookie.Name];
+					if (existing is null || existing.Value != cookie.Value)
+						cookieJar.Add(cookieUri, cookie);
+				}
+			}
+			catch (Exception ex)
+			{
+				MauiContext?.CreateLogger<WebViewHandler>()?.LogWarning(ex, "Syncing WebView cookies failed");
+			}
+		}
+
+		static bool TryCreateCookieUri(string url, [NotNullWhen(true)] out Uri? uri) =>
+			Uri.TryCreate(url, UriKind.Absolute, out uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
 		sealed class WebViewDelegate : IWebViewDelegate
 		{
